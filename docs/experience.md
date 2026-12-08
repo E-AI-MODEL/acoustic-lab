@@ -19,3 +19,6 @@ UI: contrast, focus, schaalbaarheid, duidelijke legenda en numerieke labels. UX:
 
 ## Tweede route: geluidsscherm
 Twee echte experimenten met herkenbare navigatie. Verticaal zijaanzicht, frequentiekeuze, direct verschil voor/na en afleidingen in apart tabblad. Geen schijnresultaat bij vrije zichtlijn. Beide experimenten behouden hun eigen schema en lokale opslag; een schermproject mag niet stilzwijgend als vrijveldproject worden ingelezen. Samenvoegen tot een gedeeld ruimtelijk project is pas in Spatial Lab voorzien.
+
+## Spatial Lab route
+Open example, select/add points, edit coordinates or drag on plan, see sampled calculated levels, rotate 3D view, add ideal screen, compare and inspect contributions; save/export and return. Mobile orders map, controls and detailed results, with a live result beside the controls. Fixed colour bins and explicit unavailable values; native keyboard controls. See [Spatial Lab](spatial-lab.md). Human user testing and visual review remain open.

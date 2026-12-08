@@ -3,8 +3,8 @@
 | Fase | Levering | Afsluitcriterium | Status |
 |---|---|---|---|
 | 0 Foundation | Werkend vrijveldexperiment, projectcontract, UI, CI | Analytische tests + browser desktop/mobiel + review | CI groen op PR #1; review open |
-| 1 Solver audit | Model-/bronregister, licentieaudit, benchmarkcases | Onafhankelijke testresultaten en vastgestelde grenzen | Documentatieaudit + F02 + cross-solver-test in vervolg-PR; empirische toets en integratie open |
-| 2 Spatial Lab | Maatvaste 2D/3D, echte bron/ontvanger, geselecteerde solver | Werkende gebruikersroutes en gevalideerde berekeningen | Open |
+| 1 Solver audit | Model-/bronregister, licentieaudit, benchmarkcases | Onafhankelijke testresultaten en vastgestelde grenzen | CI groen in PR #2; empirische toets en integratie open |
+| 2 Spatial Lab | Maatvaste coördinaten, 2D/3D-projectie, bronnen, meetpunten, één ideaal scherm | Werkende gebruikersroutes en gecontroleerde berekeningen | Kandidaat 0.3; echte objecten/materialen en empirische toets open |
 | 3 Import | PDF/klassieke OCR, grafieken, PDOK, materialen | Herkomst, gecontroleerde extractie, foutanalyse | Open |
 | 4 Measurement | Signaalanalyse, kalibratie, vergelijking | Eenheden en beperkingen, meetbenchmarks | Open |
 | 5 Optimization | Gevalideerde maatregelen vergelijken | Effect, onzekerheid, kosten, reproduceerbaarheid | Open |

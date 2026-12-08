@@ -40,3 +40,6 @@ Foundation 0.1.0; analytische verificatie en browser-QA ingericht. Empirische va
 
 ## Scientific foundation kandidaat 0.2
 Tweede experiment: [Maekawa-Tatge](docs/solver-audit.md), een ideaal enkelvoudig scherm. Geen werkelijke scherm-/omgevingsvoorspelling. De onafhankelijke Pyroomacoustics-test wordt alleen in CI gebruikt; geen productieafhankelijkheid. Zie CI voor uitgevoerde resultaten.
+
+## Spatial Lab kandidaat 0.3
+Open `spatial.html` in de build. Gedeeld 3D-coördinatenmodel, meerdere onafhankelijke puntbronnen en meetpunten, 2D-kaart met berekende celwaarden, draaibare orthografische 3D-projectie, één ideaal scherm, lokale projecten en scenariovergelijking. Zie [wetenschappelijke scope en UX](docs/spatial-lab.md). Geen algemene akoestieksolver, werkelijke materialen, grond/reflecties of normconformiteit.
