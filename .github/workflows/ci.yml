@@ -1,7 +1,7 @@
 name: Acoustic Lab CI
 on:
   push:
-    branches: [main, 'foundation/**', 'scientific/**']
+    branches: [main, 'foundation/**', 'scientific/**', 'spatial/**']
   pull_request:
   workflow_dispatch:
 permissions:
