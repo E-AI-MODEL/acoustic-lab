@@ -2,22 +2,22 @@
 <html lang="nl">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="dark">
   <meta name="description" content="Onderzoek hoe geluid afneemt met afstand. Een controleerbaar akoestie-experiment van EAI.">
   <title>Geluid &amp; Akoestiek · EAI Acoustic Lab</title>
   <link rel="stylesheet" href="./style.css">
   <link rel="stylesheet" href="./barrier.css">
   <script type="module" src="./app.mjs"></script>
-</head>
-<body>
+<link rel="stylesheet" href="./frame.css"><script type="module" src="./frame.mjs"></script></head>
+<body class="app-frame">
   <a class="skip" href="#workbench">Naar het experiment</a>
   <header class="top">
     <div class="brand"><svg aria-hidden="true" viewBox="0 0 40 40"><circle cx="20" cy="20" r="18"/><circle cx="20" cy="20" r="11"/><circle cx="20" cy="20" r="4"/></svg><div><span>EAI / SCIENCE OBSERVATORY</span><strong>Geluid &amp; Akoestiek</strong></div></div>
-    <div class="top-actions"><button id="import-button" type="button">Importeer project</button><button id="export-button" type="button" class="primary">Exporteer project</button><input id="import-file" type="file" accept=".json,application/json" hidden></div>
+    <div class="frame-actions"><a class="frame-icon" href="./data.html#camera" aria-label="Camera en OCR" title="Camera en OCR"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h4l2-3h6l2 3h4v13H3Z"/><circle cx="12" cy="13" r="4"/></svg></a><button type="button" class="frame-icon" id="settings-open" aria-label="Instellingen" title="Instellingen"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/><circle cx="12" cy="12" r="8"/></svg></button></div>
   </header>
   <main id="workbench" class="shell" tabindex="-1">
-    <nav class="experiment-nav" aria-label="Experimenten"><a href="./index.html" aria-current="page">01 · Afstand</a><a href="./barrier.html">02 · Geluidsscherm</a><a href="./spatial.html">03 · Spatial Lab</a><a href="./data.html">04 · Data &amp; Import</a><a href="./room.html">05 · Ruimteakoestiek</a></nav>
+    <nav class="proeven-nav" aria-label="Experiment kiezen"><a href="./index.html" aria-label="01 · Afstand" aria-current="page">Afstand</a><a href="./barrier.html" aria-label="02 · Geluidsscherm">Geluidsscherm</a></nav>
     <div class="intro"><div><p class="eyebrow">EXPERIMENT 01 / VRIJ VELD</p><h1>Hoe neemt geluid af met afstand?</h1><p>Verplaats de bron en het meetpunt. Onderzoek wat er met het geluidsniveau gebeurt.</p></div><div class="status-chip">Model 1.0 · ideaal vrij veld</div></div>
     <div class="tabs" role="tablist" aria-label="Onderzoek">
       <button role="tab" id="tab-lab" aria-controls="panel-lab" aria-selected="true">Onderzoeken</button>
@@ -85,9 +85,9 @@
       <tr><td>Vrij veld, positie, vergelijking, projectimport/export</td><td>Geïmplementeerd; analytische tests ingericht</td></tr><tr><td>Eén ideaal scherm (Maekawa-Tatge)</td><td>Geïmplementeerd; empirische validatie open</td></tr><tr><td>Reflectie en volledige diffractie</td><td>Solveraudit en validatie nodig</td></tr><tr><td>3D-coördinaten, meerdere bronnen en meetpunten, kaart en 3D-projectie</td><td>Spatial Lab kandidaat; empirische validatie open</td></tr><tr><td>Statistische nagalmtijd (Sabine / Eyring), zes vlakken en materiaalreferenties</td><td>Ruimteakoestiek kandidaat; empirische validatie open</td></tr><tr><td>PDOK, foto’s en echte 3D-geometrie</td><td>Import gepland</td></tr><tr><td>Data &amp; Import</td><td>Materiaallijst, PDF en klassieke OCR, controle en lokale geometriepreview; grafiekextractie open</td></tr><tr><td>Meten, auralisatie en optimalisatie</td><td>Gepland; kalibratie en validatie nodig</td></tr></tbody></table></div>
       <p><a href="https://github.com/E-AI-MODEL/acoustic-lab" target="_blank" rel="noopener noreferrer">Open ontwikkeling op GitHub</a></p>
     </section>
-    <footer><span id="storage-status" role="status" aria-live="polite"></span><span>0.5 kandidaat · lokaal · geen AI</span></footer>
+    
     <p id="feedback" role="status" aria-live="polite" class="feedback" hidden></p>
-  </main>
+  </main><footer class="app-footer"><nav aria-label="Hoofdnavigatie"><a href="./room.html" aria-label="05 · Ruimteakoestiek"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9 12 4l9 5v11H3Z"/><path d="M8 20v-7h8v7"/></svg><span>Ruimte</span></a><a href="./spatial.html" aria-label="03 · Spatial Lab"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m3 17 6-8 4 5 3-4 5 7"/><path d="M3 20h18"/><circle cx="17" cy="5" r="2"/></svg><span>Buiten</span></a><a href="./index.html" aria-label="Proeven" aria-current="page"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h3l3-7 5 14 4-9 2 2h3"/></svg><span>Proeven</span></a><a href="./data.html" aria-label="04 · Data &amp; Import"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v15H4zM4 10h16M9 10v10M15 10v10"/></svg><span>Data</span></a></nav></footer><dialog id="settings-dialog" aria-labelledby="settings-title"><div class="settings-head"><h2 id="settings-title">Instellingen</h2><button id="settings-close" type="button" aria-label="Sluit instellingen">Sluiten</button></div><div class="settings-content"><h3>Project</h3><div class="settings-project"><button id="import-button" type="button">Importeer project</button><button id="export-button" type="button" class="primary">Exporteer project</button><input id="import-file" type="file" accept=".json,application/json" hidden></div><div class="settings-status"><span id="storage-status" role="status" aria-live="polite"></span><span>0.6 kandidaat · lokaal · geen AI</span></div><h3>Bediening</h3><label class="settings-field"><input type="checkbox" id="setting-large"> Grotere tekst in panelen</label><label class="settings-field" for="setting-snap">Rasterstap bij verslepen<select id="setting-snap"><option value="0.05">5 cm</option><option value="0.1">10 cm</option><option value="0.25">25 cm</option><option value="0.5">50 cm</option></select></label><p class="hint">Rasterstap geldt voor de opstellingseditor. Instellingen blijven op dit apparaat.</p><button id="settings-reset" type="button">Herstel weergave-instellingen</button><h3>Over de toepassing</h3><p class="hint">Bestanden en berekeningen worden lokaal verwerkt. De modellen hebben afzonderlijke toepassingsgrenzen. Geen AI-diensten, geen praktijkprognose.</p></div></dialog>
   <noscript>Schakel JavaScript in om de berekeningen lokaal uit te voeren.</noscript>
 </body>
 </html>

@@ -62,7 +62,7 @@ $('save-record').onclick=()=>{try{
  const record=validateRecord({schemaVersion:1,id,name:$('material-name').value,configuration:$('material-config').value,quantity:'absorption-coefficient',bandType:'octave',basis:$('material-basis').value,status:'user-confirmed',bands,provenance:{reference:ref,locator:$('material-locator').value,method:$('material-method').value,license:$('material-license').value,sha256:documentState&&ref===documentState.name?documentState.sha256:null}});
  library=validateLibrary({...library,records:[...library.records,record]});selected=record.id;store();$('search').value='';$('library-filter').value='all';renderLibrary();clearReview();$('save-status').textContent='Gecontroleerd record bewaard.';tab('tab-materials',true);notify('Materiaal opgeslagen. Niet geactiveerd in een rekenmodel.');
  }catch(e){$('save-status').textContent=e.message;}};
-const busyIds=['choose-doc','read-page','render-page','ocr','clear-doc','clear-preview','scan-text','save-record','page','ocr-language','pick-calibration','calibrate'];
+const busyIds=['take-photo','camera-launch','choose-doc','read-page','render-page','ocr','clear-doc','clear-preview','scan-text','save-record','page','ocr-language','pick-calibration','calibrate'];
 function setBusy(on){busy=on;for(const id of busyIds)$(id).disabled=on;$('ocr').disabled=on||!previewReady;}
 async function task(fn){if(busy)return;setBusy(true);try{await fn();}catch(e){$('doc-status').textContent='Niet gelukt: '+e.message;}finally{setBusy(false);}}
 function clearCalibration(){pickCount=0;canvas.classList.remove('picking');for(const id of ['ax','ay','bx','by'])$(id).value='';$('calibration-result').textContent='';}
@@ -72,15 +72,18 @@ function pageNumber(){const n=$('page').valueAsNumber;if(!pdf||!Number.isInteger
 async function readPage(){const n=pageNumber();if(previewPage!==n)hidePreview();const text=await readPDFPage(pdf,n);setRaw(text,'PDF.js tekstextractie',n);$('doc-status').textContent=text?'Tekst van pagina '+n+' uitgelezen. Controleer volgorde en waarden.':'Geen tekstlaag gevonden. Toon de pagina en gebruik klassieke OCR.';}
 async function renderPage(){const n=pageNumber();hidePreview();await renderPDFPage(pdf,n,canvas);previewReady=true;previewPage=n;$('preview-tools').hidden=false;clearCalibration();$('doc-status').textContent='Pagina '+n+' weergegeven. OCR is optioneel.';}
 $('choose-doc').onclick=()=>$('doc-file').click();
-$('doc-file').onchange=e=>{const f=e.target.files?.[0];e.target.value='';if(!f)return;if(busy)return;if(($('raw-text').value||[...reviewRows.values()].some(r=>r.value.value))&&!confirm('Huidige documenttekst en kandidaatwaarden vervangen?'))return;task(async()=>{
+$('take-photo').onclick=()=>$('camera-file').click();
+$('camera-launch').onclick=()=>{tab('tab-import');document.dispatchEvent(new CustomEvent('acoustic:show-pane',{detail:{panel:'panel-import',pane:'document'}}));if(!busy)$('camera-file').click();};
+function importDocument(f){if(!f)return;if(busy)return;if(($('raw-text').value||[...reviewRows.values()].some(r=>r.value.value))&&!confirm('Huidige documenttekst en kandidaatwaarden vervangen?'))return;task(async()=>{
  if(f.size>LIMITS.fileBytes)throw Error('Bestand is te groot (maximaal 15 MB).');
  const bytes=await f.arrayBuffer(),sha256=crypto.subtle?[...new Uint8Array(await crypto.subtle.digest('SHA-256',bytes))].map(x=>x.toString(16).padStart(2,'0')).join(''):null;
  await clearDocument();documentState={name:f.name,sha256,textPage:null,extraction:null};$('doc-name').textContent=f.name+' · '+fmt(f.size/1024,0)+' kB';$('material-source').value=f.name;
  if(/\.pdf$/i.test(f.name)||f.type==='application/pdf'){$('doc-status').textContent='PDF lokaal openen…';pdf=await openPDF(bytes);$('page-tools').hidden=false;$('page').max=pdf.numPages;$('page').value=1;$('page-count').textContent='van '+pdf.numPages;await readPage();}
- else if(/\.(png|jpe?g|webp)$/i.test(f.name)){await decodeImage(f,canvas);previewReady=true;$('preview-tools').hidden=false;$('doc-status').textContent='Afbeelding lokaal geopend. Gebruik OCR of ijk een maatlijn.';}
+ else if(/\.(png|jpe?g|webp)$/i.test(f.name)||['image/png','image/jpeg','image/webp'].includes(f.type)){await decodeImage(f,canvas);previewReady=true;$('preview-tools').hidden=false;$('doc-status').textContent='Afbeelding lokaal geopend. Gebruik OCR of ijk een maatlijn.';}
  else if(/\.(txt|csv)$/i.test(f.name)){setRaw(new TextDecoder().decode(bytes),'Lokale tekstimport');$('doc-status').textContent='Tekstbestand geopend.';}
  else throw Error('Bestandstype niet ondersteund.');
- });};
+ });}
+for(const id of ['doc-file','camera-file'])$(id).onchange=e=>{const f=e.target.files?.[0];e.target.value='';importDocument(f);};
 $('read-page').onclick=()=>task(async()=>{if($('raw-text').value&&!confirm('Huidige tekst vervangen door deze PDF-pagina?'))return;await readPage();});$('render-page').onclick=()=>task(renderPage);
 $('page').onchange=()=>{if(pdf&&previewPage!==$('page').valueAsNumber)hidePreview();};
 $('clear-preview').onclick=()=>{if(!busy){hidePreview();setBusy(false);}};

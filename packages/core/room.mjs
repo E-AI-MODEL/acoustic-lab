@@ -1,4 +1,5 @@
 import {BANDS,validateRecord} from './materials.mjs';
+import {validateLayout} from './layout.mjs';
 export const ROOM_MODEL=Object.freeze({id:'statistical-room-decay',version:'1.0.0',factor:0.161});
 export const ROOM_KEY='eai.acoustic-lab.room.v1';
 export const FACES=Object.freeze(['floor','ceiling','north','south','east','west']);
@@ -27,7 +28,7 @@ export function validateScene(scene){
   surfaces[face]={baseId:r.baseId,treatment};
  }
  const used=new Set(FACES.flatMap(f=>[surfaces[f].baseId,...(surfaces[f].treatment?[surfaces[f].treatment.materialId]:[])]));
- return {dimensions:geometry.dimensions,materials:materials.filter(r=>used.has(r.id)),surfaces};
+ return {dimensions:geometry.dimensions,materials:materials.filter(r=>used.has(r.id)),surfaces,layout:validateLayout(scene.layout,geometry.dimensions)};
 }
 export function defaultScene(references,treated=false){
  const base=references.find(r=>r.id==='pra-hard_surface');if(!base)throw Error('Gepubliceerde startreferentie ontbreekt.');

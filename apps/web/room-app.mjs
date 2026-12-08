@@ -1,3 +1,4 @@
+import {mountLayout} from './layout-app.mjs';
 import {BANDS,LIBRARY_KEY,parseLibrary,validateRecord} from './lib/materials.mjs';
 import {FACES,LABELS,ROOM_KEY,defaultScene,makeProject,validateProject,parseProject,eligible,setSurface,evaluateScene,capture,compare,roomGeometry} from './lib/room.mjs';
 const $=id=>document.getElementById(id);
@@ -21,7 +22,8 @@ for(const hz of BANDS){$('frequency').append(node('option',hz+' Hz',{value:hz}))
 $('frequency').onchange=()=>{frequency=Number($('frequency').value);renderResults();};
 $('compare-model').onchange=()=>renderCompare();
 for(const k of ['length','width','height'])$(k).onchange=e=>action(()=>{try{commit({...project,scene:{...project.scene,dimensions:{...project.scene.dimensions,[k]:e.target.valueAsNumber}}});}catch(err){$(k).value=project.scene.dimensions[k];throw err;}});
-$('preset-hard').onclick=()=>action(()=>commit(makeProject(defaultScene(seeds,false))));$('preset-carpet').onclick=()=>action(()=>commit(makeProject(defaultScene(seeds,true))));
+function materialPreset(treated){const s=defaultScene(seeds,treated);commit({...project,scene:{...project.scene,surfaces:s.surfaces,materials:s.materials}});}
+$('preset-hard').onclick=()=>action(()=>materialPreset(false));$('preset-carpet').onclick=()=>action(()=>materialPreset(true));
 $('undo').onclick=()=>action(()=>{if(previous){const p=previous;previous=null;commit(p,false);notify('Vorige toestand hersteld.');}});
 $('capture').onclick=()=>action(()=>{commit(capture(project));notify('Referentie vastgelegd. Wijzig de ruimte en open Vergelijken.');});
 $('clear-baseline').onclick=()=>action(()=>commit({...project,baseline:null}));$('back').onclick=()=>tab('tab-lab',true);
@@ -68,7 +70,8 @@ function renderCompare(){const c=compare(project),base=project.baseline,key=$('c
  $('baseline-summary').textContent=base?'Referentie: '+[base.dimensions.length,base.dimensions.width,base.dimensions.height].join(' × ')+' m; huidig: '+[project.scene.dimensions.length,project.scene.dimensions.width,project.scene.dimensions.height].join(' × ')+' m.':'Leg eerst een referentie vast in Onderzoeken.';
  $('compare-rows').replaceChildren(...c.bands.map(b=>tableRow([b.hz+' Hz',fmt(b[baselineKey]),fmt(b[key]),b[deltaKey]===null?'—':(b[deltaKey]>0?'+':'')+fmt(b[deltaKey])])));
 }
-function render(){const s=project.scene;for(const k of ['length','width','height'])$(k).value=s.dimensions[k];$('undo').disabled=!previous;$('clear-baseline').disabled=!project.baseline;$('capture').textContent=project.baseline?'Vervang referentie':'Leg vast als referentie';renderSurfaces();renderEditor();draw();renderResults();renderCompare();}
+const renderLayout=mountLayout({getProject:()=>project,commit:p=>commit(p),undo:()=>{if(previous){const p=previous;previous=null;commit(p,false);}},hasUndo:()=>!!previous,notify});
+function render(){const s=project.scene;for(const k of ['length','width','height'])$(k).value=s.dimensions[k];$('undo').disabled=!previous;$('clear-baseline').disabled=!project.baseline;$('capture').textContent=project.baseline?'Vervang referentie':'Leg vast als referentie';renderSurfaces();renderEditor();draw();renderResults();renderCompare();renderLayout();}
 function activate(){render();$('work-area').hidden=false;$('export').disabled=false;$('load-status').hidden=true;}
 $('open').onclick=()=>$('file').click();$('file').onchange=async e=>{try{const file=e.target.files?.[0];if(!file)return;if(file.size>1000000)throw Error('Projectbestand te groot.');commit(parseProject(await file.text()));activate();tab('tab-lab');notify('Project geïmporteerd. De materiaalgegevens zitten in het project.');}catch(err){notify('Import niet gelukt: '+err.message);}finally{e.target.value='';}};
 $('export').onclick=()=>{if(!project)return;const url=URL.createObjectURL(new Blob([JSON.stringify(project,null,2)],{type:'application/json'})),a=node('a',undefined,{href:url,download:'acoustic-lab-room.json'});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);notify('Projectbestand aangeboden om te downloaden.');};

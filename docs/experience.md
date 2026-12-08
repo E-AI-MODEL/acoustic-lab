@@ -25,3 +25,6 @@ Open example, select/add points, edit coordinates or drag on plan, see sampled c
 
 ## Room acoustics route
 Open example, edit room size, choose one of six surfaces, inspect material provenance, set replacement percentage, confirm/apply, compare same-band estimates, save and return. Material selection links to the existing data workspace; no silent activation. Compact shared mobile navigation, editor-adjacent result, keyboard controls and clear unknown-band states. See [room-acoustics.md](room-acoustics.md).
+
+## Fixed Workbench (owner requirement)
+The former document-scroll layout is prohibited. Every destination uses a fixed viewport with persistent bottom navigation, separate settings and camera entry. Desktop shows bounded panes; mobile switches them using explicit pane controls. Only local pane/document/table/dialog overflow is allowed. The physical arrangement is the room entry tab; reuse existing calculation and provenance tabs. See [fixed-workbench.md](fixed-workbench.md).

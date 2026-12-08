@@ -50,3 +50,6 @@ Open `data.html`. Zes gepubliceerde, als referentiewaarden gelabelde absorptiere
 
 ## Ruimteakoestiek kandidaat 0.5
 Open `room.html`. Rechthoekige ruimte met zes instelbare vlakken en echte, traceerbare materiaalrecords uit Data & Import. Bereken per octaafband Sabine en Eyring, vervang een deel van een oppervlak, vergelijk scenario's. ISO 354 gerapporteerde absorptie uitsluitend voor Sabine; onbekende meetbasis niet inzetbaar. Projecten bewaren de volledige materiaalsnapshot. Geen empirisch gevalideerde ruimtevoorspelling, reflectiepaden of normtoetsing. Zie [ruimteakoestiek](docs/room-acoustics.md). Ruimteakoestiek is apart van Spatial Lab; schermmodel blijft ongewijzigd. Browser-QA: `npm run test:room`.
+
+## Fixed Workbench kandidaat 0.6
+Vaste viewport op alle bestaande pagina's: footer Ruimte/Buiten/Proeven/Data, afzonderlijke instellingen en camera/OCR. Opstelling is het starttabblad van de kamer. Bewerkbare 2D/3D-geometrie, vier opstellingsvoorbeelden, acht objecttypes, verplaats/draai/verklein/dupliceer/verwijder, ruimteafmetingen, rasterstap en lokale projectopslag. Geometrie-objecten worden niet akoestisch doorgerekend; oppervlakteabsorptie via F04 blijft actief. Zie [UX-contract](docs/fixed-workbench.md). Extra browsercontrole: `npm run test:frame`.
