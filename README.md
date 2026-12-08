@@ -10,15 +10,16 @@ Dit is een **ideaal vrijveldmodel**, geen model van een werkelijk lokaal, verkee
 
 ## Lokaal ontwikkelen
 
-Node 22+; geen productie-afhankelijkheden.
+Node 22+; installeer de vastgelegde buildpakketten. De publieke toepassing heeft geen externe runtime-diensten; PDF/OCR-assets zijn lokaal gebundeld.
 
 ```sh
+npm install --ignore-scripts --no-audit --no-fund
 npm test
 npm run build
 python3 -m http.server 8000 --directory dist
 ```
 
-Open http://localhost:8000. De browser heeft geen netwerkverbinding nodig voor de berekeningen. Browser-QA (optioneel lokaal): `npm install --no-save --ignore-scripts playwright@1.56.1`, `npx playwright install chromium`, `npm run test:browser`.
+Open http://localhost:8000. De browser heeft geen netwerkverbinding nodig voor de berekeningen. Browser-QA: `npx playwright install chromium`, `npm run test:browser`, `npm run test:import`.
 
 ## Indeling
 
@@ -43,3 +44,6 @@ Tweede experiment: [Maekawa-Tatge](docs/solver-audit.md), een ideaal enkelvoudig
 
 ## Spatial Lab kandidaat 0.3
 Open `spatial.html` in de build. Gedeeld 3D-coördinatenmodel, meerdere onafhankelijke puntbronnen en meetpunten, 2D-kaart met berekende celwaarden, draaibare orthografische 3D-projectie, één ideaal scherm, lokale projecten en scenariovergelijking. Zie [wetenschappelijke scope en UX](docs/spatial-lab.md). Geen algemene akoestieksolver, werkelijke materialen, grond/reflecties of normconformiteit.
+
+## Data & Import kandidaat 0.4
+Open `data.html`. Zes gepubliceerde, als referentiewaarden gelabelde absorptierecords; lokale eigen records; PDF-tekstextractie, afbeelding/PDF-rendering en klassieke OCR (Tesseract OEM 0, Nederlands/Engels); beperkte regelherkenning, broncontrole en handmatige beeldschaal; PDOK-catalogus en lokale GeoJSON-preview. Geen automatische 3D-reconstructie of materiaalactivering in de solver. Zie [importscope](docs/data-import.md). Dependencies en bestanden lokaal in dist, met SHA-256-manifest; volledige dependency-lock/licentiecontrole en empirische OCR-kwaliteit blijven releasecriteria.
