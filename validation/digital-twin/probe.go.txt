@@ -1,0 +1,81 @@
+// CI-only executable compiled against the pinned upstream module.
+// Direct arrival assertions isolate the exact geometry test. Late metrics are
+// diagnostic numerical outputs, not measured acoustic validation.
+package main
+import (
+ "encoding/binary"
+ "encoding/json"
+ "fmt"
+ "math"
+ "os"
+ "path/filepath"
+ algo "github.com/cwbudde/algo-acoustics"
+ "github.com/cwbudde/algo-acoustics/ir"
+ "github.com/cwbudde/algo-acoustics/ism"
+ "github.com/cwbudde/algo-acoustics/raytrace"
+ "github.com/cwbudde/algo-acoustics/hybrid"
+ "github.com/cwbudde/algo-acoustics/metrics"
+ "github.com/cwbudde/algo-acoustics/scene"
+)
+type result struct {
+ Name string `json:"scenario"`
+ Triangles int `json:"triangles"`
+ VolumeM3 *float64 `json:"enclosedVolumeM3"`
+ DirectCount int `json:"directCount"`
+ DirectDelayS *float64 `json:"directDelayS"`
+ Reflections int `json:"specularEventCount"`
+ Diffractions int `json:"diffractionEventCount"`
+ Energy *float64 `json:"relativeRirEnergy"`
+ T20 *float64 `json:"diagnosticBroadbandT20S"`
+ C50 *float64 `json:"diagnosticBroadbandC50Db"`
+ Error string `json:"error,omitempty"`
+}
+func finite(v float64)bool{return !math.IsNaN(v)&&!math.IsInf(v,0)}
+func pointer(v float64)*float64{if !finite(v){return nil};return &v}
+func run(dir,name string) (result,error) {
+ out:=result{Name:name};b,err:=os.ReadFile(filepath.Join(dir,name+".scene.json"));if err!=nil{return out,err}
+ var sc scene.Scene;if err=json.Unmarshal(b,&sc);err!=nil{return out,err}
+ if err=scene.Validate(&sc);err!=nil{return out,err}
+ out.Triangles=len(sc.Room.Mesh.Triangles)
+ if v,ok:=sc.Room.Volume();ok{out.VolumeM3=pointer(v)}
+ solver:=ism.ISMSolver{}
+ direct,err:=solver.Solve(&sc,ism.ISMConfig{MaxOrder:0,SpeedOfSound:343});if err!=nil{return out,err}
+ for _,e:=range direct{if e.Kind==ir.EventDirect{out.DirectCount++;out.DirectDelayS=pointer(e.TimeSeconds)}}
+ early:=ism.ISMConfig{MaxOrder:2,SpeedOfSound:343,EnableDiffraction:true,MaxDiffractionOrder:1}
+ events,err:=solver.Solve(&sc,early);if err!=nil{return out,err}
+ for _,e:=range events{switch e.Kind{case ir.EventSpecular:out.Reflections++;case ir.EventDiffraction:out.Diffractions++}}
+ renderer:=algo.Renderer{
+  Early:algo.NewISMEngine(early),
+  LateBuffer:algo.NewRaytraceEngine(algo.RaytraceEngineConfig{Launch:raytrace.LaunchConfig{NumRays:4096,MaxBounces:80,SpeedOfSound:343,MaxTimeSeconds:1.5},ReceiverRadius:.3,BinDurationSeconds:.005}),
+  Hybrid:hybrid.HybridConfig{CrossoverTimeSeconds:.04,CrossoverMode:hybrid.TimeBased,SmoothenCrossover:true},
+ }
+ cfg:=ir.RenderConfig{SampleRate:sc.SampleRate,DurationSeconds:1.5,BandSpec:sc.BandSpec}
+ samples,err:=renderer.RenderMono(&sc,cfg);if err!=nil{return out,err}
+ if len(samples)!=int(float64(sc.SampleRate)*cfg.DurationSeconds){return out,fmt.Errorf("wrong sample count: %d",len(samples))}
+ energy:=0.0;for _,v:=range samples{if !finite(v){return out,fmt.Errorf("non-finite sample")};energy+=v*v}
+ if energy<=0||!finite(energy){return out,fmt.Errorf("no finite positive energy")}
+ out.Energy=pointer(energy)
+ buf:=&ir.Buffer{SampleRate:sc.SampleRate,Samples:samples}
+ if v,e:=metrics.T20(buf);e==nil{out.T20=pointer(v)}
+ if v,e:=metrics.C50(buf);e==nil{out.C50=pointer(v)}
+ f,err:=os.Create(filepath.Join(dir,name+".rir.f32le"));if err!=nil{return out,err}
+ values:=make([]float32,len(samples));for i,v:=range samples{values[i]=float32(v);if !finite(float64(values[i])){f.Close();return out,fmt.Errorf("float32 sample overflow")}}
+ err=binary.Write(f,binary.LittleEndian,values);closeErr:=f.Close();if err!=nil{return out,err};if closeErr!=nil{return out,closeErr}
+ return out,nil
+}
+func main(){
+ if len(os.Args)!=2{panic("expected fixture directory")}
+ dir:=os.Args[1];results:=[]result{};failures:=[]string{}
+ for _,name:=range []string{"clear","blocked","moved"}{
+  r,e:=run(dir,name);if e!=nil{r.Error=e.Error();failures=append(failures,name+": "+e.Error())}
+  expected:=1;if name=="blocked"{expected=0}
+  if r.DirectCount!=expected{failures=append(failures,fmt.Sprintf("%s direct arrivals: %d, want %d",name,r.DirectCount,expected))}
+  if expected==1&&(r.DirectDelayS==nil||math.Abs(*r.DirectDelayS-4.0/343)>1e-6){failures=append(failures,name+": unexpected direct arrival delay")}
+  results=append(results,r)
+ }
+ if results[1].Energy!=nil&&results[2].Energy!=nil&&math.Abs(*results[1].Energy-*results[2].Energy)<=1e-12*math.Max(*results[1].Energy,*results[2].Energy){failures=append(failures,"moving the obstacle left total RIR energy numerically identical")}
+ report:=map[string]any{"upstreamCommit":"4c4e5f82b97677b2eb14e56c5bb9606a3c7f74cf","scope":"synthetic native mesh ISM and hybrid feasibility; no empirical validation; T20/C50 diagnostic only","sampleRate":24000,"samplesPerRir":36000,"rirEncoding":"little-endian float32, no normalization","results":results,"failures":failures,"basicFeasibilityPassed":len(failures)==0,"releaseReady":false}
+ data,e:=json.MarshalIndent(report,"","  ");if e!=nil{panic(e)}
+ if e=os.WriteFile(filepath.Join(dir,"solver-report.json"),append(data,'\n'),0644);e!=nil{panic(e)}
+ fmt.Println(string(data));if len(failures)>0{os.Exit(1)}
+}

@@ -1,0 +1,61 @@
+name: Digital twin solver feasibility
+on:
+  push:
+    branches: ['solver/**']
+  pull_request:
+    paths:
+      - 'validation/digital-twin/**'
+      - '.github/workflows/digital-twin-probe.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  mesh-solver-probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/checkout@v4
+        with:
+          repository: CWBudde/algo-acoustics
+          ref: 4c4e5f82b97677b2eb14e56c5bb9606a3c7f74cf
+          path: _solver
+          persist-credentials: false
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.25.5'
+          cache: false
+      - run: node validation/digital-twin/fixtures.mjs artifacts/twin-fixtures
+      - name: Run existing upstream numerical engine
+        env:
+          GOTOOLCHAIN: local
+          GOWORK: 'off'
+          GOFLAGS: '-mod=readonly'
+        run: |
+          mkdir -p _solver/cmd/eai-probe
+          cp validation/digital-twin/probe.go.txt _solver/cmd/eai-probe/main.go
+          cd _solver
+          go run ./cmd/eai-probe "$GITHUB_WORKSPACE/artifacts/twin-fixtures"
+      - name: Compile the same engine for WASM (not a browser runtime test)
+        if: always()
+        working-directory: _solver
+        env:
+          GOTOOLCHAIN: local
+          GOWORK: 'off'
+          GOFLAGS: '-mod=readonly'
+          GOOS: js
+          GOARCH: wasm
+        run: |
+          go build -trimpath -o /tmp/eai-probe.wasm ./cmd/eai-probe
+          ls -l /tmp/eai-probe.wasm
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: digital-twin-probe
+          path: artifacts/twin-fixtures/
+          if-no-files-found: warn
