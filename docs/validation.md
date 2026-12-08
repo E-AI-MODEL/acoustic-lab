@@ -1,0 +1,9 @@
+# Wetenschappelijke validatie
+
+F01 free-field-point-source@1.0.0. Relatie: Lp(r)=Lp(1 m)-20 log10(r/1 m). Zie FHWA en OSHA in data/sources.json. Model idealiseert bolvormige verspreiding van een puntbron in vrij veld. De kaart is een vlak in 3D, geen 2D-golfsolver. De ondergrens van 1 m is een gekozen domeinbeperking, geen fysische nabijveldgrens. Geen metingen, frequentieweging, materiaal, interferentie, reflectie of obstakels. Geen advies of normconformiteit.
+
+Analytische cases: 90 dB op 1 m -> 83.97940008672037 op 2 m -> 77.95880017344075 op 4 m -> 70 op 10 m. Toetsing op afstand, verdubbeling, symmetrie, ongeldige invoer, scenariovergelijking en projectroundtrip. Geen empirische validatie. Tests moeten daadwerkelijk groen zijn voordat 'geverifieerd' als uitvoeringsstatus wordt geclaimd.
+
+## Vervolg audit
+
+Per kandidaat: oorspronkelijke methode en versie, implementatie, licentie inclusief dependencies/data, ondersteunde fenomenen, invoer/uitvoer, numerieke methode en foutmarge, browserhaalbaarheid. Test analytische gevallen, vergelijk met onafhankelijke solver, vergelijk waar relevant met BRAS-gemeten referenties. Leg datasetversie, meetopstelling, foutmetriek en tolerantie vooraf vast. ISO 9613-2 en CNOSSOS pas claimen na norm-/implementatietoets. Geen zelfbedachte ontbrekende eigenschappen.
