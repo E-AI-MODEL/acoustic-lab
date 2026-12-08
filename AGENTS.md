@@ -1,0 +1,12 @@
+# Permanente ontwikkelafspraken
+
+- Doel: wetenschappelijk controleerbare, laagdrempelige akoestische webapplicatie. Geen AI in runtime, ook geen neurale OCR/beeldherkenning; geen externe AI-API's, accounts of API-sleutels. Klassieke beeldbewerking en numerieke optimalisatie zijn toegestaan.
+- Gebruikersbestanden, projecten en geluid blijven standaard lokaal. Geen upload, analytics of netwerkverkeer zonder expliciete ontwerpbeslissing en transparantie. Voeg geen persoonsgegevens aan voorbeelden of tests toe.
+- Begin met een gebruikersvraag en een end-to-end route; elke functie moet een echte handeling ondersteunen. Geen actieve dummyknoppen, fictieve uitkomsten, onjuiste labels of ongemarkeerde illustraties.
+- Onderscheid analytisch geverifieerd, cross-solver vergeleken, empirisch gevalideerd en niet onderzocht. Een groene CI bewijst geen empirische nauwkeurigheid of normconformiteit.
+- Scheid geometrie, materiaaleigenschappen, solver, visualisatie, documentimport en interpretatie. Gebruik SI-eenheden, expliciete model-ID's, versies, bronverwijzingen en toepassingsgrenzen. Geen onzichtbare aannames. Ongeldige invoer geeft geen getal.
+- Geen nieuwe solver of externe databank zonder bron-, licentie-, eenheden- en validatiecontrole. Geen eigen implementatie die bestaande software zonder reden dupliceert. Geen claim ISO/CNOSSOS-conformiteit zonder aantoonbare volledige implementatie.
+- UI/UX/UCX zijn releasecriteria: direct starten, voorspelbare bediening, toetsenbord, duidelijke foutmeldingen, leesbaarheid, mobiele bediening, terugkeer, scenariovergelijking, herleidbaarheid en export. Geen onnodige onboarding. Technische verdieping achter tabs of details.
+- Browser-first, geen afhankelijkheid van CDN voor werking; complexe rekentaken later in workers of eventueel een expliciet ontworpen backend. Geen blocking lange taken op UI-thread.
+- Elke PR: concrete scope, wetenschappelijke tests waar relevant, browsergebruikerstaken, mobiel/desktop, ontbrekende tests benoemen. Werk op branches; geen productiepublicatie vanuit een ongecontroleerde branch.
+- Raadpleeg docs/architecture.md, docs/experience.md, docs/validation.md, docs/roadmap.md, docs/release.md. Werk deze mee bij veranderingen. Leg bewijs vast, niet alleen intenties.

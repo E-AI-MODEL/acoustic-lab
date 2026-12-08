@@ -1,0 +1,18 @@
+# UI, UX en UCX
+
+Referentie: EAI website, bestaande Science Observatory en Melkweg-lab. Ontwerpafspraak: dark scientific workspace, leesbare typografie, beperkt kleurpalet, status/eenheden direct bij gegevens. Overgenomen als ontwerprichtlijn, niet als kopie van een bestaande codebase of beweerde gemeten gebruikersvoorkeur.
+
+## Eerste gebruikersroute
+
+Bezoeker opent direct een experiment zonder account. Verplaatst bron en meetpunt via kaart of bereikvelden. Ziet berekend niveau plus afstand en modelgrenzen. Legt referentie vast, wijzigt positie, vergelijkt en raadpleegt de formule. Export/import en lokale opslag ondersteunen vervolggebruik. Op mobiel herschikken kaart/bediening; geen verplicht vast scherm of horizontale scroll. Inactieve functies staan uitsluitend in Ontwikkelstatus. Tabnavigatie via toetsenbord; drag heeft een alternatief.
+
+## Gebruikersroutes die nog ontworpen en getoetst moeten worden
+
+- Ontdekken: experimenten per natuurkundig verschijnsel, uitleg pas waar relevant.
+- Simuleren: voorbeeldomgeving of eigen maatvoering; kies model naar onderzoeksvraag.
+- Importeren: foto, PDF, CAD, kaartselectie; controleer geometrie en materiaal vóór berekening.
+- Meten: audio en kalibratie, meetresultaat versus berekening.
+- Vergelijken/optimaliseren: verander maatregel, behoud uitgangssituatie; frequentie en meetpunt, beperkingen.
+- Kennisbank: formules, materiaalgegevens, toepassingsbereik, originele bronnen en validatie.
+
+UI: contrast, focus, schaalbaarheid, duidelijke legenda en numerieke labels. UX: taakvoltooiing, foutpreventie, terugkeer, consistentie, keyboard en touch. UCX: vindbaarheid, uitleg voor verschillende voorkennis, export, transparantie, privacy en vertrouwen. Geen analytics in runtime zonder nieuwe expliciete keuze. Werkelijke gebruikerstests zijn nog niet uitgevoerd; geautomatiseerde tests zijn geen vervanging. Observeer taakvoltooiing, fouten, tijd en begrip via vrijwillige gebruikerstests met leerlingen/docenten en niet-technische volwassenen.

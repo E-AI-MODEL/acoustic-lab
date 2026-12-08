@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "sources": [
+    {
+      "id": "fhwa-free-field",
+      "url": "https://www.fhwa.dot.gov/ENVIRonment/noise/measurement/handbook.cfm",
+      "type": "model-reference",
+      "status": "referenced",
+      "scope": "Point-source spherical divergence in free field"
+    },
+    {
+      "id": "osha-noise",
+      "url": "https://www.osha.gov/otm/section-3-health-hazards/chapter-5",
+      "type": "model-reference",
+      "status": "referenced",
+      "scope": "Free field and near/far field"
+    },
+    {
+      "id": "bras",
+      "url": "https://www.tu.berlin/en/ak/adjointsound/research/ongoing-research/simulation-of-the-bras-scenes",
+      "type": "benchmark",
+      "status": "candidate",
+      "scope": "Measured absorption, diffraction and room scenes"
+    },
+    {
+      "id": "pdok-3d-geluid",
+      "url": "https://api.pdok.nl/kadaster/3d-geluid/ogc/v1",
+      "type": "geometry",
+      "status": "candidate",
+      "scope": "Dutch environmental geometry; availability/license not yet tested"
+    },
+    {
+      "id": "pyroomacoustics",
+      "url": "https://github.com/LCAV/pyroomacoustics",
+      "type": "solver",
+      "status": "candidate"
+    },
+    {
+      "id": "algo-acoustics",
+      "url": "https://github.com/cwbudde/algo-acoustics",
+      "type": "solver",
+      "status": "candidate"
+    },
+    {
+      "id": "noise-modelling",
+      "url": "https://github.com/Universite-Gustave-Eiffel/NoiseModelling",
+      "type": "solver",
+      "status": "candidate"
+    }
+  ]
+}

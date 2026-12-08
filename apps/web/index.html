@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="Onderzoek hoe geluid afneemt met afstand. Een controleerbaar akoestie-experiment van EAI.">
+  <title>Geluid &amp; Akoestiek · EAI Acoustic Lab</title>
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.mjs"></script>
+</head>
+<body>
+  <a class="skip" href="#workbench">Naar het experiment</a>
+  <header class="top">
+    <div class="brand"><svg aria-hidden="true" viewBox="0 0 40 40"><circle cx="20" cy="20" r="18"/><circle cx="20" cy="20" r="11"/><circle cx="20" cy="20" r="4"/></svg><div><span>EAI / SCIENCE OBSERVATORY</span><strong>Geluid &amp; Akoestiek</strong></div></div>
+    <div class="top-actions"><button id="import-button" type="button">Importeer project</button><button id="export-button" type="button" class="primary">Exporteer project</button><input id="import-file" type="file" accept=".json,application/json" hidden></div>
+  </header>
+  <main id="workbench" class="shell" tabindex="-1">
+    <div class="intro"><div><p class="eyebrow">EXPERIMENT 01 / VRIJ VELD</p><h1>Hoe neemt geluid af met afstand?</h1><p>Verplaats de bron en het meetpunt. Onderzoek wat er met het geluidsniveau gebeurt.</p></div><div class="status-chip">Model 1.0 · ideaal vrij veld</div></div>
+    <div class="tabs" role="tablist" aria-label="Onderzoek">
+      <button role="tab" id="tab-lab" aria-controls="panel-lab" aria-selected="true">Onderzoeken</button>
+      <button role="tab" id="tab-compare" aria-controls="panel-compare" aria-selected="false" tabindex="-1">Vergelijken</button>
+      <button role="tab" id="tab-model" aria-controls="panel-model" aria-selected="false" tabindex="-1">Model &amp; bronnen</button>
+      <button role="tab" id="tab-roadmap" aria-controls="panel-roadmap" aria-selected="false" tabindex="-1">Ontwikkelstatus</button>
+    </div>
+    <div id="panel-lab" role="tabpanel" aria-labelledby="tab-lab">
+      <div class="workspace">
+        <section class="scene panel" aria-labelledby="scene-title">
+          <div class="panel-top"><div><p class="eyebrow">RUIMTELIJKE WEERGAVE</p><h2 id="scene-title">Vrije geluidsoverdracht</h2></div><span class="muted small">2D · 12 × 8 m</span></div>
+          <div class="map-wrap">
+            <svg id="map" viewBox="0 0 720 480" role="img" aria-labelledby="map-title map-desc">
+              <title id="map-title">Onderzoeksveld met een geluidsbron en meetpunt</title>
+              <desc id="map-desc">Schematische doorsnede. Gebruik de positie-instellingen naast de kaart voor bediening met het toetsenbord.</desc>
+              <defs><pattern id="grid" width="60" height="60" patternUnits="userSpaceOnUse"><path d="M60 0H0V60" fill="none" stroke="#294353" stroke-width="1"/></pattern><clipPath id="bounds"><rect width="720" height="480"/></clipPath></defs>
+              <rect width="720" height="480" fill="#0b1b2a"/><rect width="720" height="480" fill="url(#grid)"/>
+              <g clip-path="url(#bounds)" id="rings" fill="none" stroke="#c49a64" stroke-width="1.5" opacity=".55"></g>
+              <line id="path" stroke="#cce4ed" stroke-dasharray="7 7" stroke-width="2"/>
+              <g id="source-marker" data-marker="source" class="marker"><circle r="24" fill="#f3b974" opacity=".14"/><circle r="10" fill="#f3b974" stroke="#fff1d7" stroke-width="2"/></g>
+              <g id="receiver-marker" data-marker="receiver" class="marker"><circle r="24" fill="#77dfe8" opacity=".15"/><circle r="10" fill="#77dfe8" stroke="#e2fcff" stroke-width="2"/><circle r="3" fill="#173440"/></g>
+            </svg>
+          </div>
+          <div class="legend"><span><i class="dot source"></i> Bron S1</span><span><i class="dot receiver"></i> Meetpunt M1</span><span>Raster: 1 m</span></div>
+          <p class="hint">Sleep de punten of gebruik de schuifregelaars. De ringen geven afstand aan (1, 2, 4 en 8 m), geen bewegende geluidsgolven. Het raster stelt geen muren of vloer voor.</p>
+        </section>
+        <aside class="inspector panel" aria-labelledby="inspector-title">
+          <div class="panel-top"><div><p class="eyebrow">RESULTAAT</p><h2 id="inspector-title">Meetpunt M1</h2></div></div>
+          <div class="metrics">
+            <div class="metric main-metric"><span>Berekend niveau</span><output id="level">—</output><small>ongewogen dB · geen meting</small></div>
+            <div class="metric"><span>Afstand</span><output id="distance">—</output></div><div class="metric"><span>Afstandsverlies</span><output id="attenuation">—</output></div>
+          </div>
+          <p class="notice" id="model-warning">Ideaal puntbronmodel; geen wanden, afscherming of nagalm.</p>
+          <fieldset><legend>Bron S1</legend>
+            <label for="reference">Niveau op 1 m <output id="reference-value" for="reference"></output></label><input id="reference" type="range" min="0" max="120" step="1">
+            <label for="source-x">X-positie <output id="source-x-value" for="source-x"></output></label><input id="source-x" type="range" min="0" max="12" step=".1">
+            <label for="source-y">Y-positie <output id="source-y-value" for="source-y"></output></label><input id="source-y" type="range" min="0" max="8" step=".1">
+          </fieldset>
+          <fieldset><legend>Meetpunt M1</legend>
+            <label for="receiver-x">X-positie <output id="receiver-x-value" for="receiver-x"></output></label><input id="receiver-x" type="range" min="0" max="12" step=".1">
+            <label for="receiver-y">Y-positie <output id="receiver-y-value" for="receiver-y"></output></label><input id="receiver-y" type="range" min="0" max="8" step=".1">
+          </fieldset>
+          <div class="action-stack"><button class="primary" id="baseline" type="button">Leg vast als referentie</button><button id="show-compare" type="button">Bekijk vergelijking</button><button id="reset" type="button">Voorbeeld herstellen</button></div>
+        </aside>
+      </div>
+      <div class="learning panel"><h2>Probeer dit</h2><p>Leg de beginsituatie vast. Verdubbel daarna de afstand van bron tot meetpunt terwijl het niveau op 1 m gelijk blijft. Vergelijk beide resultaten. Welke verandering zie je?</p></div>
+    </div>
+    <section id="panel-compare" role="tabpanel" aria-labelledby="tab-compare" class="panel section" hidden>
+      <h2>Vergelijk twee situaties</h2><p>Een vastgelegde referentie blijft behouden terwijl je de huidige situatie aanpast.</p>
+      <div class="metrics comparison"><div class="metric"><span>Referentie</span><output id="baseline-level">—</output></div><div class="metric"><span>Huidige situatie</span><output id="current-level">—</output></div><div class="metric main-metric"><span>Verschil (huidig − referentie)</span><output id="delta">—</output></div></div>
+      <div class="table-wrap"><table><caption>Invoer en resultaten van beide situaties</caption><thead><tr><th scope="col">Gegeven</th><th scope="col">Referentie</th><th scope="col">Huidig</th></tr></thead><tbody id="comparison-rows"></tbody></table></div>
+      <p id="compare-hint" class="notice"></p>
+      <div class="button-row"><button type="button" id="back-lab" class="primary">Verder onderzoeken</button><button type="button" id="clear-baseline">Verwijder referentie</button></div>
+    </section>
+    <section id="panel-model" role="tabpanel" aria-labelledby="tab-model" class="panel section" hidden>
+      <p class="eyebrow">REKENMODEL / FREE-FIELD-POINT-SOURCE / 1.0.0</p><h2>Van afstand naar geluidsdrukniveau</h2>
+      <p class="formula">L<sub>p</sub>(r) = L<sub>p</sub>(1 m) − 20 log<sub>10</sub>(r / 1 m)</p>
+      <p id="substitution"></p><p id="assumptions"></p>
+      <h3>Wat dit model niet doet</h3><p>Dit is geen voorspelling van de akoestiek van een echte ruimte. Geen muren, geluidsschermen, interferentie, absorptie, wind of frequentieanalyse. De resultaten zijn ongewogen dB, niet dB(A). Een werkelijke bron heeft een eindige grootte en kan een nabijveld hebben. De interface toont geen berekening onder 1 m; die grens is een modelkeuze, geen garantie op vrije-veldcondities.</p>
+      <h3>Onderbouwing</h3><p>Analytische referentietests (o.a. verdubbeling van afstand). Empirische validatie niet uitgevoerd.</p><p><a id="source-fhwa" target="_blank" rel="noopener noreferrer">FHWA · Noise Measurement Handbook</a><br><a id="source-osha" target="_blank" rel="noopener noreferrer">OSHA · Technical Manual: Noise</a></p>
+    </section>
+    <section id="panel-roadmap" role="tabpanel" aria-labelledby="tab-roadmap" class="panel section" hidden>
+      <h2>Wat werkt, wat volgt?</h2><p>Alleen het vrijveldexperiment is in deze foundation beschikbaar. Er staan geen fictieve simulaties achter de onderstaande onderwerpen.</p>
+      <div class="table-wrap"><table><thead><tr><th scope="col">Onderdeel</th><th scope="col">Status in 0.1</th></tr></thead><tbody>
+      <tr><td>Vrij veld, positie, vergelijking, projectimport/export</td><td>Geïmplementeerd; analytische tests ingericht</td></tr><tr><td>Reflectie, diffractie, geluidsschermen, nagalm</td><td>Solveraudit en validatie nodig</td></tr><tr><td>3D, plattegrond, PDOK</td><td>Ontwerp gepland</td></tr><tr><td>OCR, PDF, grafieken, materiaalbibliotheek</td><td>Importcontract en vakspecifieke herkenning gepland</td></tr><tr><td>Meten, auralisatie en optimalisatie</td><td>Gepland; kalibratie en validatie nodig</td></tr></tbody></table></div>
+      <p><a href="https://github.com/E-AI-MODEL/acoustic-lab" target="_blank" rel="noopener noreferrer">Open ontwikkeling op GitHub</a></p>
+    </section>
+    <footer><span id="storage-status" role="status" aria-live="polite"></span><span>Foundation 0.1.0 · lokaal · geen AI</span></footer>
+    <p id="feedback" role="status" aria-live="polite" class="feedback" hidden></p>
+  </main>
+  <noscript>Schakel JavaScript in om de berekeningen lokaal uit te voeren.</noscript>
+</body>
+</html>
