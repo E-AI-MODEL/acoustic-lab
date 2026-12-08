@@ -21,3 +21,6 @@ Geen lege module-implementaties die de indruk wekken al te functioneren. Voeg di
 ## Documentimport zonder AI
 
 Voorrang aan originele PDF-tekst en vectorinformatie (PDF.js), CAD-geometrie indien beschikbaar. Voor scans: klassieke Tesseract Legacy (OEM 0, geschikte legacy traineddata, lokale worker/assets) en klassieke OpenCV-contourdetectie. Kandidaten: tabel- en grafiekextractie via geometrie; eigen vocabulaire voor frequenties, eenheden, Lp/Lw, absorptie, nagalm en isolatie. Geen neurale herkenning. Verifieer browsercompatibiliteit, licentie, dataprovenance en nauwkeurigheid vóór opname. Waarden altijd door gebruiker bevestigen. Beelden van één foto leveren niet automatisch betrouwbare maatvoering. Meerdere foto's/fotogrammetrie: apart haalbaarheidsonderzoek, schaalverankering vereist.
+
+## Spatial candidate
+[Spatial Lab 0.3](spatial-lab.md) defines a new spatial-project schema. Both plan and rotating orthographic projection use one metric scene. Source/receiver positions are 3D, levels share one frequency, one ideal infinite screen only. Real objects/materials and general solvers remain unimplemented; unsupported input is rejected rather than ignored.

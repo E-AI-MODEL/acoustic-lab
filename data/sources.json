@@ -72,6 +72,13 @@
       "type": "solver",
       "status": "candidate",
       "url": "https://www.stline.it/en/wiki/acmap/"
+    },
+    {
+      "id": "osha-energy-addition",
+      "url": "https://www.osha.gov/otm/section-3-health-hazards/chapter-5",
+      "type": "model-reference",
+      "status": "referenced",
+      "scope": "Appendix B.3 logarithmic summation of independent levels; F03"
     }
   ]
 }

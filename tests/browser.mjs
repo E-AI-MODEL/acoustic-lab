@@ -45,12 +45,21 @@ try {
     await page.getByRole('link',{name:'03 · Spatial Lab'}).click();await page.waitForURL('**/spatial.html');
     await page.locator('#current-db').waitFor();
     const initial=await page.locator('#current-db').textContent();assert.notEqual(initial,'—');
+    if(viewport.width===1440){
+      const marker=page.locator('[data-point="S1"]');await marker.scrollIntoViewIfNeeded();
+      const bounds=await marker.boundingBox();const oldX=await page.locator('#x').inputValue();
+      await page.mouse.move(bounds.x+12,bounds.y+bounds.height/2);await page.mouse.down();await page.mouse.move(bounds.x+42,bounds.y+bounds.height/2,{steps:4});await page.mouse.up();
+      assert.notEqual(await page.locator('#x').inputValue(),oldX,'plan drag updates metric geometry');
+      await page.getByRole('button',{name:'Ongedaan maken'}).click();assert.equal(await page.locator('#x').inputValue(),oldX);
+    }
+    await page.getByRole('button',{name:'+ Bron',exact:true}).click();assert.equal(await page.getByRole('button',{name:'Bron S3',exact:true}).count(),1);
+    await page.getByRole('button',{name:'Verwijder',exact:true}).click();assert.equal(await page.getByRole('button',{name:'Bron S3',exact:true}).count(),0);
     await page.getByRole('button',{name:'Leg vast als referentie'}).click();
     await page.locator('#screen-enabled').check();const screened=await page.locator('#current-db').textContent();
     assert.ok(parseFloat(screened.replace(',','.'))<parseFloat(initial.replace(',','.')));
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'spatial overflow');
     await page.screenshot({path:'artifacts/spatial-plan-'+viewport.width+'.png',fullPage:true});
-    await page.getByRole('button',{name:'3D',exact:true}).click();assert.equal(await page.locator('#iso').getAttribute('aria-pressed'),'true');assert.ok(await page.locator('#yaw').isVisible());
+    await page.getByRole('button',{name:'3D',exact:true}).click();assert.equal(await page.locator('#iso').getAttribute('aria-pressed'),'true');assert.ok(await page.locator('#yaw').isVisible());assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'3D overflow');if(viewport.width===390){assert.ok(await page.locator('#mobile-db').isVisible());assert.equal(await page.locator('#mobile-db').textContent(),screened);}
     await page.locator('#yaw').focus();await page.locator('#yaw').press('ArrowRight');assert.equal(await page.locator('#current-db').textContent(),screened);
     await page.screenshot({path:'artifacts/spatial-3d-'+viewport.width+'.png',fullPage:true});
     await page.getByRole('button',{name:'+ Meetpunt',exact:true}).click();assert.equal(await page.locator('#results tr').count(),3);

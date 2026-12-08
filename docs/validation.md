@@ -10,3 +10,6 @@ Per kandidaat: oorspronkelijke methode en versie, implementatie, licentie inclus
 
 ## F02 en onafhankelijke solver
 Zie [solver-audit.md](solver-audit.md) voor de bronformule, modelgrenzen, analytische fixtures en CI-only cross-solver-test van F01. Geen empirische validatie van F02. CI-resultaten worden als artifact vastgelegd; geen bewijsclaim voor niet-uitgevoerde tests.
+
+## F03 spatial
+See [Spatial Lab](spatial-lab.md) for scope, equations, numerical fixtures and what still lacks empirical evidence. Prior F01 Pyroomacoustics check passed in PR #2; it does not validate F03 or the screen.
