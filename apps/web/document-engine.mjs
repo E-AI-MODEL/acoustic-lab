@@ -1,6 +1,7 @@
 // All inputs are local File/ArrayBuffer/canvas values. No CDN or network services.
 const asset=p=>new URL('./vendor/'+p,import.meta.url).href;
 let pdfModule,tessPromise;
+const loadingTasks=new WeakMap();
 async function pdfApi(){
  if(!pdfModule){pdfModule=await import('./vendor/pdf/pdf.min.mjs');pdfModule.GlobalWorkerOptions.workerSrc=asset('pdf/pdf.worker.min.mjs');}
  return pdfModule;
@@ -8,8 +9,9 @@ async function pdfApi(){
 export async function openPDF(bytes){
  const pdf=await pdfApi();
  const task=pdf.getDocument({data:new Uint8Array(bytes),isEvalSupported:false,enableXfa:false,disableAutoFetch:true,disableStream:true,disableRange:true,cMapUrl:asset('pdf/cmaps/'),cMapPacked:true,standardFontDataUrl:asset('pdf/standard_fonts/'),wasmUrl:asset('pdf/wasm/'),iccUrl:asset('pdf/iccs/'),useSystemFonts:true,stopAtErrors:true,maxImageSize:16000000});
- try{const doc=await task.promise;if(doc.numPages>100)throw Error('PDF telt meer dan 100 pagina’s. Splits het bestand eerst.');return doc;}catch(err){await task.destroy().catch(()=>{});throw err;}
+ try{const doc=await task.promise;if(doc.numPages>100)throw Error('PDF telt meer dan 100 pagina’s. Splits het bestand eerst.');loadingTasks.set(doc,task);return doc;}catch(err){await task.destroy().catch(()=>{});throw err;}
 }
+export async function closePDF(doc){const task=loadingTasks.get(doc);if(task){loadingTasks.delete(doc);await task.destroy();}}
 export async function readPDFPage(doc,pageNumber){
  const page=await doc.getPage(pageNumber);try{const text=await page.getTextContent({includeMarkedContent:false});let out='',lastY=null;
  for(const item of text.items){if(typeof item.str!=='string')continue;const y=item.transform?.[5];if(lastY!==null&&Number.isFinite(y)&&Math.abs(y-lastY)>3&&!out.endsWith('\n'))out+='\n';out+=item.str+(item.hasEOL?'\n':' ');lastY=Number.isFinite(y)?y:null;if(out.length>100000)throw Error('Pagina bevat te veel tekst.');}return out.trim();}finally{page.cleanup();}
