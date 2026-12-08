@@ -79,6 +79,27 @@
       "type": "model-reference",
       "status": "referenced",
       "scope": "Appendix B.3 logarithmic summation of independent levels; F03"
+    },
+    {
+      "id": "beranek-2006-sabine-eyring",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/17004464/",
+      "type": "model-reference",
+      "status": "referenced",
+      "scope": "Different absorption bases and dependence on measurement context; abstract reviewed"
+    },
+    {
+      "id": "prawda-2022-calibrating-rt",
+      "url": "https://cris.fau.de/publications/313577653/",
+      "type": "model-reference",
+      "status": "referenced",
+      "scope": "Diffuse-field assumptions and air/absorption uncertainty; abstract reviewed"
+    },
+    {
+      "id": "comsol-room-rt",
+      "url": "https://doc.comsol.com/6.3/doc/com.comsol.help.models.aco.small_concert_hall/small_concert_hall.html",
+      "type": "model-reference",
+      "status": "referenced",
+      "scope": "Sabine and Eyring equations and room-model limitations"
     }
   ]
 }

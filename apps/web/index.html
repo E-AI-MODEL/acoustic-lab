@@ -17,7 +17,7 @@
     <div class="top-actions"><button id="import-button" type="button">Importeer project</button><button id="export-button" type="button" class="primary">Exporteer project</button><input id="import-file" type="file" accept=".json,application/json" hidden></div>
   </header>
   <main id="workbench" class="shell" tabindex="-1">
-    <nav class="experiment-nav" aria-label="Experimenten"><a href="./index.html" aria-current="page">01 · Afstand</a><a href="./barrier.html">02 · Geluidsscherm</a><a href="./spatial.html">03 · Spatial Lab</a><a href="./data.html">04 · Data &amp; Import</a></nav>
+    <nav class="experiment-nav" aria-label="Experimenten"><a href="./index.html" aria-current="page">01 · Afstand</a><a href="./barrier.html">02 · Geluidsscherm</a><a href="./spatial.html">03 · Spatial Lab</a><a href="./data.html">04 · Data &amp; Import</a><a href="./room.html">05 · Ruimteakoestiek</a></nav>
     <div class="intro"><div><p class="eyebrow">EXPERIMENT 01 / VRIJ VELD</p><h1>Hoe neemt geluid af met afstand?</h1><p>Verplaats de bron en het meetpunt. Onderzoek wat er met het geluidsniveau gebeurt.</p></div><div class="status-chip">Model 1.0 · ideaal vrij veld</div></div>
     <div class="tabs" role="tablist" aria-label="Onderzoek">
       <button role="tab" id="tab-lab" aria-controls="panel-lab" aria-selected="true">Onderzoeken</button>
@@ -82,10 +82,10 @@
     <section id="panel-roadmap" role="tabpanel" aria-labelledby="tab-roadmap" class="panel section" hidden>
       <h2>Wat werkt, wat volgt?</h2><p>Het vrijveldexperiment, het afschermingsexperiment en Spatial Lab (ideale puntbronnen met één ideaal scherm) zijn beschikbaar. Volledige ruimteakoestiek ontbreekt nog.</p>
       <div class="table-wrap"><table><thead><tr><th scope="col">Onderdeel</th><th scope="col">Status in 0.1</th></tr></thead><tbody>
-      <tr><td>Vrij veld, positie, vergelijking, projectimport/export</td><td>Geïmplementeerd; analytische tests ingericht</td></tr><tr><td>Eén ideaal scherm (Maekawa-Tatge)</td><td>Geïmplementeerd; empirische validatie open</td></tr><tr><td>Reflectie, volledige diffractie, nagalm</td><td>Solveraudit en validatie nodig</td></tr><tr><td>3D-coördinaten, meerdere bronnen en meetpunten, kaart en 3D-projectie</td><td>Spatial Lab kandidaat; empirische validatie open</td></tr><tr><td>PDOK, foto’s en echte 3D-geometrie</td><td>Import gepland</td></tr><tr><td>Data &amp; Import</td><td>Materiaallijst, PDF en klassieke OCR, controle en lokale geometriepreview; grafiekextractie open</td></tr><tr><td>Meten, auralisatie en optimalisatie</td><td>Gepland; kalibratie en validatie nodig</td></tr></tbody></table></div>
+      <tr><td>Vrij veld, positie, vergelijking, projectimport/export</td><td>Geïmplementeerd; analytische tests ingericht</td></tr><tr><td>Eén ideaal scherm (Maekawa-Tatge)</td><td>Geïmplementeerd; empirische validatie open</td></tr><tr><td>Reflectie en volledige diffractie</td><td>Solveraudit en validatie nodig</td></tr><tr><td>3D-coördinaten, meerdere bronnen en meetpunten, kaart en 3D-projectie</td><td>Spatial Lab kandidaat; empirische validatie open</td></tr><tr><td>Statistische nagalmtijd (Sabine / Eyring), zes vlakken en materiaalreferenties</td><td>Ruimteakoestiek kandidaat; empirische validatie open</td></tr><tr><td>PDOK, foto’s en echte 3D-geometrie</td><td>Import gepland</td></tr><tr><td>Data &amp; Import</td><td>Materiaallijst, PDF en klassieke OCR, controle en lokale geometriepreview; grafiekextractie open</td></tr><tr><td>Meten, auralisatie en optimalisatie</td><td>Gepland; kalibratie en validatie nodig</td></tr></tbody></table></div>
       <p><a href="https://github.com/E-AI-MODEL/acoustic-lab" target="_blank" rel="noopener noreferrer">Open ontwikkeling op GitHub</a></p>
     </section>
-    <footer><span id="storage-status" role="status" aria-live="polite"></span><span>0.4 kandidaat · lokaal · geen AI</span></footer>
+    <footer><span id="storage-status" role="status" aria-live="polite"></span><span>0.5 kandidaat · lokaal · geen AI</span></footer>
     <p id="feedback" role="status" aria-live="polite" class="feedback" hidden></p>
   </main>
   <noscript>Schakel JavaScript in om de berekeningen lokaal uit te voeren.</noscript>
