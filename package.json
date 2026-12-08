@@ -1,6 +1,6 @@
 {
   "name": "eai-acoustic-lab",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "private": true,
   "type": "module",
   "engines": {
@@ -9,6 +9,18 @@
   "scripts": {
     "build": "node scripts/build.mjs",
     "test": "node --test tests/*.test.mjs",
-    "test:browser": "node tests/browser.mjs"
+    "test:browser": "node tests/browser.mjs",
+    "test:import": "node tests/import-browser.mjs"
+  },
+  "devDependencies": {
+    "@tesseract.js-data/eng": "1.0.0",
+    "@tesseract.js-data/nld": "1.0.0",
+    "pdfjs-dist": "6.5.438",
+    "playwright": "1.56.1",
+    "tesseract.js": "6.0.1",
+    "tesseract.js-core": "6.1.2"
+  },
+  "overrides": {
+    "tesseract.js-core": "6.1.2"
   }
 }

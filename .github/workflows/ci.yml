@@ -1,7 +1,7 @@
 name: Acoustic Lab CI
 on:
   push:
-    branches: [main, 'foundation/**', 'scientific/**', 'spatial/**']
+    branches: [main, 'foundation/**', 'scientific/**', 'spatial/**', 'data/**']
   pull_request:
   workflow_dispatch:
 permissions:
@@ -14,12 +14,19 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Install pinned build and browser packages
+        run: npm install --ignore-scripts --no-audit --no-fund
       - run: npm test
       - run: npm run build
-      - name: Install browser test dependency
-        run: npm install --no-save --ignore-scripts playwright@1.56.1
       - run: npx playwright install --with-deps chromium
       - run: npm run test:browser
+      - run: npm run test:import
+      - name: Record installed dependencies
+        if: always()
+        run: |
+          mkdir -p artifacts
+          cp package-lock.json artifacts/package-lock.json
+          npm ls --all --json > artifacts/npm-tree.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:
