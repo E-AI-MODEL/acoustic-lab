@@ -37,3 +37,6 @@ De EAI-website behoudt haar bestaande beschermde main/CI/Theory7-procedure. Een 
 ## Status en licentie
 
 Foundation 0.1.0; analytische verificatie en browser-QA ingericht. Empirische validatie en volledige solver-/licentieaudit zijn nog open. Hergebruik van derden pas na licentie- en modelcontrole. De licentiekeuze voor eigen code is nog niet door de eigenaar vastgesteld.
+
+## Scientific foundation kandidaat 0.2
+Tweede experiment: [Maekawa-Tatge](docs/solver-audit.md), een ideaal enkelvoudig scherm. Geen werkelijke scherm-/omgevingsvoorspelling. De onafhankelijke Pyroomacoustics-test wordt alleen in CI gebruikt; geen productieafhankelijkheid. Zie CI voor uitgevoerde resultaten.

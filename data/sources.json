@@ -17,7 +17,7 @@
     },
     {
       "id": "bras",
-      "url": "https://www.tu.berlin/en/ak/adjointsound/research/ongoing-research/simulation-of-the-bras-scenes",
+      "url": "https://depositonce.tu-berlin.de/items/38410727-febb-4769-8002-9c710ba393c4",
       "type": "benchmark",
       "status": "candidate",
       "scope": "Measured absorption, diffraction and room scenes"
@@ -33,7 +33,8 @@
       "id": "pyroomacoustics",
       "url": "https://github.com/LCAV/pyroomacoustics",
       "type": "solver",
-      "status": "candidate"
+      "status": "candidate",
+      "version": "0.10.1"
     },
     {
       "id": "algo-acoustics",
@@ -46,6 +47,31 @@
       "url": "https://github.com/Universite-Gustave-Eiffel/NoiseModelling",
       "type": "solver",
       "status": "candidate"
+    },
+    {
+      "id": "maekawa-tatge",
+      "type": "model-reference",
+      "status": "referenced",
+      "url": "https://www.mdpi.com/2079-3197/9/12/129",
+      "scope": "Single-edge empirical approximation; source search excerpt verified, full article inaccessible"
+    },
+    {
+      "id": "fhwa-diffraction",
+      "type": "model-reference",
+      "status": "referenced",
+      "url": "https://www.fhwa.dot.gov/ENVIRonment/noise/noise_barriers/design_construction/design/design03.cfm"
+    },
+    {
+      "id": "tue-room-comparison",
+      "type": "benchmark",
+      "status": "candidate",
+      "url": "https://research.tue.nl/en/datasets/comparing-room-acoustics-simulation-tools-dataset-for-reproducing/"
+    },
+    {
+      "id": "acmap",
+      "type": "solver",
+      "status": "candidate",
+      "url": "https://www.stline.it/en/wiki/acmap/"
     }
   ]
 }

@@ -33,6 +33,15 @@ try {
     await page.getByRole('tab',{name:'Model & bronnen'}).focus();await page.keyboard.press('ArrowRight');assert.equal(await page.getByRole('tab',{name:'Ontwikkelstatus'}).getAttribute('aria-selected'),'true');
     await page.getByRole('tab',{name:'Onderzoeken'}).click();await page.locator('#receiver-x').focus();await page.locator('#receiver-x').press('Home');for(let i=0;i<20;i++)await page.locator('#receiver-x').press('ArrowRight');
     assert.equal(await page.locator('#level').textContent(),'—');assert.ok(await page.locator('#baseline').isDisabled());
+    await page.getByRole('link',{name:'02 · Geluidsscherm'}).click();await page.waitForURL('**/barrier.html');
+    await page.locator('#attenuation').waitFor();await page.locator('#frequency').selectOption('125');const low=await page.locator('#attenuation').textContent();
+    await page.locator('#frequency').selectOption('1000');const high=await page.locator('#attenuation').textContent();
+    assert.ok(parseFloat(high.replace(',','.'))>parseFloat(low.replace(',','.')));
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'barrier horizontal overflow');
+    await page.screenshot({path:'artifacts/barrier-'+viewport.width+'.png',fullPage:true});
+    await page.getByRole('tab',{name:'Model & bronnen'}).click();assert.ok((await page.locator('#derivation').textContent()).includes('Fresnelgetal'));
+    await page.getByRole('tab',{name:'Onderzoeken'}).click();await page.locator('#barrierHeightM').focus();await page.locator('#barrierHeightM').press('Home');assert.equal(await page.locator('#attenuation').textContent(),'—');assert.ok((await page.locator('#warning').textContent()).includes('zichtlijn'));
+    await page.reload();assert.equal(await page.locator('#attenuation').textContent(),'—');await page.getByRole('button',{name:'Voorbeeld herstellen'}).click();assert.notEqual(await page.locator('#attenuation').textContent(),'—');
     assert.deepEqual(errors,[]);assert.deepEqual(outside,[]);await context.close();
     console.log('Browser user route passed:',viewport.width);
   }
