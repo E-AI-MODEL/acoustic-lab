@@ -1,6 +1,6 @@
 {
   "name": "eai-acoustic-lab",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "private": true,
   "type": "module",
   "engines": {
@@ -11,7 +11,8 @@
     "test": "node --test tests/*.test.mjs",
     "test:browser": "node tests/browser.mjs",
     "test:import": "node tests/import-browser.mjs",
-    "test:room": "node tests/room-browser.mjs"
+    "test:room": "node tests/room-browser.mjs",
+    "test:frame": "node tests/frame-browser.mjs"
   },
   "devDependencies": {
     "@tesseract.js-data/eng": "1.0.0",

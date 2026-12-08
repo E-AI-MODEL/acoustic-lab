@@ -1,3 +1,4 @@
+import {pane,settings,assertFrame} from './frame-helpers.mjs';
 import assert from 'node:assert/strict';
 import {chromium} from 'playwright';
 import {createServer} from 'node:http';
@@ -36,12 +37,12 @@ try{
   await page.getByRole('button',{name:'Zoek kandidaatwaarden'}).click();
   assert.equal(await page.locator('#alpha-125').inputValue(),'0,1');assert.equal(await page.locator('#alpha-500').inputValue(),'');
   assert.ok((await page.locator('#scan-summary').textContent()).includes('1 conflict(en)'));assert.ok((await page.locator('#dimension-rows').textContent()).includes('4,5'));
-  await page.locator('#material-name').fill('Synthetische testwaarde');await page.locator('#material-config').fill('Uitsluitend testfixture');await page.locator('#material-locator').fill('Regels 2–3');
+  await pane(page,'review');await page.locator('#material-name').fill('Synthetische testwaarde');await page.locator('#material-config').fill('Uitsluitend testfixture');await page.locator('#material-locator').fill('Regels 2–3');
   await page.getByRole('button',{name:'Bewaar gecontroleerd materiaal'}).click();assert.ok((await page.locator('#save-status').textContent()).includes('Controleer'));
   await page.locator('#check-125').check();await page.locator('#check-250').check();await page.locator('#confirm-context').check();
   await page.getByRole('button',{name:'Bewaar gecontroleerd materiaal'}).click();assert.equal(await page.locator('#record-name').textContent(),'Synthetische testwaarde');
   assert.ok((await page.locator('#library-count').textContent()).includes('7 van 7'));
-  const dl=page.waitForEvent('download');await page.getByRole('button',{name:'Bewaar eigen records'}).click();const saved=await readFile(await (await dl).path(),'utf8');const lib=JSON.parse(saved);
+  await settings(page);const dl=page.waitForEvent('download');await page.getByRole('button',{name:'Bewaar eigen records'}).click();const saved=await readFile(await (await dl).path(),'utf8');const lib=JSON.parse(saved);
   assert.equal(lib.records.length,1);assert.equal(lib.records[0].bands.length,2);assert.equal(lib.records[0].provenance.sha256.length,64);
   await page.reload();await page.locator('#library-count').getByText(/7 van 7/).waitFor();
   await page.locator('#library-file').setInputFiles({name:'materials.json',mimeType:'application/json',buffer:Buffer.from(saved)});await page.locator('#feedback').getByText('Eigen bibliotheek geopend.').waitFor();
@@ -56,7 +57,7 @@ try{
    assert.ok(await page.locator('#preview').evaluate(c=>c.width>500&&c.height>500));
    // Render a clean image in the browser to exercise the actual legacy OCR engine.
    const png=await page.evaluate(()=>{const c=document.createElement('canvas');c.width=1400;c.height=500;const g=c.getContext('2d');g.fillStyle='white';g.fillRect(0,0,c.width,c.height);g.fillStyle='black';g.font='72px Arial';g.fillText('125 Hz 0.25',90,150);g.fillText('250 Hz 0.50',90,275);return c.toDataURL('image/png').split(',')[1];});
-   await page.locator('#doc-file').setInputFiles({name:'fixture.png',mimeType:'image/png',buffer:Buffer.from(png,'base64')});try{await page.locator('#doc-status').getByText(/Afbeelding lokaal geopend|Niet gelukt:/).waitFor({timeout:30000});assert.match(await page.locator('#doc-status').textContent(),/Afbeelding lokaal geopend/);}catch(e){console.log('Image import status:',await page.locator('#doc-status').textContent());await page.screenshot({path:'artifacts/image-import-error.png',fullPage:true});throw e;}
+   const chooser=page.waitForEvent('filechooser');await page.getByRole('button',{name:'Camera en OCR'}).click();await (await chooser).setFiles({name:'fixture.png',mimeType:'image/png',buffer:Buffer.from(png,'base64')});try{await page.locator('#doc-status').getByText(/Afbeelding lokaal geopend|Niet gelukt:/).waitFor({timeout:30000});assert.match(await page.locator('#doc-status').textContent(),/Afbeelding lokaal geopend/);}catch(e){console.log('Image import status:',await page.locator('#doc-status').textContent());await page.screenshot({path:'artifacts/image-import-error.png',fullPage:true});throw e;}
    await page.locator('#ocr-language').selectOption('eng');await page.getByRole('button',{name:'Lees beeld (klassieke OCR)'}).click();
    try{await page.locator('#doc-status').getByText(/OCR voltooid|Niet gelukt:/).waitFor({timeout:120000});assert.match(await page.locator('#doc-status').textContent(),/OCR voltooid/);}catch(e){console.log('OCR status:',await page.locator('#doc-status').textContent());await page.screenshot({path:'artifacts/ocr-error.png',fullPage:true});throw e;}
    const recognized=await page.locator('#raw-text').inputValue();assert.match(recognized,/125\s+Hz\s+0[.,]25/i);assert.match(recognized,/250\s+Hz\s+0[.,]50/i);
@@ -67,8 +68,8 @@ try{
   }
   await page.getByRole('tab',{name:'Omgevingsdata'}).click();assert.equal(pdokRequests,0);
   await page.getByRole('button',{name:'Haal actuele collecties op'}).click();await page.locator('#pdok-status').getByText(/3 collecties opgehaald/).waitFor();assert.equal(pdokRequests,1);
-  await page.locator('#geo-file').setInputFiles({name:'fixture.geojson',mimeType:'application/geo+json',buffer:Buffer.from(JSON.stringify(polygon))});await page.locator('#geo-status').getByText(/lokaal gelezen/).waitFor();assert.equal(await page.locator('#geo-preview path').count(),1);
+  await pane(page,'geo');await page.locator('#geo-file').setInputFiles({name:'fixture.geojson',mimeType:'application/geo+json',buffer:Buffer.from(JSON.stringify(polygon))});await page.locator('#geo-status').getByText(/lokaal gelezen/).waitFor();assert.equal(await page.locator('#geo-preview path').count(),1);
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'geometry overflow');await page.screenshot({path:'artifacts/data-geodata-'+viewport.width+'.png',fullPage:true});
-  assert.deepEqual(outside,[]);assert.deepEqual(errors,[]);await context.close();console.log('Data import user route passed:',viewport.width);
+  await assertFrame(page);assert.deepEqual(outside,[]);assert.deepEqual(errors,[]);await context.close();console.log('Data import user route passed:',viewport.width);
  }
 }finally{await browser?.close();await new Promise(r=>server.close(r));}

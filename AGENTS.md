@@ -10,3 +10,8 @@
 - Browser-first, geen afhankelijkheid van CDN voor werking; complexe rekentaken later in workers of eventueel een expliciet ontworpen backend. Geen blocking lange taken op UI-thread.
 - Elke PR: concrete scope, wetenschappelijke tests waar relevant, browsergebruikerstaken, mobiel/desktop, ontbrekende tests benoemen. Werk op branches; geen productiepublicatie vanuit een ongecontroleerde branch.
 - Raadpleeg docs/architecture.md, docs/experience.md, docs/validation.md, docs/roadmap.md, docs/release.md. Werk deze mee bij veranderingen. Leg bewijs vast, niet alleen intenties.
+
+## Non-negotiable fixed-screen UX (owner decision, 2026-12-08)
+- The document/body must not scroll. All main destinations use one fixed viewport (dynamic viewport height, safe areas). Persistent footer navigation; distinct settings and camera/OCR entry. Do not solve overflow by adding a long page. On smaller screens use explicit work panes and tab transitions; scrolling is allowed only within a bounded editor, table, document preview or dialog where content requires it. Keep primary scene and controls separately reachable and ensure header/footer remain visible.
+- Physical layouts are first-class editable project data, with metric geometry, reusable arrangements, selection, movement, numeric fields, rotation, duplication and undo. Do not imply that a rendered object is accounted for by an acoustic solver unless that model has actually been implemented and verified.
+- Regression checks must assert no document scroll, footer visibility and real user tasks on desktop/mobile and compact/landscape viewports. Automated viewport tests do not establish native iOS camera or actual touch-device compatibility.

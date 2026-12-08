@@ -27,3 +27,6 @@ Voorrang aan originele PDF-tekst en vectorinformatie (PDF.js), CAD-geometrie ind
 
 ## Room acoustics
 F04 (`room.mjs`) is a separate statistical solver with a rectangular metric scene, six face areas and optional replacement fractions. Only source-bearing validated material records with known basis are usable. Project and reference contain material snapshots. F04 is not a ray/ISM solver and does not change F03. See [room-acoustics.md](room-acoustics.md).
+
+## Physical layout data and application frame
+Room project schema v1 accepts optional layout (missing becomes empty). The normalized layout is a validated list of at most 100 geometric objects, each a metric point or rotated rectangular box, confined to room bounds. Room dimension and surface changes preserve this geometry. The statistical solver intentionally ignores layout: furniture and obstacle acoustics remain unsupported. Shared frame controls viewport, settings, panes and navigation, not physics. Camera capture file input reuses existing local document import. See [fixed-workbench.md](fixed-workbench.md).

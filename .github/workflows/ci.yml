@@ -1,7 +1,7 @@
 name: Acoustic Lab CI
 on:
   push:
-    branches: [main, 'foundation/**', 'scientific/**', 'spatial/**', 'data/**', 'room/**']
+    branches: [main, 'foundation/**', 'scientific/**', 'spatial/**', 'data/**', 'room/**', 'experience/**']
   pull_request:
   workflow_dispatch:
 permissions:
@@ -22,6 +22,7 @@ jobs:
       - run: npm run test:browser
       - run: npm run test:import
       - run: npm run test:room
+      - run: npm run test:frame
       - name: Record installed dependencies
         if: always()
         run: |
