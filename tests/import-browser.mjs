@@ -25,7 +25,7 @@ try{
    if(url.startsWith(base)||url.startsWith('blob:')||url.startsWith('data:'))return route.continue();
    outside.push(url);return route.abort();
   });
-  const page=await context.newPage();page.on('pageerror',e=>errors.push(String(e)));page.on('dialog',d=>d.accept());
+  const page=await context.newPage();page.on('pageerror',e=>{errors.push(String(e));console.log('Page error:',String(e));});page.on('console',m=>{if(m.type()==='error')console.log('Browser console:',m.text());});page.on('dialog',d=>d.accept());
   await page.goto(base+'data.html');await page.locator('#library-count').getByText(/6 van 6/).waitFor();
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'material library overflow');
   await page.locator('#search').fill('beton');assert.ok((await page.locator('#library-count').textContent()).includes('van 6'));
@@ -56,9 +56,9 @@ try{
    assert.ok(await page.locator('#preview').evaluate(c=>c.width>500&&c.height>500));
    // Render a clean image in the browser to exercise the actual legacy OCR engine.
    const png=await page.evaluate(()=>{const c=document.createElement('canvas');c.width=1400;c.height=500;const g=c.getContext('2d');g.fillStyle='white';g.fillRect(0,0,c.width,c.height);g.fillStyle='black';g.font='72px Arial';g.fillText('125 Hz 0.25',90,150);g.fillText('250 Hz 0.50',90,275);return c.toDataURL('image/png').split(',')[1];});
-   await page.locator('#doc-file').setInputFiles({name:'fixture.png',mimeType:'image/png',buffer:Buffer.from(png,'base64')});await page.locator('#doc-status').getByText(/Afbeelding lokaal geopend/).waitFor({timeout:60000});
+   await page.locator('#doc-file').setInputFiles({name:'fixture.png',mimeType:'image/png',buffer:Buffer.from(png,'base64')});try{await page.locator('#doc-status').getByText(/Afbeelding lokaal geopend|Niet gelukt:/).waitFor({timeout:30000});assert.match(await page.locator('#doc-status').textContent(),/Afbeelding lokaal geopend/);}catch(e){console.log('Image import status:',await page.locator('#doc-status').textContent());await page.screenshot({path:'artifacts/image-import-error.png',fullPage:true});throw e;}
    await page.locator('#ocr-language').selectOption('eng');await page.getByRole('button',{name:'Lees beeld (klassieke OCR)'}).click();
-   await page.locator('#doc-status').getByText(/OCR voltooid/).waitFor({timeout:120000});
+   try{await page.locator('#doc-status').getByText(/OCR voltooid|Niet gelukt:/).waitFor({timeout:120000});assert.match(await page.locator('#doc-status').textContent(),/OCR voltooid/);}catch(e){console.log('OCR status:',await page.locator('#doc-status').textContent());await page.screenshot({path:'artifacts/ocr-error.png',fullPage:true});throw e;}
    const recognized=await page.locator('#raw-text').inputValue();assert.match(recognized,/125\s+Hz\s+0[.,]25/i);assert.match(recognized,/250\s+Hz\s+0[.,]50/i);
    assert.ok((await page.locator('#material-method').inputValue()).includes('OEM 0'));
    await page.locator('#preview-tools details summary').click();for(const [id,value] of [['ax','0'],['ay','0'],['bx','300'],['by','400'],['known-distance','5']])await page.locator('#'+id).fill(value);
