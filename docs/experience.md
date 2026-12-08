@@ -16,3 +16,6 @@ Bezoeker opent direct een experiment zonder account. Verplaatst bron en meetpunt
 - Kennisbank: formules, materiaalgegevens, toepassingsbereik, originele bronnen en validatie.
 
 UI: contrast, focus, schaalbaarheid, duidelijke legenda en numerieke labels. UX: taakvoltooiing, foutpreventie, terugkeer, consistentie, keyboard en touch. UCX: vindbaarheid, uitleg voor verschillende voorkennis, export, transparantie, privacy en vertrouwen. Geen analytics in runtime zonder nieuwe expliciete keuze. Werkelijke gebruikerstests zijn nog niet uitgevoerd; geautomatiseerde tests zijn geen vervanging. Observeer taakvoltooiing, fouten, tijd en begrip via vrijwillige gebruikerstests met leerlingen/docenten en niet-technische volwassenen.
+
+## Tweede route: geluidsscherm
+Twee echte experimenten met herkenbare navigatie. Verticaal zijaanzicht, frequentiekeuze, direct verschil voor/na en afleidingen in apart tabblad. Geen schijnresultaat bij vrije zichtlijn. Beide experimenten behouden hun eigen schema en lokale opslag; een schermproject mag niet stilzwijgend als vrijveldproject worden ingelezen. Samenvoegen tot een gedeeld ruimtelijk project is pas in Spatial Lab voorzien.

@@ -7,3 +7,6 @@ Analytische cases: 90 dB op 1 m -> 83.97940008672037 op 2 m -> 77.95880017344075
 ## Vervolg audit
 
 Per kandidaat: oorspronkelijke methode en versie, implementatie, licentie inclusief dependencies/data, ondersteunde fenomenen, invoer/uitvoer, numerieke methode en foutmarge, browserhaalbaarheid. Test analytische gevallen, vergelijk met onafhankelijke solver, vergelijk waar relevant met BRAS-gemeten referenties. Leg datasetversie, meetopstelling, foutmetriek en tolerantie vooraf vast. ISO 9613-2 en CNOSSOS pas claimen na norm-/implementatietoets. Geen zelfbedachte ontbrekende eigenschappen.
+
+## F02 en onafhankelijke solver
+Zie [solver-audit.md](solver-audit.md) voor de bronformule, modelgrenzen, analytische fixtures en CI-only cross-solver-test van F01. Geen empirische validatie van F02. CI-resultaten worden als artifact vastgelegd; geen bewijsclaim voor niet-uitgevoerde tests.

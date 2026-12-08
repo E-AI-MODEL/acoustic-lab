@@ -7,6 +7,7 @@
   <meta name="description" content="Onderzoek hoe geluid afneemt met afstand. Een controleerbaar akoestie-experiment van EAI.">
   <title>Geluid &amp; Akoestiek · EAI Acoustic Lab</title>
   <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./barrier.css">
   <script type="module" src="./app.mjs"></script>
 </head>
 <body>
@@ -16,6 +17,7 @@
     <div class="top-actions"><button id="import-button" type="button">Importeer project</button><button id="export-button" type="button" class="primary">Exporteer project</button><input id="import-file" type="file" accept=".json,application/json" hidden></div>
   </header>
   <main id="workbench" class="shell" tabindex="-1">
+    <nav class="experiment-nav" aria-label="Experimenten"><a href="./index.html" aria-current="page">01 · Afstand</a><a href="./barrier.html">02 · Geluidsscherm</a></nav>
     <div class="intro"><div><p class="eyebrow">EXPERIMENT 01 / VRIJ VELD</p><h1>Hoe neemt geluid af met afstand?</h1><p>Verplaats de bron en het meetpunt. Onderzoek wat er met het geluidsniveau gebeurt.</p></div><div class="status-chip">Model 1.0 · ideaal vrij veld</div></div>
     <div class="tabs" role="tablist" aria-label="Onderzoek">
       <button role="tab" id="tab-lab" aria-controls="panel-lab" aria-selected="true">Onderzoeken</button>
@@ -78,12 +80,12 @@
       <h3>Onderbouwing</h3><p>Analytische referentietests (o.a. verdubbeling van afstand). Empirische validatie niet uitgevoerd.</p><p><a id="source-fhwa" target="_blank" rel="noopener noreferrer">FHWA · Noise Measurement Handbook</a><br><a id="source-osha" target="_blank" rel="noopener noreferrer">OSHA · Technical Manual: Noise</a></p>
     </section>
     <section id="panel-roadmap" role="tabpanel" aria-labelledby="tab-roadmap" class="panel section" hidden>
-      <h2>Wat werkt, wat volgt?</h2><p>Alleen het vrijveldexperiment is in deze foundation beschikbaar. Er staan geen fictieve simulaties achter de onderstaande onderwerpen.</p>
+      <h2>Wat werkt, wat volgt?</h2><p>Het vrijveldexperiment en het vereenvoudigde afschermingsexperiment zijn beschikbaar. Volledige ruimtelijke simulatie is nog niet beschikbaar.</p>
       <div class="table-wrap"><table><thead><tr><th scope="col">Onderdeel</th><th scope="col">Status in 0.1</th></tr></thead><tbody>
-      <tr><td>Vrij veld, positie, vergelijking, projectimport/export</td><td>Geïmplementeerd; analytische tests ingericht</td></tr><tr><td>Reflectie, diffractie, geluidsschermen, nagalm</td><td>Solveraudit en validatie nodig</td></tr><tr><td>3D, plattegrond, PDOK</td><td>Ontwerp gepland</td></tr><tr><td>OCR, PDF, grafieken, materiaalbibliotheek</td><td>Importcontract en vakspecifieke herkenning gepland</td></tr><tr><td>Meten, auralisatie en optimalisatie</td><td>Gepland; kalibratie en validatie nodig</td></tr></tbody></table></div>
+      <tr><td>Vrij veld, positie, vergelijking, projectimport/export</td><td>Geïmplementeerd; analytische tests ingericht</td></tr><tr><td>Eén ideaal scherm (Maekawa-Tatge)</td><td>Geïmplementeerd; empirische validatie open</td></tr><tr><td>Reflectie, volledige diffractie, nagalm</td><td>Solveraudit en validatie nodig</td></tr><tr><td>3D, plattegrond, PDOK</td><td>Ontwerp gepland</td></tr><tr><td>OCR, PDF, grafieken, materiaalbibliotheek</td><td>Importcontract en vakspecifieke herkenning gepland</td></tr><tr><td>Meten, auralisatie en optimalisatie</td><td>Gepland; kalibratie en validatie nodig</td></tr></tbody></table></div>
       <p><a href="https://github.com/E-AI-MODEL/acoustic-lab" target="_blank" rel="noopener noreferrer">Open ontwikkeling op GitHub</a></p>
     </section>
-    <footer><span id="storage-status" role="status" aria-live="polite"></span><span>Foundation 0.1.0 · lokaal · geen AI</span></footer>
+    <footer><span id="storage-status" role="status" aria-live="polite"></span><span>0.2 kandidaat · lokaal · geen AI</span></footer>
     <p id="feedback" role="status" aria-live="polite" class="feedback" hidden></p>
   </main>
   <noscript>Schakel JavaScript in om de berekeningen lokaal uit te voeren.</noscript>
