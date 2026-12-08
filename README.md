@@ -47,3 +47,6 @@ Open `spatial.html` in de build. Gedeeld 3D-coördinatenmodel, meerdere onafhank
 
 ## Data & Import kandidaat 0.4
 Open `data.html`. Zes gepubliceerde, als referentiewaarden gelabelde absorptierecords; lokale eigen records; PDF-tekstextractie, afbeelding/PDF-rendering en klassieke OCR (Tesseract OEM 0, Nederlands/Engels); beperkte regelherkenning, broncontrole en handmatige beeldschaal; PDOK-catalogus en lokale GeoJSON-preview. Geen automatische 3D-reconstructie of materiaalactivering in de solver. Zie [importscope](docs/data-import.md). Dependencies en bestanden lokaal in dist, met SHA-256-manifest; volledige dependency-lock/licentiecontrole en empirische OCR-kwaliteit blijven releasecriteria.
+
+## Ruimteakoestiek kandidaat 0.5
+Open `room.html`. Rechthoekige ruimte met zes instelbare vlakken en echte, traceerbare materiaalrecords uit Data & Import. Bereken per octaafband Sabine en Eyring, vervang een deel van een oppervlak, vergelijk scenario's. ISO 354 gerapporteerde absorptie uitsluitend voor Sabine; onbekende meetbasis niet inzetbaar. Projecten bewaren de volledige materiaalsnapshot. Geen empirisch gevalideerde ruimtevoorspelling, reflectiepaden of normtoetsing. Zie [ruimteakoestiek](docs/room-acoustics.md). Ruimteakoestiek is apart van Spatial Lab; schermmodel blijft ongewijzigd. Browser-QA: `npm run test:room`.

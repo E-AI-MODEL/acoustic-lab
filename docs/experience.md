@@ -22,3 +22,6 @@ Twee echte experimenten met herkenbare navigatie. Verticaal zijaanzicht, frequen
 
 ## Spatial Lab route
 Open example, select/add points, edit coordinates or drag on plan, see sampled calculated levels, rotate 3D view, add ideal screen, compare and inspect contributions; save/export and return. Mobile orders map, controls and detailed results, with a live result beside the controls. Fixed colour bins and explicit unavailable values; native keyboard controls. See [Spatial Lab](spatial-lab.md). Human user testing and visual review remain open.
+
+## Room acoustics route
+Open example, edit room size, choose one of six surfaces, inspect material provenance, set replacement percentage, confirm/apply, compare same-band estimates, save and return. Material selection links to the existing data workspace; no silent activation. Compact shared mobile navigation, editor-adjacent result, keyboard controls and clear unknown-band states. See [room-acoustics.md](room-acoustics.md).

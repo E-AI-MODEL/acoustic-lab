@@ -24,3 +24,6 @@ Voorrang aan originele PDF-tekst en vectorinformatie (PDF.js), CAD-geometrie ind
 
 ## Spatial candidate
 [Spatial Lab 0.3](spatial-lab.md) defines a new spatial-project schema. Both plan and rotating orthographic projection use one metric scene. Source/receiver positions are 3D, levels share one frequency, one ideal infinite screen only. Real objects/materials and general solvers remain unimplemented; unsupported input is rejected rather than ignored.
+
+## Room acoustics
+F04 (`room.mjs`) is a separate statistical solver with a rectangular metric scene, six face areas and optional replacement fractions. Only source-bearing validated material records with known basis are usable. Project and reference contain material snapshots. F04 is not a ray/ISM solver and does not change F03. See [room-acoustics.md](room-acoustics.md).

@@ -18,3 +18,6 @@ PDOK 3D Geluid: https://api.pdok.nl/kadaster/3d-geluid/ogc/v1?f=html&lang=nl (Ka
 
 ## QA
 Unit-tests op decimale grammatica, ambiguïteit, ontbrekende banden, meetbasis, bevestiging, provenance, formaat/limieten, kalibratie, geografische validatie en catalogusparser. Browserroutes op 1440/390 px: zoek en controleer data, lokale TXT/PDF, bevestig, herstel, exporteer, importeer, GeoJSON, mock PDOK. Echte klassieke OCR op synthetische afbeelding in Chromium, met herkenningscontrole en blokkade van onverwachte netwerkverzoeken; geen gemeten nauwkeurigheid voor echte documenten of brede devicecompatibiliteit. Visuele inspectie, gebruikersobservatie, dataset- en dependency-audit blijven open.
+
+## Follow-up 0.5
+The room-acoustics experiment may use an explicitly confirmed snapshot of a material with a known absorption basis; Spatial Lab still cannot use the material records. See [room-acoustics.md](room-acoustics.md). PR #4 CI passed the synthetic English classical OCR test; this is not a real-document benchmark or independent confirmation of Dutch OCR accuracy.

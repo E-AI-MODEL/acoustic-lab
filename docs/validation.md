@@ -13,3 +13,6 @@ Zie [solver-audit.md](solver-audit.md) voor de bronformule, modelgrenzen, analyt
 
 ## F03 spatial
 See [Spatial Lab](spatial-lab.md) for scope, equations, numerical fixtures and what still lacks empirical evidence. Prior F01 Pyroomacoustics check passed in PR #2; it does not validate F03 or the screen.
+
+## F04 statistical room decay
+Analytic tests and a uniform-coefficient comparison with Pyroomacoustics theory (CI-only). This tests formula implementation, not actual room decay or material validity. See [room-acoustics.md](room-acoustics.md).

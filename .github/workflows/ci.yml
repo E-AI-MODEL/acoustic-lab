@@ -1,7 +1,7 @@
 name: Acoustic Lab CI
 on:
   push:
-    branches: [main, 'foundation/**', 'scientific/**', 'spatial/**', 'data/**']
+    branches: [main, 'foundation/**', 'scientific/**', 'spatial/**', 'data/**', 'room/**']
   pull_request:
   workflow_dispatch:
 permissions:
@@ -21,6 +21,7 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: npm run test:browser
       - run: npm run test:import
+      - run: npm run test:room
       - name: Record installed dependencies
         if: always()
         run: |
@@ -52,9 +53,12 @@ jobs:
         run: |
           python -m pip install --only-binary=:all: pyroomacoustics==0.10.1 numpy==2.2.6 scipy==1.15.3
       - run: python validation/pyroomacoustics_smoke.py
+      - run: python validation/room_reference.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: cross-solver-evidence
-          path: artifacts/cross-solver-free-field.json
+          path: |
+            artifacts/cross-solver-free-field.json
+            artifacts/cross-solver-room.json
           if-no-files-found: warn
