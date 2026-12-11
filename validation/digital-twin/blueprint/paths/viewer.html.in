@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>Geluidsroutes · Acoustic Lab</title>
+<style>
+:root{color-scheme:dark;font:16px/1.3 system-ui,sans-serif;--bg:#091523;--tile:#102333;--f:#eaf3fb;--m:#acc2d3;--green:#73eec7;--cyan:#6ecbff;--amber:#ffc58c;--stop:#ff7f77}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 32% 0,#17394c,var(--bg) 62%);color:var(--f)}
+main{margin:auto;max-width:1260px;height:100dvh;padding:clamp(7px,2vw,24px) max(9px,env(safe-area-inset-left)) max(8px,env(safe-area-inset-bottom))  max(9px,env(safe-area-inset-right));display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:clamp(5px,1.3vh,12px)}
+header{display:flex;justify-content:space-between;align-items:end;gap:8px}header h1{font-size:clamp(23px,4.7vw,46px);margin:0;line-height:1}.kicker{color:#8ad6ec;font-size:clamp(9px,1.4vw,14px);letter-spacing:.13em;font-weight:800;margin-bottom:4px}header p{margin:3px 0 0;color:var(--m);font-size:clamp(11px,1.6vw,15px)}
+.clock{text-align:right;font-size:clamp(22px,6vw,56px);font-weight:760;line-height:.9;white-space:nowrap;font-variant-numeric:tabular-nums;color:#f5fcff}.clock small{font-size:.38em;color:var(--m);font-weight:600}
+.panels{min-height:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(4px,1vw,12px)}
+article{min-width:0;min-height:0;border:1px solid #33586f;border-radius:12px;background:var(--tile);display:grid;grid-template-rows:auto minmax(0,1.5fr) minmax(0,.60fr) auto;overflow:hidden}
+article h2{margin:0;padding:7px 8px 0;font-size:clamp(13px,2.1vw,23px);line-height:1.02}.legend-head{padding:3px 8px 0;color:var(--m);font-size:clamp(9px,1.3vw,13px)}
+article svg{width:100%;height:100%;display:block;min-height:0}.plot{border-top:1px solid #31546b;background:#0b1c2a}.detail{padding:3px 7px 7px;min-height:0;display:grid;gap:3px}label,select{font-size:clamp(10px,1.5vw,14px)}select{width:100%;min-width:0;border:1px solid #4d718a;border-radius:7px;padding:4px;color:var(--f);background:#172d40;min-height:29px}label{text-transform:uppercase;letter-spacing:.08em;font-weight:650;color:var(--m)}.pathinfo{margin:0;font-size:clamp(9px,1.35vw,13px);line-height:1.12;color:#d9ecf7;min-height:2.24em}
+footer{display:grid;gap:4px}.playbar{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:7px}button{border:1px solid #5b8299;border-radius:8px;padding:6px 9px;background:#1a3b4e;color:var(--f);font:700 clamp(11px,1.6vw,15px) system-ui;min-height:34px;cursor:pointer}button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid #ffd69f;outline-offset:2px}input{width:100%;accent-color:var(--green)}.keys{display:flex;gap:4px 13px;flex-wrap:wrap;font-size:clamp(9px,1.3vw,12px);color:var(--m)}.keys b{font-weight:650}.note{font-size:clamp(9px,1.25vw,12px);color:#bfced9;margin:0}
+@media(max-height:460px){main{gap:4px;padding-top:5px}header p,.kicker{display:none}.detail{padding:2px 6px 3px}.pathinfo{min-height:1.12em}select,button{min-height:25px;padding:2px 5px}article h2{padding-top:4px}footer{gap:2px}}
+</style></head>
+<body><main>
+<header><div><div class="kicker">ACOUSTIC LAB / LOKAAL 01</div><h1>Volg de geluidspuls</h1><p>Zelfde bron. Zelfde meetpunt. Alleen het scherm verschuift.</p></div><output class="clock" id="clock">0,00 <small>ms</small></output></header>
+<div class="panels">
+<article id="blocked"><div><h2>A · Scherm ertussen</h2><div class="legend-head">Direct pad geblokkeerd · 11 reflectiepaden</div></div><svg class="room" viewBox="0 0 440 253" aria-label="Ruimte met blokkade"></svg><svg class="plot" viewBox="0 0 440 95" aria-label="Berekend meetsignaal A"></svg><div class="detail"><label for="pathA">Bekijk een pad in A</label><select id="pathA"></select><p class="pathinfo"></p></div></article>
+<article id="moved"><div><h2>B · Scherm opzij</h2><div class="legend-head">Direct na 11,66 ms · 18 reflectiepaden</div></div><svg class="room" viewBox="0 0 440 253" aria-label="Ruimte met vrij direct pad"></svg><svg class="plot" viewBox="0 0 440 95" aria-label="Berekend meetsignaal B"></svg><div class="detail"><label for="pathB">Bekijk een pad in B</label><select id="pathB"></select><p class="pathinfo"></p></div></article>
+</div>
+<footer><div class="playbar"><button id="play">Speel puls af</button><input id="scrub" aria-label="Simulatietijd in milliseconden" type="range" min="0" max="42" step=".01" value="0"><button id="reset">Opnieuw</button></div>
+<div class="keys"><b style="color:var(--green)">━ Direct</b><b style="color:var(--cyan)">━ 1 reflectie</b><b style="color:var(--amber)">━ 2 reflecties</b><b style="color:var(--stop)">┅ Stopt op scherm</b><span>Grafieken op dezelfde relatieve schaal</span></div>
+<p class="note">Vertraagde weergave van berekende paden en het signaal bij het meetpunt. Geen golfveld of echte geluidsmeting.</p></footer>
+</main><script>
+const data=/*DATA*/;
+const NS='http://www.w3.org/2000/svg',C=['#73eec7','#6ecbff','#ffc58c'],blockedColor='#ff7f77';
+const fmt=(n,d=2)=>n.toLocaleString('nl-NL',{minimumFractionDigits:d,maximumFractionDigits:d});
+const s=(parent,tag,attributes,text)=>{const a=document.createElementNS(NS,tag);for(const [k,v] of Object.entries(attributes))a.setAttribute(k,v);if(text!=null)a.textContent=text;parent.append(a);return a;};
+const projection=([x,y,z])=>[46+28*x+17*y,164+10*x-13*y-25*z];
+const shape=(points)=>points.map(p=>projection(p).join(',')).join(' ');
+const [L,W,H]=data.room.dimensions;
+const configs=[];
+function geomBox(svg,range,colors,stroke){
+  const [[x,X],[y,Y],[z,Z]]=range, faces=[[[x,y,z],[X,y,z],[X,y,Z],[x,y,Z]],[[X,y,z],[X,Y,z],[X,Y,Z],[X,y,Z]],[[x,y,Z],[X,y,Z],[X,Y,Z],[x,Y,Z]]];
+  faces.forEach((face,i)=>s(svg,'polygon',{points:shape(face),fill:colors[i],stroke,'stroke-width':.85}));
+}
+function textAt(svg,xyz,t,fill,dx=0,dy=0){
+  const [x,y]=projection(xyz);s(svg,'text',{x:x+dx,y:y+dy,fill,'font-size':15,'font-weight':750,'paint-order':'stroke',stroke:'#0b1b2b','stroke-width':3},t);
+}
+const graX=(ms)=>40+ms*388/data.durationMs;
+function graph(parent,rec){
+  for(const ms of [0,10,20,30,40]){
+    const x=graX(ms);s(parent,'line',{x1:x,x2:x,y1:16,y2:72,stroke:'#24475d'});
+    s(parent,'text',{x,y:89,'text-anchor':'middle',fill:'#b9cfde','font-size':13},ms===40?'40 ms':ms);
+  }
+  s(parent,'line',{x1:40,x2:428,y1:45,y2:45,stroke:'#507288'});
+  s(parent,'text',{x:5,y:13,fill:'#b9cfde','font-size':12},'Signaal');
+  const line=rec.signal.map((a,i)=>[(graX(i*1000/rec.rate)).toFixed(2),(45-28*a/data.sharedPeak).toFixed(2)].join(',')).join(' ');
+  s(parent,'polyline',{points:line,fill:'none',stroke:'#b1e6f4','stroke-width':1.4});
+  for(const e of rec.paths.filter(x=>x.ms<=data.durationMs))s(parent,'line',{x1:graX(e.ms),x2:graX(e.ms),y1:16,y2:25,stroke:C[e.order],'stroke-width':1,opacity:.8});
+  const cursor=s(parent,'line',{x1:40,x2:40,y1:16,y2:73,stroke:'#fbfbff','stroke-width':1.3});
+  const dot=s(parent,'circle',{cx:40,cy:45,r:3,fill:'#fbfbff'});return {cursor,dot};
+}
+function drawRoom(svg,rec){
+  s(svg,'polygon',{points:shape([[0,0,0],[L,0,0],[L,W,0],[0,W,0]]),fill:'#163144',stroke:'#6494ac','stroke-width':1.2});
+  s(svg,'polygon',{points:shape([[0,0,0],[0,W,0],[0,W,H],[0,0,H]]),fill:'#163044',stroke:'#507a92'});
+  s(svg,'polygon',{points:shape([[0,W,0],[L,W,0],[L,W,H],[0,W,H]]),fill:'#1b3c4e',stroke:'#507a92'});
+  const o=data.room.openings.north;
+  s(svg,'polygon',{points:shape([[o.x0,W,o.z],[o.x1,W,o.z],[o.x1,W,o.z+o.h],[o.x0,W,o.z+o.h]]),fill:'#32627a',stroke:'#6abed4'});
+  const d=data.room.openings.south;
+  s(svg,'line',{x1:projection([d.x0,0,0])[0],y1:projection([d.x0,0,0])[1],x2:projection([d.x1,0,0])[0],y2:projection([d.x1,0,0])[1],stroke:'#c49165','stroke-width':2.5});
+  for(let i=1;i<L;i++)s(svg,'polyline',{points:shape([[i,0,0],[i,W,0]]),fill:'none',stroke:'#294b60'});
+  for(let i=1;i<W;i++)s(svg,'polyline',{points:shape([[0,i,0],[L,i,0]]),fill:'none',stroke:'#294b60'});
+  // Furniture outlines are only locators; actual acoustic meshes are not these outlines.
+  for(const {box,kind} of Object.values(data.room.items)){
+    if(kind==='panel')continue;
+    const [x,y,z,w,d,h]=box;
+    s(svg,'polygon',{points:shape([[x,y,0],[x+w,y,0],[x+w,y+d,0],[x,y+d,0]]),fill:'#24475c',stroke:'#56778e'});
+  }
+  geomBox(svg,rec.panel,['#945c4d','#614b4a','#c69978'],'#e6a783');
+  return s(svg,'g',{});
+}
+function setup(key){
+ const node=document.getElementById(key),svg=node.querySelector('.room'),sc=data.scenario[key],select=node.querySelector('select');
+ const block=sc.block?{id:0,order:-1,ms:Math.hypot(...sc.block.map((v,i)=>v-data.room.source[i]))/data.modelSpeed*1000,
+                        line:[data.room.source,sc.block],metres:Math.hypot(...sc.block.map((v,i)=>v-data.room.source[i]))}:null;
+ const opts=block?[block,...sc.paths]:sc.paths;
+ const type=e=>e.order<0?'Stopt bij scherm':e.order===0?'Direct':e.order===1?'1 reflectie':'2 reflecties';
+ select.add(new Option('Vroegste routes','early'));
+ for(const e of opts)select.add(new Option(type(e)+' · '+fmt(e.ms)+' ms',String(e.id)));
+ const cfg={node,sc,select,opts,block,g:drawRoom(svg,sc),graph:graph(node.querySelector('.plot'),sc),type};
+ select.addEventListener('change',()=>paint(cfg,now));
+ return cfg;
+}
+function partial(line,k){
+ const length=(a,b)=>Math.hypot(...a.map((v,i)=>v-b[i])),out=[line[0]];let left=k;
+ for(let i=1;i<line.length;i++){
+  const a=line[i-1],b=line[i], d=length(a,b);
+  if(left>=d){out.push(b);left-=d;}
+  else{out.push(a.map((v,j)=>v+(b[j]-v)*Math.max(0,left)/d));break;}
+ }
+ return out;
+}
+function paint(cfg,t){
+ const {g,opts,sc,select,graph,block}=cfg;g.replaceChildren();
+ const choices=select.value==='early'?[...(block?[block]:[]),...sc.paths.slice(0,4)]:opts.filter(x=>String(x.id)===select.value);
+ for(const e of choices){
+  const col=e.order<0?blockedColor:C[e.order];
+  const short=partial(e.line,t*data.modelSpeed/1000);
+  s(g,'polyline',{points:shape(e.line),fill:'none',stroke:col,opacity:.28,'stroke-width':1.5,'stroke-dasharray':'5 5'});
+  if(t>0)s(g,'polyline',{points:shape(short),fill:'none',stroke:col,opacity:t>e.ms+2?.42:.96,'stroke-width':2.4,'stroke-linecap':'round','stroke-linejoin':'round'});
+  if(t>0&&t<e.ms){const [cx,cy]=projection(short.at(-1));s(g,'circle',{cx,cy,r:3.6,fill:col,stroke:'#eef9ff','stroke-width':.6});}
+ }
+ if(block&&t>=block.ms){const [x,y]=projection(block.line[1]);s(g,'path',{d:`M${x-4} ${y-4}l8 8m-8 0l8 -8`,stroke:blockedColor,'stroke-width':2.4});}
+ const lastArrival=sc.paths.some(e=>Math.abs(t-e.ms)<.45);
+ for(const [key,fill,label] of [['source','#8ef4cf','Bron'],['receiver','#8ad4ff','Meetpunt']]){
+  const p=data.room[key],[cx,cy]=projection(p);
+  s(g,'circle',{cx,cy,r:key==='receiver'&&lastArrival?6.6:4,fill,stroke:'#f1f8ff','stroke-width':.9});
+  textAt(g,p,label,fill,-14,18);
+ }
+ const x=graX(t),amp=sc.signal[Math.min(sc.signal.length-1,Math.round(t*sc.rate/1000))];
+ graph.cursor.setAttribute('x1',x);graph.cursor.setAttribute('x2',x);
+ graph.dot.setAttribute('cx',x);graph.dot.setAttribute('cy',45-28*amp/data.sharedPeak);
+ const e=choices.length===1?choices[0]:null;
+ cfg.node.querySelector('.pathinfo').textContent=e?
+   cfg.type(e)+' · '+fmt(e.metres)+' m · '+fmt(e.ms)+' ms'+(e.order<0?' tot het scherm, geen aankomst.':' tot het meetpunt.'):
+   sc.paths.filter(e=>e.ms<=t).length+' berekende aankomsten tot nu. Kies hierboven een pad voor afstand en tijd.';
+}
+let now=0,af=null,t0=null;const scrub=document.getElementById('scrub'),play=document.getElementById('play');
+configs.push(setup('blocked'),setup('moved'));
+function set(t){now=t;scrub.value=String(t);document.getElementById('clock').innerHTML=fmt(t)+' <small>ms</small>';configs.forEach(c=>paint(c,t));}
+function stop(){if(af!==null)cancelAnimationFrame(af);af=null;t0=null;play.textContent='Speel puls af';}
+function run(t){
+ if(t0===null)t0=t-now*165;
+ const n=Math.min(data.durationMs,(t-t0)/165);set(n);
+ if(n>=data.durationMs)stop();else af=requestAnimationFrame(run);
+}
+play.addEventListener('click',()=>{if(af!==null){stop();return}if(now>=data.durationMs)set(0);play.textContent='Pauze';af=requestAnimationFrame(run);});
+document.getElementById('reset').addEventListener('click',()=>{stop();set(0)});
+scrub.addEventListener('input',()=>{stop();set(Number(scrub.value))});
+set(0);
+</script></body></html>
