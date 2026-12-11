@@ -1,0 +1,386 @@
+"use strict";
+(() => {
+const $=id=>document.getElementById(id);
+const m=JSON.parse($("meta").textContent), plan=m.plan, data=m.wave;
+const [L,W,H]=plan.dimensions;
+const canvas=$("view"), fig=$("stage");
+const gl=canvas.getContext("webgl2",{alpha:false,antialias:true,preserveDrawingBuffer:true});
+const reduced=matchMedia("(prefers-reduced-motion: reduce)");
+let setup=0,mode="plan",tween=0,growth=0,orient="horizontal",slice=14,frame=0;
+let bytes=null,loading=false,wave=false,playing=false,animating=false,eye=false;
+let az=-Math.PI/2,el=Math.PI/2,zoom=1,drag=null;
+const viewAngle=[-1.11,.63], bg=[.91,.88,.82];
+const [nf,nz,ny,nx]=data.shape;
+const step=data.spacing_m,org=data.origin_m;
+const sub=(a,b)=>a.map((v,i)=>v-b[i]), add=(a,b)=>a.map((v,i)=>v+b[i]);
+const multiply=(a,n)=>a.map(v=>v*n);
+const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0), normal=a=>multiply(a,1/(Math.hypot(...a)||1));
+const clamp=(v,l=0,h=1)=>Math.min(h,Math.max(l,v));
+const smooth=x=>{x=clamp(x);return x*x*(3-2*x)};
+const mix=(a,b,t)=>a+(b-a)*t;
+const number=n=>n.toFixed(1).replace(".",",");
+function ackState() {
+  const full=mode==="room";
+  $("toggle").textContent=mode==="plan"?"Bekijk in 3D":"Terug naar 2D";
+  $("sound").disabled=!full;$("axis").hidden=!full||!wave;
+  $("angle").disabled=!full;$("eye").disabled=!full;
+  $("state").textContent=mode==="plan"?"Plattegrond":mode==="build"?"Opbouw vanuit het maatplan":eye?"Ooghoogte":"3D-lokaal";
+  $("scale").textContent=mode==="plan"?"8 × 6 m · bovenaanzicht":wave?"Relatieve druk · berekend volume":eye?"Zicht uit het lokaal":"Sleep om te draaien · scroll om in te zoomen";
+  $("phase").textContent=mode==="plan"?"01 / Maatplan":mode==="build"?(growth<.35?"02 / Vloer":growth<.69?"02 / Wanden & kozijnen":"02 / Inrichting"):"03 / Lokaal";
+  canvas.setAttribute("aria-label",mode==="plan"?"Plattegrond van het lokaal":"Draaibaar 3D-lokaal, gebruik de pijltjestoetsen");
+  $("a").setAttribute("aria-pressed",setup===0);$("b").setAttribute("aria-pressed",setup===1);
+}
+function fallback(){
+  const s=$("fallback");
+  let txt='<rect width="800" height="600" fill="#f3ebda" stroke="#698378" stroke-width="8"/>';
+  for(const [name,item] of Object.entries(plan.items)){
+    let [x,y,,w,h]=item.box;if(name==="panel"&&setup)y-=item.shift;
+    txt+='<rect x="'+(x*100)+'" y="'+((W-y-h)*100)+'" width="'+(w*100)+'" height="'+(h*100)+'" fill="'+(name==="panel"?"#315649":"#c3a887")+'" stroke="#796a50" stroke-width="2"/>';
+  }
+  s.innerHTML=txt;
+}
+if(!gl){
+  fig.classList.add("sceneNoGL");fallback();$("toggle").disabled=true;
+  $("phase").textContent="3D vereist WebGL 2";$("explain").textContent="Dit apparaat toont het maatplan zonder WebGL 2.";
+  $("a").onclick=()=>{setup=0;fallback();$("a").setAttribute("aria-pressed",true);$("b").setAttribute("aria-pressed",false)};
+  $("b").onclick=()=>{setup=1;fallback();$("a").setAttribute("aria-pressed",false);$("b").setAttribute("aria-pressed",true)};
+  return;
+}
+const vertex=`#version 300 es
+layout(location=0) in vec3 aPos;
+layout(location=1) in vec3 aNormal;
+layout(location=2) in vec2 aUV;
+uniform vec3 uTarget,uR,uU,uF;
+uniform vec2 uSize;
+uniform float uDist,uGrow,uPersp,uDepth;
+out vec3 pos;out vec3 n;out vec2 uv;
+void main(){
+  pos=vec3(aPos.xy,aPos.z*uGrow);
+  n=normalize(aNormal);
+  uv=aUV;
+  vec3 r=pos-uTarget;
+  float cx=dot(r,uR),cy=dot(r,uU),cz=dot(r,uF)+uDist;
+  float w=mix(1.,cz/uDist,uPersp);
+  gl_Position=vec4(cx/uSize.x,cy/uSize.y,mix((cz-17.)/20.,cz/uDist-.024,uPersp)+uDepth,w);
+}`;
+const fragment=`#version 300 es
+precision highp float;
+in vec3 pos;in vec3 n;in vec2 uv;
+uniform vec4 uColor;
+uniform int uSurface;
+uniform sampler2D uMap;
+uniform vec2 uWindow;
+uniform vec4 uFoot[6];
+uniform float uDraft;
+out vec4 fragColor;
+float rnd(vec2 p){return fract(sin(dot(p,vec2(23.17,71.43)))*47631.894);}
+void main(){
+  if(uSurface==8){fragColor=texture(uMap,uv);if(fragColor.a<.02)discard;return;}
+  vec3 light=normalize(vec3(-.44,.83,.88));
+  float shading=.71+.29*max(dot(normalize(n),light),0.);
+  vec3 c=uColor.rgb;
+  if(uSurface==1){
+    float row=floor(pos.y/.225),x=pos.x+mod(row*1.73,2.1);
+    float seam=max(float(fract(pos.y/.225)<.02),float(fract(x/2.1)<.006));
+    float tint=rnd(vec2(floor(x/2.1),row));
+    float grain=sin(pos.y*261.+sin(pos.x*12.+row)*1.3)*.008;
+    c*=.98+.065*(tint-.5)+grain-.082*seam;
+    float y=(6.-pos.y);
+    float p=pos.x-y*.53;
+    float beam=smoothstep(uWindow.x-.12,uWindow.x+.12,p)*(1.-smoothstep(uWindow.y-.12,uWindow.y+.12,p))*(1.-smoothstep(3.,4.7,y));
+    c=mix(c,vec3(1.,.945,.799),beam*.21);
+    float edge=min(min(pos.x,8.-pos.x),min(pos.y,6.-pos.y));
+    c*=(.84+.16*smoothstep(0.,.31,edge));
+    float ao=0.;
+    for(int i=0;i<6;i++){
+      vec4 f=uFoot[i];
+      float dist=length(max(max(f.xy-pos.xy,pos.xy-f.zw),0.));
+      ao=max(ao,1.-smoothstep(0.,i==5?.42:.28,dist));
+    }
+    c*=1.-ao*.17;
+    vec2 grid=abs(fract(pos.xy*2.-.5)-.5);
+    float ruled=1.-smoothstep(.003,.011,min(grid.x,grid.y));
+    c=mix(c,mix(vec3(.964,.949,.897),vec3(.785,.798,.746),ruled*.57),uDraft);
+    shading=mix(shading,1.,uDraft);
+  } else if(uSurface==2){
+    c*=.95+.045*sin(pos.y*207.+sin(pos.x*22.))+.03*rnd(floor(pos.xy*155.));
+  } else if(uSurface==3){
+    c*=.98+.045*sin(pos.z*241.+pos.y*165.);
+  } else if(uSurface==4){
+    c*=.992+.017*rnd(floor(vec2(pos.x+pos.y,pos.z)*170.));
+  } else if(uSurface==5){
+    c*=.84+.16*abs(dot(n,light));
+  } else if(uSurface==7){
+    shading=1.;
+  }
+  if(uSurface==2||uSurface==3||uSurface==5){
+    c=mix(c,uSurface==3?vec3(.51,.68,.59):vec3(.86,.835,.753),uDraft);
+    shading=mix(shading,1.,uDraft);
+  }
+  fragColor=vec4(clamp(c*shading,0.,1.),uColor.a);
+}`;
+function shader(kind,src) {
+  const sh=gl.createShader(kind);gl.shaderSource(sh,src);gl.compileShader(sh);
+  if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(sh));
+  return sh;
+}
+const pr=gl.createProgram();gl.attachShader(pr,shader(gl.VERTEX_SHADER,vertex));gl.attachShader(pr,shader(gl.FRAGMENT_SHADER,fragment));gl.linkProgram(pr);
+if(!gl.getProgramParameter(pr,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(pr));
+gl.useProgram(pr);
+const u=Object.fromEntries(["Target","R","U","F","Size","Dist","Grow","Persp","Depth","Surface","Color","Map","Window","Draft","Foot[0]"].map(x=>[x,gl.getUniformLocation(pr,"u"+x)]));
+gl.uniform1i(u.Map,0);gl.uniform2f(u.Window,plan.openings.north.x0,plan.openings.north.x1);
+const cream=[.95,.912,.823,1], metal=[.24,.322,.292,1], board=[.75,.565,.363,1], panel=[.336,.477,.390,1], pale=[.618,.719,.685,.30];
+function mesh(verts){
+  const vao=gl.createVertexArray();gl.bindVertexArray(vao);
+  const buffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(verts),gl.STATIC_DRAW);
+  for(const [i,n,start] of [[0,3,0],[1,3,12],[2,2,24]]){gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,n,gl.FLOAT,false,32,start);}
+  return {vao,count:verts.length/8,buffer};
+}
+function faces(tris,uv){
+  let v=[];
+  for(const [k,t] of tris.entries()){
+    const n=normal(cross(sub(t[1],t[0]),sub(t[2],t[0])));
+    for(const [i,p] of t.entries())v.push(...p,...n,...(uv?uv[k][i]:[0,0]));
+  }
+  return mesh(v);
+}
+function rect(a,b,c,d){return [[a,b,c],[a,c,d]]}
+function box(a,b){
+  const [x,y,z]=a,[X,Y,Z]=b;
+  const q=[[x,y,z],[X,y,z],[X,Y,z],[x,Y,z],[x,y,Z],[X,y,Z],[X,Y,Z],[x,Y,Z]];
+  return [[0,3,2,1],[4,5,6,7],[0,1,5,4],[1,2,6,5],[2,3,7,6],[3,0,4,7]].flatMap(x=>rect(...x.map(i=>q[i])));
+}
+function object(tris,color,surface=0,start=0,end=1,kind=""){
+  return {geom:faces(tris),color,surface,start,end,kind};
+}
+function cube(lo,hi,color,shader,start,end,kind){return object(box(lo,hi),color,shader,start,end,kind)}
+const scenes=m.parts.map((parts,k)=>{
+  const d=[];
+  d.push(cube([-.13,-.13,-.14],[L+.13,W+.13,-.013],[.76,.736,.665,1],4,0,.42,"slab"));
+  for(const p of parts){
+    const id=p.id,g=p.group;
+    if(id==="ceiling"){d.push(object(p.triangles,[.97,.949,.889,1],4,0,1,"ceiling"));continue;}
+    if(id==="floor"){d.push(object(p.triangles,[.833,.714,.521,1],1,0,.35,"ground"));continue;}
+    if(id==="east"||id.startsWith("south-")||id==="door")continue;
+    if(g==="panel"){d.push(object(p.triangles,panel,3,.72,.95,"panel"));continue;}
+    if(g==="furniture"){d.push(object(p.triangles,p.material==="metal"?metal:board,p.material==="metal"?5:2,.65,.95,"furniture"));continue;}
+    if(id==="window"){d.push(object(p.triangles,pale,5,.46,.74,"glass"));continue;}
+    d.push(object(p.triangles,cream,4,.26,.68,"wall"));
+  }
+  const o=plan.openings.north;
+  // Architectural finish outside the room envelope or explicitly display-only.
+  const frame=[.429,.46,.364,1], stone=[.746,.74,.675,1];
+  for(const x of [o.x0,(o.x0+o.x1)/2,o.x1]){
+    d.push(cube([x-.025,W-.014,o.z],[x+.025,W+.025,o.z+o.h],frame,5,.47,.77,"detail"));
+  }
+  for(const z of [o.z,o.z+o.h]){
+    d.push(cube([o.x0-.018,W-.028,z-.026],[o.x1+.018,W+.03,z+.026],frame,5,.47,.77,"detail"));
+  }
+  d.push(cube([o.x0-.055,W-.075,o.z-.045],[o.x1+.055,W+.08,o.z-.015],stone,4,.48,.78,"detail"));
+  d.push(cube([-.09,W,0],[L+.09,W+.09,.095],stone,4,.34,.70,"detail"));
+  d.push(cube([-.09,-.09,0],[0,W+.09,.095],stone,4,.34,.70,"detail"));
+  d.push(cube([0,-.055,0],[L+.055,0,.035],stone,4,.34,.70,"detail"));
+  d.push(cube([L,0,0],[L+.055,W,.035],stone,4,.34,.70,"detail"));
+  const door=plan.openings.south;
+  d.push(cube([door.x0,-.104,0],[door.x1,0,.018],[.5,.57,.47,1],5,.53,.8,"detail"));
+  return d;
+});
+const probes=[plan.source,plan.receiver].map((p,i)=>{
+  const r=.043, t=add(p,[0,0,r]), b=add(p,[0,0,-r]);
+  const ring=[[r,0,0],[0,r,0],[-r,0,0],[0,-r,0]].map(q=>add(p,q));
+  return object(ring.flatMap((v,k)=>[[t,v,ring[(k+1)%4]],[b,ring[(k+1)%4],v]]),
+      i?[.19,.47,.26,1]:[.97,.94,.81,1],7);
+});
+const floorGround=object(rect([-90,-90,-.17],[90,-90,-.17],[90,90,-.17],[-90,90,-.17]),[...bg,1],7);
+const bright=[.24,.39,.33,1];
+const outline=[];
+function line(x,y,z,X,Y,Z){outline.push(x,y,z,0,0,1,0,0,X,Y,Z,0,0,1,0,0);}
+for(const [x,y,X,Y] of [[0,0,L,0],[L,0,L,W],[L,W,0,W],[0,W,0,0]])line(x,y,.002,X,Y,.002);
+const door=plan.openings.south;
+const windowSpan=plan.openings.north;
+for(const [a,b,y,sy] of [[door.x0,door.x1,0,.048],[windowSpan.x0,windowSpan.x1,W,-.048]]){
+  line(a,y+sy,.017,b,y+sy,.017);
+  line(a,y,.017,a,y+sy,.017);line(b,y,.017,b,y+sy,.017);
+}
+line(0,-.31,.002,L,-.31,.002);line(0,-.43,.002,0,-.20,.002);line(L,-.43,.002,L,-.20,.002);
+line(-.29,0,.002,-.29,W,.002);line(-.41,0,.002,-.18,0,.002);line(-.41,W,.002,-.18,W,.002);
+const planLines=[false,true].map(moved=>{
+  const n=outline.length;const feet=[];
+  for(const [id,p] of Object.entries(plan.items)){
+    let [x,y,,w,h]=p.box;if(moved&&id==="panel")y-=p.shift;
+    feet.push(x,y,x+w,y+h);
+    for(const [a,b,c,d] of [[x,y,x+w,y],[x+w,y,x+w,y+h],[x+w,y+h,x,y+h],[x,y+h,x,y]])line(a,b,.017,c,d,.017);
+  }
+  const geo=mesh(outline);outline.length=n;
+  return {geo,feet};
+});
+const texture=gl.createTexture();gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,texture);
+for(const k of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,k,gl.LINEAR);
+for(const k of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,k,gl.CLAMP_TO_EDGE);
+const plane=mesh(new Float32Array(6*8));
+function changeScene(value){setup=value;ackState();if(wave)waveImage();draw();}
+$("a").onclick=()=>changeScene(0);$("b").onclick=()=>changeScene(1);
+function drawMesh(obj,amount=1,depth=0){
+  gl.uniform1f(u.Grow,amount);gl.uniform1i(u.Surface,obj.surface);
+  gl.uniform4fv(u.Color,obj.color);gl.uniform1f(u.Depth,depth);
+  gl.bindVertexArray(obj.geom.vao);
+  gl.drawArrays(gl.TRIANGLES,0,obj.geom.count);
+}
+function draw(){
+  const dpr=Math.min(devicePixelRatio||1,2);const w=Math.round(fig.clientWidth*dpr),h=Math.round(fig.clientHeight*dpr);
+  if(w<2||h<2)return;
+  if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}
+  gl.viewport(0,0,w,h);gl.clearColor(...bg,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+  gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
+  let forward=[-Math.cos(az)*Math.cos(el),-Math.sin(az)*Math.cos(el),-Math.sin(el)];
+  let right=[-Math.sin(az),Math.cos(az),0],up=cross(right,forward);
+  let target=[L/2,W/2,mode==="plan"?0:mix(0,1.08,smooth(growth))];
+  const aspect=w/h;const halfH=Math.max(mode==="plan"?3.61:4.26,(mode==="plan"?4.76:5.64)/aspect)/zoom;
+  let sx=halfH*aspect,sy=halfH,dist=17,persp=mode==="plan"?0:smooth(growth)*.64;
+  if(eye){
+    const from=[7.55,.51,1.58],goal=[2.6,4.2,1.36];
+    forward=normal(sub(goal,from));right=normal(cross(forward,[0,0,1]));up=cross(right,forward);
+    dist=2.9;target=add(from,multiply(forward,dist));persp=1;
+    sy=1.60;sx=sy*aspect;
+  }
+  for(const [k,value] of [["Target",target],["R",right],["U",up],["F",forward]])gl.uniform3fv(u[k],value);
+  gl.uniform2f(u.Size,sx,sy);gl.uniform1f(u.Dist,dist);gl.uniform1f(u.Persp,persp);
+  gl.uniform1f(u.Draft,1-smooth(growth/.72));gl.uniform4fv(u["Foot[0]"],planLines[setup].feet);
+  // A floor backdrop is stable through the orthographic-to-oblique transformation.
+  if(!eye)drawMesh(floorGround);
+  const objects=scenes[setup];
+  for(const obj of objects){
+    if(obj.kind==="glass"||obj.kind==="ceiling"&&!eye)continue;
+    if(mode==="plan"&&!["ground","furniture","panel","slab"].includes(obj.kind))continue;
+    const rise=mode==="plan"?.002:obj.kind==="slab"||obj.kind==="ground"?1:smooth((growth-obj.start)/(obj.end-obj.start));
+    if(rise>0)drawMesh(obj,rise);
+  }
+  if(mode==="plan"||growth<.5){
+    gl.uniform1f(u.Grow,1);gl.uniform1i(u.Surface,7);gl.uniform4fv(u.Color,bright);
+    const outlineGeo=planLines[setup].geo;
+    gl.uniform1f(u.Depth,-.002);gl.bindVertexArray(outlineGeo.vao);gl.drawArrays(gl.LINES,0,outlineGeo.count);
+  } else {
+    gl.depthMask(false);
+    for(const o of objects)if(o.kind==="glass")drawMesh(o,smooth((growth-o.start)/(o.end-o.start)));
+    if(wave&&bytes)drawMesh({geom:plane,color:cream,surface:8},1,-.00015);
+    gl.depthMask(true);
+    if(wave)for(const probe of probes)drawMesh(probe,1,-.0002);
+  }
+  canvas.dataset.mode=mode;canvas.dataset.view=eye?"eye":"orbit";
+  canvas.dataset.az=az.toFixed(3);
+}
+function finish(){
+  eye=false;growth=1;[az,el]=viewAngle;zoom=1;mode="room";animating=false;ackState();draw();
+}
+$("toggle").onclick=()=>{
+  if(mode==="plan"){
+    if(reduced.matches){finish();return;}
+    mode="build";eye=false;animating=true;const mine=++tween,start=performance.now();
+    function tick(now){
+      if(mine!==tween)return;
+      growth=clamp((now-start)/2100);
+      az=mix(-Math.PI/2,viewAngle[0],smooth(growth));el=mix(Math.PI/2,viewAngle[1],smooth(growth));
+      if(growth>=1){finish();return;}
+      draw();ackState();requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  }else{
+    tween++;mode="plan";growth=0;wave=false;eye=false;animating=false;playing=false;zoom=1;
+    az=-Math.PI/2;el=Math.PI/2;$("wavebar").hidden=true;$("axis").hidden=true;
+    $("sound").setAttribute("aria-pressed",false);
+    ackState();draw();
+  }
+};
+$("angle").onclick=finish;
+$("eye").onclick=()=>{if(mode==="room"){eye=true;ackState();draw();}};
+canvas.onpointerdown=e=>{
+  if(mode!=="room"||eye||animating)return;
+  drag=[e.pointerId,e.clientX,e.clientY];canvas.setPointerCapture(e.pointerId);
+};
+canvas.onpointermove=e=>{
+  if(!drag||drag[0]!==e.pointerId)return;
+  az+=(drag[1]-e.clientX)*.009;el=clamp(el+(e.clientY-drag[2])*.007,.23,1.44);
+  drag=[e.pointerId,e.clientX,e.clientY];draw();
+};
+canvas.onpointerup=canvas.onpointercancel=()=>{drag=null};
+canvas.onwheel=e=>{if(mode==="room"&&!eye){e.preventDefault();zoom=clamp(zoom*Math.exp(-e.deltaY*.001),.67,1.65);draw();}};
+canvas.onkeydown=e=>{
+  if(mode!=="room"||eye)return;
+  if(e.key==="ArrowLeft")az-=.15;else if(e.key==="ArrowRight")az+=.15;
+  else if(e.key==="ArrowUp")el=clamp(el+.1,.23,1.44);else if(e.key==="ArrowDown")el=clamp(el-.1,.23,1.44);else return;
+  e.preventDefault();draw();
+};
+function waveImage(){
+  const [w,h]=orient==="horizontal"?[nx,ny]:[nx,nz];
+  if(!bytes)return;
+  const im=new Uint8Array(w*h*4);
+  const base=(setup*nf+frame)*nz*ny*nx;
+  for(let j=0;j<h;j++)for(let i=0;i<w;i++){
+    const offset=orient==="horizontal"?(slice*ny+j)*nx+i:(j*ny+slice)*nx+i;
+    const signed=bytes[base+offset]-127;
+    const lab=(j*w+i)*4;
+    const v=Math.abs(signed)/127;
+    im.set(signed>0?[229,100,41,Math.round(v**.60*210)]:[34,103,196,Math.round(v**.60*210)],lab);
+  }
+  gl.bindTexture(gl.TEXTURE_2D,texture);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,im);
+  // GPU interpolation of the transparent texture; grid centers match volume samples.
+  const maxX=org+(nx-1)*step, fixed=org+slice*step;
+  const corners=orient==="horizontal"?[[org,org,fixed],[maxX,org,fixed],[maxX,org+(ny-1)*step,fixed],[org,org+(ny-1)*step,fixed]]:
+       [[org,fixed,org],[maxX,fixed,org],[maxX,fixed,org+(nz-1)*step],[org,fixed,org+(nz-1)*step]];
+  const uv=[[.5/w,.5/h],[1-.5/w,.5/h],[1-.5/w,1-.5/h],[.5/w,1-.5/h]];
+  gl.bindBuffer(gl.ARRAY_BUFFER,plane.buffer);gl.bufferSubData(gl.ARRAY_BUFFER,0,new Float32Array([0,1,2,0,2,3].flatMap(i=>[...corners[i],0,0,1,...uv[i]])));
+  $("ms").textContent=number(frame*data.frame_ms)+" ms";$("time").value=frame;
+  $("pos").textContent=number(fixed)+" m";$("cut").value=slice;
+  $("cut").setAttribute("aria-valuetext",$("pos").textContent);
+  $("time").setAttribute("aria-valuetext",$("ms").textContent);
+}
+async function loadWave(){
+  if(bytes||loading)return;
+  loading=true;
+  try{
+    const b64=$("data").textContent, raw=new Uint8Array(b64.length*3/4);
+    const decoded=atob(b64);
+    for(let i=0;i<decoded.length;i++)raw[i]=decoded.charCodeAt(i);
+    const stream=new Blob([raw.subarray(0,decoded.length)]).stream().pipeThrough(new DecompressionStream("deflate"));
+    const out=new Uint8Array(await new Response(stream).arrayBuffer());
+    if(out.length!==2*nf*nz*ny*nx)throw Error("drukvelddata heeft een ongeldige grootte");
+    bytes=out;
+  }finally{loading=false;}
+}
+$("sound").onclick=async()=>{
+  if(mode!=="room"||loading)return;
+  if(wave){wave=false;playing=false;$("wavebar").hidden=true;$("sound").setAttribute("aria-pressed",false);ackState();draw();return;}
+  const b=$("sound");b.textContent="Laden…";b.disabled=true;
+  try{await loadWave();}catch(_){b.textContent="Drukveld niet ondersteund";return;}finally{b.disabled=mode!=="room";}
+  b.textContent="Drukveld";
+  if(mode!=="room")return;
+  wave=true;$("wavebar").hidden=false;b.setAttribute("aria-pressed",true);$("time").max=nf-1;
+  $("play").textContent="Afspelen";waveImage();ackState();draw();
+};
+$("axis").onclick=()=>{
+  orient=orient==="horizontal"?"vertical":"horizontal";slice=orient==="horizontal"?14:29;
+  $("axis").textContent=orient==="horizontal"?"Verticaal":"Horizontaal";
+  $("cutlabel").textContent=orient==="horizontal"?"Hoogte":"Diepte";
+  $("cut").max=(orient==="horizontal"?nz:ny)-1;waveImage();draw();
+};
+$("cut").oninput=e=>{slice=+e.target.value;waveImage();draw();};
+$("time").oninput=e=>{playing=false;$("play").textContent="Afspelen";frame=+e.target.value;waveImage();draw();};
+$("play").onclick=()=>{
+  playing=!playing;
+  $("play").textContent=playing?"Pauze":"Afspelen";
+  if(!playing)return;
+  const start=performance.now(),at=frame===nf-1?0:frame;
+  function tick(now){
+    if(!playing||!wave)return;
+    const i=Math.min(nf-1,at+Math.floor((now-start)/130));
+    if(i!==frame){frame=i;waveImage();draw();}
+    if(i>=nf-1){playing=false;$("play").textContent="Afspelen";return;}
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+};
+// No continuous render in the idle plan.
+new ResizeObserver(draw).observe(fig);
+ackState();draw();
+})();
