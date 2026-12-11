@@ -32,3 +32,5 @@ Open `lokaal01.html` lokaal voor de vergelijking, of `lokaal01.mp4` voor de voll
 ## Golfveld in de ruimte
 
 De [2D-golfproef](wavefield/) toont de berekende druk in het hele horizontale vlak: uitbreiding, reflectie, buiging rond het scherm en interferentie. Dit is een afzonderlijk model, geen 3D-validatie of uitbreiding van de padvisualisatie.
+
+Ook de [3D-volumeproef](wave3d/) gebruikt hetzelfde maatplan, met meubels, vloer en plafond. De drukoppervlakken komen uit het berekende volume. Voorwaarden, analytische vergelijkingen en grenzen zijn apart beschreven.
