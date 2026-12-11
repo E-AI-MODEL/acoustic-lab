@@ -3,6 +3,7 @@
 // diagnostic numerical outputs, not measured acoustic validation.
 package main
 import (
+ "crypto/sha256"
  "encoding/binary"
  "encoding/json"
  "fmt"
@@ -19,6 +20,7 @@ import (
 )
 type result struct {
  Name string `json:"scenario"`
+ SceneSHA string `json:"solverSceneSha256"`
  Triangles int `json:"triangles"`
  VolumeM3 *float64 `json:"enclosedVolumeM3"`
  DirectCount int `json:"directCount"`
@@ -34,6 +36,7 @@ func finite(v float64)bool{return !math.IsNaN(v)&&!math.IsInf(v,0)}
 func pointer(v float64)*float64{if !finite(v){return nil};return &v}
 func run(dir,name string) (result,error) {
  out:=result{Name:name};b,err:=os.ReadFile(filepath.Join(dir,name+".scene.json"));if err!=nil{return out,err}
+ out.SceneSHA=fmt.Sprintf("%x",sha256.Sum256(b))
  var sc scene.Scene;if err=json.Unmarshal(b,&sc);err!=nil{return out,err}
  if err=scene.Validate(&sc);err!=nil{return out,err}
  out.Triangles=len(sc.Room.Mesh.Triangles)
@@ -74,7 +77,7 @@ func main(){
   results=append(results,r)
  }
  if results[1].Energy!=nil&&results[2].Energy!=nil&&math.Abs(*results[1].Energy-*results[2].Energy)<=1e-12*math.Max(*results[1].Energy,*results[2].Energy){failures=append(failures,"moving the obstacle left total RIR energy numerically identical")}
- report:=map[string]any{"upstreamCommit":"4c4e5f82b97677b2eb14e56c5bb9606a3c7f74cf","scope":"synthetic native mesh ISM and hybrid feasibility; no empirical validation; T20/C50 diagnostic only","sampleRate":24000,"samplesPerRir":36000,"rirEncoding":"little-endian float32, no normalization","results":results,"failures":failures,"basicFeasibilityPassed":len(failures)==0,"releaseReady":false}
+ report:=map[string]any{"upstreamCommit":"4c4e5f82b97677b2eb14e56c5bb9606a3c7f74cf","testOnlyPatchSha256":os.Getenv("EAI_TEST_PATCH_SHA256"),"scope":"synthetic native mesh ISM and hybrid feasibility; no empirical validation; T20/C50 diagnostic only","sampleRate":24000,"samplesPerRir":36000,"rirEncoding":"little-endian float32, no normalization","results":results,"failures":failures,"basicFeasibilityPassed":len(failures)==0,"releaseReady":false}
  data,e:=json.MarshalIndent(report,"","  ");if e!=nil{panic(e)}
  if e=os.WriteFile(filepath.Join(dir,"solver-report.json"),append(data,'\n'),0644);e!=nil{panic(e)}
  fmt.Println(string(data));if len(failures)>0{os.Exit(1)}

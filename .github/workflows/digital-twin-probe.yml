@@ -31,7 +31,7 @@ jobs:
           go-version: '1.25.5'
           cache: false
       - run: node validation/digital-twin/fixtures.mjs artifacts/twin-fixtures
-      - name: Run existing upstream numerical engine
+      - name: Record regression and test the opaque-screen correction
         env:
           GOTOOLCHAIN: local
           GOWORK: 'off'
@@ -40,7 +40,22 @@ jobs:
           mkdir -p _solver/cmd/eai-probe
           cp validation/digital-twin/probe.go.txt _solver/cmd/eai-probe/main.go
           cd _solver
-          go run ./cmd/eai-probe "$GITHUB_WORKSPACE/artifacts/twin-fixtures"
+          fixtures="$GITHUB_WORKSPACE/artifacts/twin-fixtures"
+          status=0
+          go run ./cmd/eai-probe "$fixtures" || status=$?
+          test "$status" -eq 1
+          mv "$fixtures/solver-report.json" "$fixtures/solver-report-unmodified.json"
+          node --input-type=module -e '
+            const {readFile} = await import("node:fs/promises");
+            const r = JSON.parse(await readFile(process.argv[1], "utf8"));
+            if (r.basicFeasibilityPassed !== false ||
+                JSON.stringify(r.failures) !== JSON.stringify(["blocked direct arrivals: 1, want 0"]) ||
+                r.results.some(x => x.error)) process.exit(1);' "$fixtures/solver-report-unmodified.json"
+          patch="$GITHUB_WORKSPACE/validation/digital-twin/opaque-screen-probe.patch"
+          git apply --check "$patch"
+          git apply "$patch"
+          export EAI_TEST_PATCH_SHA256="$(sha256sum "$patch" | cut -d" " -f1)"
+          go run ./cmd/eai-probe "$fixtures"
       - name: Compile the same engine for WASM (not a browser runtime test)
         if: always()
         working-directory: _solver

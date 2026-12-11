@@ -12,3 +12,7 @@ I-Simpa/SPPS (GPL-3.0) is an independent research solver for complex geometry, f
 
 ## Release gate
 The fixed viewport and local/no-runtime-AI approach remain. Implement one scene with acoustic surface/mesh roles, known/missing material properties, source spectrum and calibration, receiver locations; check mesh topology and compatibility (including furniture detail, floor contacts, openings and overlap). An edit invalidates old results; solver job can be canceled and produces provenance-bearing results. Compare matching complete scene snapshots and the same source signal; avoid normalization that hides physical level changes. Return frequency-dependent RT/EDT/C50/C80 and relative level maps only where supported, with errors/uncertainty; absolute levels and STI need appropriate input and validation. Validate against BRAS and measured furnished-room before/after cases. No release as a complete digital twin until an end-to-end geometry → simulation → comparison → listening workflow actually works and is verified. Existing statistical and free-field tools remain educational references, not the main product.
+
+## Gedeelde scène in Blender
+
+Zie [Eén lokaal, dezelfde geometrie voor beeld en geluid](blueprint-room.md) voor de uitgevoerde proef met exact dezelfde rekeninvoer. Het oorspronkelijke probleem met directe doorgang is gereproduceerd en alleen in de proef gecorrigeerd. De browserintegratie en nagalmvalidatie blijven open.
