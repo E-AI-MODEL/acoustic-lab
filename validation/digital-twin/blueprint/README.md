@@ -28,3 +28,7 @@ node validation/digital-twin/blueprint/test-viewer.mjs artifacts/blueprint-outpu
 ```
 
 Open `lokaal01.html` lokaal voor de vergelijking, of `lokaal01.mp4` voor de volledige opbouwfilm. De bijbehorende `lokaal01.blend` staat in de frame-uitvoer. De bron, solvermesh, materiaal-ID's en invoerhashes worden voor het renderen vergeleken. De HTML en MP4 zijn gegenereerde uitvoer, geen tweede bron van geometrie.
+
+## Golfveld in de ruimte
+
+De [2D-golfproef](wavefield/) toont de berekende druk in het hele horizontale vlak: uitbreiding, reflectie, buiging rond het scherm en interferentie. Dit is een afzonderlijk model, geen 3D-validatie of uitbreiding van de padvisualisatie.

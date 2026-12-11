@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="nl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Geluid in beweging · Acoustic Lab</title>
+<style>
+*{box-sizing:border-box}html,body{height:100%;margin:0;overflow:hidden}body{color:#edf6ff;background:#09141f;font:16px system-ui}
+main{width:min(1360px,100%);height:100dvh;margin:auto;padding:max(8px,env(safe-area-inset-top)) 12px max(8px,env(safe-area-inset-bottom));display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:8px}header{display:flex;align-items:end;justify-content:space-between;gap:12px}h1{font-size:clamp(20px,4vw,36px);line-height:1.04;margin:2px 0}.eyebrow{color:#adbfce;font-size:10px;font-weight:800;letter-spacing:.15em}.time{font:700 clamp(17px,4vw,25px) system-ui;color:#79d9ff;white-space:nowrap}section{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;min-height:0}figure{display:grid;grid-template-rows:auto minmax(0,1fr);margin:0;min-height:0;background:#102131;border:1px solid #34516a;border-radius:12px;overflow:hidden}figcaption{padding:5px 10px;font-size:clamp(11px,3vw,15px);font-weight:700}.well{display:grid;place-items:center;min-height:0;position:relative}canvas{width:100%;height:100%;object-fit:contain;position:absolute;inset:0}.controls{display:grid;gap:4px;padding-top:3px}.toolbar{display:grid;grid-template-columns:auto auto minmax(38px,1fr);align-items:center;gap:6px}button{background:#173049;color:#edf6ff;border:1px solid #476781;border-radius:7px;min-height:40px;padding:0 10px;font-weight:700}button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid #79d9ff;outline-offset:2px}input{width:100%;accent-color:#79d9ff;min-height:30px;margin:0}input:disabled,button:disabled{opacity:.55}.detail{display:flex;justify-content:space-between;gap:7px;line-height:1.2;font-size:11px;color:#bed0e0}.legend:before{display:inline-block;width:35px;height:7px;margin-right:5px;border-radius:4px;background:linear-gradient(90deg,#5ed2fe,#0e1e2d,#ffaa69);content:""}#note{min-height:1.2em;margin:0;padding:0;color:#e3eff9;font-size:clamp(11px,2.4vw,15px);line-height:1.2}details{position:relative}summary{cursor:pointer;white-space:nowrap}details aside{position:absolute;z-index:2;bottom:24px;right:0;width:min(34ch,86vw);max-height:47dvh;overflow:auto;background:#182e43;color:#eef6ff;padding:12px;border:1px solid #688aa3;border-radius:8px;line-height:1.5}details aside p{margin:0 0 7px}output{font-variant-numeric:tabular-nums}
+@media (orientation:portrait){section{grid-template-columns:1fr;grid-template-rows:repeat(2,minmax(0,1fr));gap:6px}}
+@media (max-height:450px){.eyebrow{display:none}main{gap:4px}.controls{gap:2px}button{min-height:34px}}
+</style>
+<main><header><div><div class="eyebrow">ACOUSTIC LAB / LOKAAL 01</div><h1>Geluid in beweging</h1></div><output class="time" id="clock">0,0 ms</output></header>
+<section aria-label="Gelijktijdige vergelijking">
+<figure><figcaption>A · Scherm in het midden</figcaption><div class="well"><canvas width="800" height="600" role="img" aria-label="Berekende druk met het scherm in de baan"></canvas></div></figure>
+<figure><figcaption>B · Scherm opzij</figcaption><div class="well"><canvas width="800" height="600" role="img" aria-label="Berekende druk met het scherm opzij"></canvas></div></figure>
+</section>
+<footer class="controls"><div id="note">Golfvelden worden geladen…</div>
+<div class="toolbar"><button id="play" disabled>Afspelen</button><button id="reset" disabled>Begin</button><input id="pos" type="range" min="0" max="160" value="0" aria-label="Tijd sinds begin van de proef" disabled></div>
+<div class="detail"><span class="legend">− / + relatieve druk</span><span>Doorsnede 1,45 m</span><details><summary>Wat zie ik?</summary><aside>
+<p>Wit punt: bron. Witte ring: meetpunt. Grijs: het scherm. Oranje is overdruk, blauw onderdruk. Beide beelden hebben dezelfde kleurschaal. De felle bron wordt voor het beeld afgevlakt.</p>
+<p>Eén korte puls in een doorsnede van 8 × 6 m. Gesloten, harde wanden. Vloer, plafond, materiaalabsorptie en alles boven of onder deze snede worden niet meegerekend. Geen dB-meting.</p>
+<p><strong>Druk op het meetpunt</strong><br>Geel: A · cyaan: B · dezelfde schaal.</p><svg id="trace" role="img" aria-label="Gesimuleerde druk op het meetpunt, A en B gedurende 40 milliseconden" viewBox="0 0 240 64" width="100%"></svg>
+</aside></details></div></footer>
+</main>
+<script type="application/json" id="data">__DATA__</script>
+<script>
+"use strict";
+(async () => {
+const play=document.querySelector("#play"), reset=document.querySelector("#reset"), pos=document.querySelector("#pos"), note=document.querySelector("#note"), clock=document.querySelector("#clock");
+const d=JSON.parse(document.querySelector("#data").textContent);
+document.querySelector("#data").remove();
+const [n,h,w]=d.shape, frame=h*w;
+const binary=Uint8Array.from(atob(d.data),p=>p.charCodeAt(0));
+delete d.data;
+let data;
+try{
+data=new Uint8Array(await new Response(new Blob([binary]).stream().pipeThrough(new DecompressionStream("deflate"))).arrayBuffer());
+if(data.length!==2*n*frame)throw Error("field size");
+}catch(_){note.textContent="Dit apparaat kan het golfveld niet openen. Gebruik de film.";return;}
+const views=[...document.querySelectorAll("canvas")].map(node=>node.getContext("2d"));
+const tmp=document.createElement("canvas");tmp.width=w;tmp.height=h;
+const small=tmp.getContext("2d"), px=small.createImageData(w,h);
+const trace=document.querySelector("#trace");
+const svgNS="http://www.w3.org/2000/svg";
+function element(tag,attributes){
+  const node=document.createElementNS(svgNS,tag);
+  Object.entries(attributes).forEach(([name,val])=>node.setAttribute(name,val));
+  trace.append(node);return node;
+}
+const max=Math.max(...d.traces.flat().map(Math.abs));
+element("path",{d:"M0 32H240",stroke:"#688aa3"});
+d.traces.forEach((v,j)=>element("polyline",{points:v.map((p,k)=>
+  [k*240/(n-1),32-28*p/max].join(",")).join(" "),fill:"none",
+  stroke:j?"#79d9ff":"#ffc581","stroke-width":1.5}));
+const tick=element("line",{y1:0,y2:64,stroke:"#fff","stroke-width":1});
+let index=0, raf=0;
+function draw(i){
+index=i;pos.value=i;
+for(const attr of ["x1","x2"])tick.setAttribute(attr,240*i/(n-1));
+const t=i*d.frameMs;
+clock.textContent=t.toFixed(1).replace(".",",")+" ms";
+pos.setAttribute("aria-valuetext",clock.textContent);
+note.textContent=t===0?"Sleep door de tijd of speel af.":t<8?"De golf vertrekt vanuit de bron.":t<14?"Het scherm kaatst een deel van de golf terug.":t<22?"De golf buigt om de randen van het scherm.":"Teruggekaatste golven overlappen en veranderen lokaal de druk.";
+for(const [j,g] of views.entries()){
+const start=(j*n+i)*frame;
+for(let k=0;k<frame;k++){
+const rgb=d.palette[data[start+k]], q=4*k;
+px.data[q]=rgb[0];px.data[q+1]=rgb[1];px.data[q+2]=rgb[2];px.data[q+3]=255;
+}
+small.putImageData(px,0,0);
+g.drawImage(tmp,0,0,800,600);
+g.fillStyle="#a6b0bd";g.strokeStyle="#d8e0e6";g.lineWidth=2;
+for(const [,r] of d.sections[j]){
+const [a,b,c,e]=r;g.fillRect(a*100,(6-e)*100,(c-a)*100,(e-b)*100);
+g.strokeRect(a*100,(6-e)*100,(c-a)*100,(e-b)*100);
+}
+g.strokeStyle="#fff";g.fillStyle="#fff";g.lineWidth=3;
+for(const [p,fill] of [[d.source,true],[d.receiver,false]]){
+g.beginPath();g.arc(p[0]*100,(6-p[1])*100,fill?6:8,0,Math.PI*2);if(fill)g.fill();else g.stroke();
+}
+}
+}
+function pause(){cancelAnimationFrame(raf);raf=0;play.textContent="Afspelen";}
+play.onclick=()=>{
+if(raf){pause();return;}
+const startAt=index===n-1?0:index, start=performance.now();
+play.textContent="Pauze";
+function tick(now){
+const next=Math.min(n-1,startAt+Math.floor((now-start)/58));
+if(next!==index)draw(next);
+if(next>=n-1)pause();else raf=requestAnimationFrame(tick);
+}
+raf=requestAnimationFrame(tick);
+};
+reset.onclick=()=>{pause();draw(0);};
+pos.oninput=()=>{pause();draw(Number(pos.value));};
+play.disabled=reset.disabled=pos.disabled=false;
+draw(0);
+})();
+</script></html>
