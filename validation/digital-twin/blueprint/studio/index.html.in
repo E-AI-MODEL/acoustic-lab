@@ -2,43 +2,123 @@
 <html lang="nl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Atelier voor akoestiek · Lokaal 01</title>
 <style>
-*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden}body{background:#eeeae2;color:#292b27;font:15px system-ui, sans-serif}.app{height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr) auto;max-width:1600px;margin:auto;padding:max(8px,env(safe-area-inset-top)) 22px max(8px,env(safe-area-inset-bottom));gap:10px}header{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #d5cbbd;padding:5px 0 11px;gap:8px}.kicker{font-size:10px;text-transform:uppercase;letter-spacing:.21em;font-weight:800;color:#526257}h1{font:500 clamp(26px,4.2vw,47px)/.98 Georgia,serif;margin:3px 0 0}.headerRight{text-align:right;font-size:12px;color:#535d53}.headerRight strong{display:block;color:#2c483e;font-size:14px}.stage{display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:10px;min-height:0}figure{position:relative;min-height:0;margin:0;overflow:hidden;border:1px solid #d2c8b9;border-radius:13px;background:#e6dfd1}canvas{width:100%;height:100%;position:absolute;inset:0;touch-action:none}figcaption{position:absolute;top:10px;left:11px;right:11px;display:flex;justify-content:space-between;align-items:start;gap:8px;pointer-events:none}.tag{border:1px solid #d9cdbd;background:#f8f4ebec;border-radius:4px;padding:4px 8px;font-size:10px;font-weight:750;letter-spacing:.08em;text-transform:uppercase}.scale{position:absolute;bottom:10px;left:12px;font-size:10px;color:#4f5651;pointer-events:none;padding:4px 7px;background:#f8f4ebeb;border-radius:3px}aside{min-height:0;padding:16px;background:#f7f3eb;border:1px solid #d9d0c3;border-radius:13px;overflow:auto;display:flex;flex-direction:column;gap:13px}aside h2{font:500 24px/1 Georgia,serif;margin:0}aside p{color:#4d554c;margin:0;font-size:13px;line-height:1.45}aside .divider{height:1px;background:#d9d0c3}fieldset{min-width:0;margin:0;padding:0;border:0}legend{font-size:11px;color:#535d53;font-weight:800;letter-spacing:.08em;text-transform:uppercase;margin-bottom:5px}.pills{display:flex;gap:4px}.pills button{min-width:0;flex:1}button{background:#f8f5ee;border:1px solid #c9c4b8;color:#292b27;font:700 12px system-ui;padding:4px 8px;border-radius:6px;min-height:36px;cursor:pointer}button[data-active=true],button[aria-pressed=true]{background:#dfebe2;border-color:#789583;color:#244a3a}button.primary{background:#224c3d;color:#fff;border-color:#224c3d;padding-left:13px;padding-right:13px}button:hover:not(:disabled){filter:brightness(.95)}button:focus-visible,input:focus-visible,summary:focus-visible,canvas:focus-visible{outline:2px solid #2b6b55;outline-offset:2px}button:disabled{opacity:.55;cursor:default}footer{min-height:39px;display:flex;align-items:center;gap:8px;justify-content:space-between;padding-top:1px}.views,.master,.wavebar{display:flex;align-items:center;gap:5px;flex-wrap:wrap}.wavebar{grid-column:1/-1;background:#f7f3eb;border:1px solid #d9d0c3;padding:6px 8px;border-radius:8px;display:grid;grid-template-columns:auto auto minmax(55px,1fr) auto minmax(70px,1fr) auto}.sheet:has(.wavebar:not([hidden])){display:grid;gap:5px}.wavebar{grid-template-columns:auto minmax(0,1fr) minmax(0,1fr) auto;gap:8px}.range{display:grid;grid-template-columns:auto minmax(30px,1fr) auto;align-items:center;gap:6px}.wavebar label{font-size:11px;font-weight:700;white-space:nowrap}input[type=range]{width:100%;min-width:35px;min-height:24px;accent-color:#28785c;margin:0}output{font-variant-numeric:tabular-nums;font-weight:700;min-width:46px;font-size:12px}.soft{font-size:11px;color:#596057}.mini{font-size:11px}.fallback{position:absolute;inset:9% 5%;width:90%;height:82%;display:none}.sceneNoGL .fallback{display:block}.sceneNoGL canvas{display:none}.badge{color:#294c3c}.help{justify-self:end;position:relative}.help summary{font-weight:750;font-size:12px;cursor:pointer}.help p{position:absolute;z-index:3;right:0;bottom:18px;background:#fdf9f1;border:1px solid #bdb1a1;border-radius:7px;line-height:1.4;padding:10px;width:min(78vw,320px);box-shadow:0 6px 18px #3a302325;font-size:12px}#model-dialog{max-width:min(90vw,410px);border:1px solid #bcb2a2;border-radius:12px;background:#f7f3eb;padding:18px;color:#292b27}#model-dialog::backdrop{background:#27272270}#model-dialog h2{margin:0;font:500 27px Georgia,serif}#model-dialog p{line-height:1.55}.pressuredots i{width:8px;height:8px;border-radius:100%;display:inline-block;background:#176abc;margin:0 4px 0 0}.pressuredots i:nth-child(2){background:#d85d27;margin-left:6px}[hidden]{display:none!important}
-@media(max-width:760px){.app{padding-left:9px;padding-right:9px;gap:6px}.stage{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto;gap:6px}aside{padding:5px 7px;display:flex;align-items:center;flex-direction:row;gap:7px;overflow:hidden;justify-content:space-between}.desk{display:none}aside fieldset{display:flex;align-items:center;gap:5px}legend{font-size:9px}.pills button{font-size:10px;white-space:nowrap;min-height:31px}footer{gap:4px}button{font-size:11px;padding:3px 6px;min-height:34px}.wavebar{grid-template-columns:auto minmax(0,1fr);gap:3px 6px;padding:4px 6px}.wavebar .soft{grid-column:1;grid-row:2}.range{grid-template-columns:37px minmax(30px,1fr) auto;gap:4px}.headerRight{font-size:10px}.headerRight strong{font-size:12px}}
-@media(max-height:500px) and (orientation:landscape){.app{gap:4px}.stage{grid-template-columns:minmax(0,1fr) 178px;grid-template-rows:minmax(0,1fr)}aside{display:block;overflow:auto}aside fieldset{display:block}.desk{display:none}header{padding-bottom:4px}.headerRight span{display:none}}
-@media(max-width:360px){.views button,.master button{font-size:10px;min-height:30px;padding:2px 4px}.soft{max-width:90px}}
-.listenbar{display:grid;grid-template-columns:minmax(150px,1fr) auto;align-items:center;gap:4px 10px;padding:6px 9px;border:1px solid #d9d0c3;border-radius:8px;background:#f7f3eb}.listenbar .range label{font-size:11px;font-weight:750}.listenbar .range output{min-width:51px}.listenbar .controls{display:flex;gap:4px;flex-wrap:wrap}.listenbar .controls button{white-space:nowrap}#listen-state{grid-column:1/-1;color:#4f5651;font-size:11px;line-height:1.28;margin:0}#view[data-mode=plan]{cursor:default}#view[data-grab=yes]{cursor:grabbing}.listenbar .range{grid-template-columns:auto minmax(30px,1fr) auto}
-@media(max-width:720px){.listenbar{grid-template-columns:1fr;padding:4px 6px;gap:3px}.listenbar .controls button{min-height:31px}}
-@media(max-height:500px) and (orientation:landscape){.listenbar{grid-template-columns:minmax(0,1fr) auto;gap:3px 6px}.listenbar .controls button{min-height:27px}.wavebar{grid-template-columns:auto minmax(0,1fr) minmax(0,1fr) auto;gap:4px}.wavebar .soft{grid-column:auto;grid-row:auto}}
-@media(max-width:360px) and (max-height:520px){header{padding-bottom:4px}.app{gap:4px}.listenbar .controls button{min-height:25px;padding:2px 4px;font-size:10px}.listenbar{padding:3px 4px}.wavebar{padding:2px 4px}.wavebar button{min-height:26px}.listenbar .range input{min-height:20px}}
-.sheet:has(.wavebar:not([hidden])) .listenbar{display:none}
+:root{color-scheme:light;--paper:#f5f2ea;--ink:#20352d;--quiet:#536158;--line:#d5cdbf;--card:#fcfaf5;--green:#204d3d;--tint:#dfece4}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden}
+body{background:var(--paper);color:var(--ink);font:14px/1.35 system-ui,sans-serif}
+.app{height:100dvh;max-width:1760px;margin:auto;padding:max(14px,env(safe-area-inset-top)) max(22px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(22px,env(safe-area-inset-left));display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:12px}
+header{display:flex;align-items:end;justify-content:space-between;padding:0 2px 10px;border-bottom:1px solid var(--line);gap:10px}
+.kicker,.tag,.sectionLabel{font-size:10px;text-transform:uppercase;letter-spacing:.14em;font-weight:780}
+h1{font:500 clamp(31px,4.4vw,48px)/.95 Georgia,serif;margin:4px 0 0}
+.headerRight{text-align:right;font-size:12px;color:var(--quiet);white-space:nowrap}.headerRight strong{display:block;color:var(--ink);font-size:14px}
+.stage{display:grid;min-height:0;grid-template-columns:minmax(0,1fr) 274px;gap:12px}
+figure{position:relative;min-width:0;min-height:0;margin:0;overflow:hidden;border:1px solid var(--line);border-radius:16px;background:#e6dfd1}
+canvas{width:100%;height:100%;position:absolute;inset:0;touch-action:none}canvas[data-mode=room]{cursor:grab}canvas[data-grab=yes]{cursor:grabbing}
+figcaption{position:absolute;top:11px;left:11px;right:11px;display:flex;justify-content:space-between;align-items:start;gap:6px;pointer-events:none}
+.tag,.scale{border:1px solid #d5cdbf;background:#fcfaf5f2;color:#304c40;border-radius:5px;padding:5px 8px}
+.plan-mark{position:absolute;transform:translate(-50%,-50%);pointer-events:none;color:#284138;text-align:center;white-space:nowrap;font-size:10px;font-weight:730}
+.plan-mark i{display:block;width:9px;height:9px;margin:0 auto 2px;background:#a45a30;border-radius:50%;border:1px solid #fff}
+#mark-receiver i{background:#176b70;border-radius:2px}
+.measure{background:#e8e2d4;padding:0 4px;line-height:1.15;font-variant-numeric:tabular-nums}
+#listen-selection{font-weight:730;color:var(--ink)}
+.scale{position:absolute;bottom:10px;left:11px;font-size:11px;pointer-events:none}
+aside{min-height:0;overflow:auto;display:flex;flex-direction:column;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:15px}
+aside h2{font:500 27px/.98 Georgia,serif;margin:4px 0 0}aside p{margin:0;color:var(--quiet);font-size:13px}
+aside .sectionLabel{color:var(--quiet)}
+.railhead{display:flex;align-items:start;justify-content:space-between;gap:8px}
+fieldset{min-width:0;margin:0;padding:0;border:0}
+legend{font-size:11px;color:var(--quiet);font-weight:770;margin:0 0 5px}
+.pills,.controls,.views,.master,.modes{display:flex;gap:5px;align-items:center}
+.pills button,.modes button{min-width:0;flex:1}
+button{background:var(--card);border:1px solid #c9c4b8;color:var(--ink);font:700 12px system-ui;padding:5px 10px;border-radius:7px;min-height:40px;cursor:pointer}
+button[aria-pressed=true]{background:var(--tint);border-color:#789583;color:#244a3a}
+button.primary{background:var(--green);color:white;border-color:var(--green)}
+button:hover:not(:disabled){filter:brightness(.95)}
+:focus-visible{outline:2px solid #25694f;outline-offset:2px}
+button:disabled{opacity:.55;cursor:default}
+#model{min-height:35px}
+#camera{position:absolute;right:10px;bottom:10px;display:flex;border:1px solid var(--line);border-radius:8px;padding:3px;background:var(--card);gap:3px}
+#camera button{min-height:34px}
+.workspace-panel{display:grid;gap:10px}
+.range{display:grid;grid-template-columns:auto minmax(28px,1fr) auto;align-items:center;gap:7px}
+.range label{font-size:12px;font-weight:720}
+input[type=range]{width:100%;min-width:28px;min-height:32px;accent-color:#28785c;margin:0}
+output{font-variant-numeric:tabular-nums;font-weight:760;min-width:46px;font-size:12px;text-align:right}
+.adjust{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:6px}.adjust button{min-width:36px;padding:2px 7px;font-size:17px}
+.adjust label{grid-column:1/3;font-size:12px;font-weight:720}.adjust output{grid-column:3;text-align:center}
+.listenbar,.wavebar{display:grid;gap:9px}
+.listenbar .controls{display:grid;grid-template-columns:1fr 1fr}
+#listen-state{font-size:12px}
+.wavebar .controls{flex-wrap:wrap}
+.pressuredots{color:var(--quiet);font-size:11px}.pressuredots i{width:8px;height:8px;border-radius:100%;display:inline-block;background:#176abc;margin:0 4px 0 0}.pressuredots i:nth-child(2){background:#d85d27;margin-left:6px}
+footer{display:grid;grid-template-columns:minmax(0,1fr) 274px;align-items:center;gap:12px}
+.master small{color:var(--quiet);margin-left:4px}
+.fallback{position:absolute;inset:9% 5%;width:90%;height:82%;display:none}.sceneNoGL .fallback{display:block}.sceneNoGL canvas{display:none}
+#model-dialog{max-width:min(91vw,435px);max-height:85dvh;border:1px solid #bcb2a2;border-radius:12px;background:var(--card);padding:19px;color:var(--ink)}#model-dialog::backdrop{background:#27272270}#model-dialog h2{margin:0;font:500 27px Georgia,serif}#model-dialog p{line-height:1.55}#model-dialog form{margin-top:12px}
+[hidden]{display:none!important}
+@media(max-width:760px) and (orientation:portrait){
+.app{padding-left:max(9px,env(safe-area-inset-left));padding-right:max(9px,env(safe-area-inset-right));gap:7px}
+header{padding-bottom:7px}.headerRight span{display:none}.stage{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;gap:7px}
+aside{padding:8px 10px;gap:6px;border-radius:11px}aside h2{font:760 14px system-ui;margin:0}aside p{font-size:12px}.desk,.sectionLabel{display:none}
+.railhead{align-items:center}#model{min-height:32px;padding:2px 8px}figure{border-radius:12px}
+.workspace-panel{gap:5px}#room-panel{grid-template-columns:auto minmax(0,1fr);align-items:end;gap:9px}.adjust{gap:3px}.adjust button{min-width:36px}.adjust label{white-space:nowrap}
+.pills{gap:3px}.pills button{padding:3px 6px;white-space:nowrap}
+button{min-height:40px;padding:3px 6px}input[type=range]{min-height:30px}
+#camera{right:7px;bottom:7px}#camera button{min-height:36px}figure .scale{bottom:8px;font-size:10px;left:7px;max-width:49%}
+figcaption{left:7px;right:7px;top:8px}.tag{padding:4px 6px}
+footer{grid-template-columns:1fr;gap:5px}.master{justify-content:space-between}.master small{max-width:52%;text-align:right;font-size:10px}
+.listenbar,.wavebar{gap:3px}.listenbar .controls{display:flex;flex-wrap:wrap}.listenbar .controls button{min-height:36px}
+}
+@media(max-height:500px){
+.app{gap:5px;padding-top:max(5px,env(safe-area-inset-top));padding-bottom:max(5px,env(safe-area-inset-bottom))}
+header{padding-bottom:4px}h1{font-size:27px}.headerRight span,.desk,.master small{display:none}
+aside{padding:6px 7px;gap:5px}aside h2{font:760 14px system-ui;margin:0}.workspace-panel,.wavebar,.listenbar{gap:4px}
+button{min-height:32px}#model,#camera button{min-height:30px}
+}
+@media(max-height:500px) and (orientation:landscape){
+.stage,footer{grid-template-columns:minmax(0,1fr) 220px;gap:6px}
+}
+@media(max-width:360px) and (max-height:520px){
+button,#model{min-height:29px;font-size:11px}.listenbar .controls button{min-height:30px}#camera button{min-height:30px}
+aside{padding:4px 6px}input[type=range]{min-height:23px}
+}
 </style>
 <main class="app">
-<header><div><div class="kicker">Acoustic Lab / Atelier</div><h1>Lokaal 01</h1></div><div class="headerRight"><strong>8 × 6 × 3 m</strong><span>Proeflokaal · ontwerp en akoestiek</span></div></header>
+<header><div><div class="kicker">Acoustic Lab · 01</div><h1>Lokaalatelier</h1></div><div class="headerRight"><strong>8 × 6 × 3 m</strong><span>Proeflokaal voor akoestiek</span></div></header>
 <section class="stage">
 <figure id="stage" aria-label="Proeflokaal met verplaatsbaar scherm">
 <svg class="fallback" id="fallback" viewBox="0 0 800 600" aria-label="Plattegrond; 3D vereist WebGL 2"></svg>
 <canvas id="view" tabindex="0" role="img" aria-label="Plattegrond van het lokaal"></canvas>
-<figcaption><span class="tag" id="state">Plattegrond</span><span class="tag" id="phase">01 / Maatplan</span></figcaption>
+<figcaption><span class="tag" id="state">Plattegrond</span><span class="tag" id="phase" hidden></span></figcaption>
+<div id="plan-marks" aria-hidden="true" hidden>
+<span class="plan-mark" id="mark-source"><i></i>Bron</span><span class="plan-mark" id="mark-receiver"><i></i>Meetpunt</span>
+<span class="plan-mark measure" id="mark-width"></span><span class="plan-mark measure" id="mark-depth"></span></div>
 <span class="scale" id="scale">8 × 6 m · bovenaanzicht</span>
+<div id="camera" class="views" aria-label="Kijkhoek" hidden><button id="angle" aria-pressed="true" disabled>Overzicht</button><button id="eye" aria-pressed="false" disabled>Ooghoogte</button></div>
 </figure>
-<aside aria-label="Vergelijking en uitleg"><div class="desk kicker">01 / Ruimte</div><h2 class="desk">Het lokaal</h2><p class="desk">Van hetzelfde maatplan naar een driedimensionale ruimte. Kies zelf wanneer je de opbouw start.</p><div class="desk divider"></div>
-<fieldset><legend>Schermstand</legend><div class="pills"><button id="a" aria-pressed="true">A · Midden</button><button id="b" aria-pressed="false">B · Opzij</button></div></fieldset>
-<p class="desk" id="explain">Sleep het groene scherm in de tekening of gebruik de schuif. De stand blijft behouden in 3D.</p>
-<button id="model" type="button">Model</button>
-</aside>
-</section>
-<div class="sheet">
-<div class="listenbar" aria-label="Scherm verplaatsen en luisteren">
-<div class="range"><label for="offset">Scherm opzij</label><input id="offset" type="range" min="0" max="135" step="1" value="0" disabled><output id="offset-m" for="offset">0,00 m</output></div>
-<div class="controls"><button id="calculate" disabled>Bereken geluid</button><button id="listen-a" disabled>Luister A</button><button id="listen-current" disabled>Luister hier</button><button id="stop-listen" disabled>Stop</button></div>
+<aside aria-label="Bedienpaneel">
+<div class="railhead"><div><div class="sectionLabel">Werkbank</div><h2 id="panel-title">Scherm verplaatsen</h2></div><button id="model" type="button" aria-label="Model" title="Uitleg van het model">Info</button></div>
+<div class="workspace-panel" id="room-panel">
+<fieldset id="presets"><legend>Vaste standen</legend><div class="pills"><button id="a" aria-pressed="true">A · Midden</button><button id="b" aria-pressed="false">B · Opzij</button></div></fieldset>
+<div class="adjust"><label for="offset">Scherm opzij</label><output id="offset-m" for="offset">0,00 m</output><button id="less" aria-label="Scherm 1 cm terug" disabled>−</button><input id="offset" type="range" min="0" max="135" step="1" value="0" disabled><button id="more" aria-label="Scherm 1 cm opzij" disabled>+</button></div>
+<p class="desk" id="explain">Sleep het groene scherm in de plattegrond of stel de afstand hier in.</p>
+</div>
+<div class="workspace-panel listenbar" id="listen-panel" hidden>
+<p id="listen-selection">Scherm: 0,00 m opzij</p><button class="primary" id="calculate" disabled>Bereken geluid</button>
+<div class="controls"><button id="listen-a" disabled>Luister A</button><button id="listen-current" disabled>Luister hier</button><button id="stop-listen" disabled>Stop</button></div>
 <p id="listen-state" role="status">Bereken het geluid van stand A en je eigen schermstand.</p>
 </div>
-<div class="wavebar" id="wavebar" hidden>
-<button id="play" aria-label="Speel golf af">Afspelen</button><div class="range"><label for="time">Tijd</label><input id="time" type="range" min="0" max="50" value="0"><output id="ms">0,0 ms</output></div>
-<div class="range"><label id="cutlabel" for="cut">Hoogte</label><input type="range" id="cut" min="0" max="29" value="14"><output id="pos">1,4 m</output></div><span class="soft pressuredots"><i></i>onder<i></i>over</span>
+<div class="workspace-panel wavebar" id="wavebar" hidden>
+<div class="controls"><button id="play" aria-label="Speel golf af">Afspelen</button><button id="axis" hidden>Verticaal</button></div>
+<div class="range"><label for="time">Tijd</label><input id="time" type="range" min="0" max="50" value="0"><output id="ms">0,0 ms</output></div>
+<div class="range"><label id="cutlabel" for="cut">Hoogte</label><input type="range" id="cut" min="0" max="29" value="14"><output id="pos">1,4 m</output></div>
+<span class="pressuredots"><i></i>Onderdruk<i></i>Overdruk</span>
 </div>
-<footer><div class="master"><button class="primary" id="toggle">Bekijk in 3D</button><button id="sound" aria-pressed="false" disabled>Drukveld</button></div><div class="views"><button id="angle" disabled>Overzicht</button><button id="eye" disabled>Ooghoogte</button><button id="axis" hidden>Verticaal</button></div></footer>
-</div></main>
+</aside>
+</section>
+<footer><div class="master"><button class="primary" id="toggle">Bekijk in 3D</button><small id="context" aria-live="polite"></small></div>
+<nav class="modes" aria-label="Werkbank"><button id="room-tab" type="button" aria-controls="room-panel" aria-pressed="true">Ruimte</button><button id="listen-tab" type="button" aria-controls="listen-panel" aria-pressed="false">Luisteren</button><button id="sound" type="button" aria-controls="wavebar" aria-pressed="false" aria-describedby="context" disabled>Drukveld</button></nav></footer>
+</main>
 <dialog id="model-dialog" aria-labelledby="model-title"><h2 id="model-title">Over dit model</h2><p>De inrichting komt uit één maatplan. Licht en afwerking zijn voor het beeld. Voor de berekening zijn de oppervlakken star. Het 3D-drukveld is vooraf berekend voor A en B, niet gemeten. Voor een eigen schermstand berekent de browser het directe geluid, de eerste reflecties en diffractie opnieuw. Je hoort korte testtikjes op dezelfde afspeelschaal. Geen late nagalm, meting of absolute dB.</p><details><summary>Softwarelicenties</summary><pre style="max-height:130px;overflow:auto;white-space:pre-wrap">__NOTICES__</pre></details><form method="dialog"><button class="primary">Sluiten</button></form></dialog>
 <script type="application/json" id="meta">__SCENE__</script>
 <script type="text/plain" id="data">__WAVE__</script>

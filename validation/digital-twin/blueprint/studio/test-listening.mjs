@@ -26,9 +26,10 @@ try{
     await p.goto(pathToFileURL(process.argv[2]).href);
     const canvas=p.locator("canvas"),offset=p.getByRole("slider",{name:"Scherm opzij"});
     const calculate=p.getByRole("button",{name:"Bereken geluid"});
-    const listen=p.getByRole("button",{name:"Luister hier"});
+    const listen=p.locator("#listen-current");
     const status=p.locator("#listen-state");
     await canvas.waitFor();
+    await p.getByRole("button",{name:"Luisteren",exact:true}).click();
     assert.equal(await listen.isEnabled(),false);
     await calculate.click();
     await listen.waitFor();
@@ -39,6 +40,7 @@ try{
     assert.equal(first,reference);
     assert.equal(await calculate.getAttribute("data-solve-direct"),"0");
     assert.match(await status.textContent(),/Geen onbelemmerd direct pad/);
+    await p.getByRole("button",{name:"Ruimte",exact:true}).click();
     if(width===1440){
       const r=await canvas.boundingBox();
       const pageY=r.y+r.height/2;
@@ -62,6 +64,7 @@ try{
       return JSON.stringify(m.listening.solver);
     },cm);
     const expected=createHash("sha256").update(geometry).digest("hex");
+    await p.getByRole("button",{name:"Luisteren",exact:true}).click();
     await p.getByRole("button",{name:"Bekijk in 3D"}).click();
     assert.equal(await canvas.getAttribute("data-shift-cm"),String(cm));
     assert.equal(await p.getByRole("button",{name:"Drukveld"}).isEnabled(),false);

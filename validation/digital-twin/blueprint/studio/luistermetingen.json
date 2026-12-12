@@ -5,8 +5,8 @@
       900
     ],
     "adjustmentCm": 125,
-    "coldSecondSolveMs": 63.69999999925494,
-    "warmSecondSolveMs": 115.39999999850988,
+    "coldSecondSolveMs": 43.80000000074506,
+    "warmSecondSolveMs": 61.600000001490116,
     "AudioA": {
       "peak": 0.31421732902526855,
       "energy": 19.124230587581938,
@@ -36,8 +36,8 @@
       844
     ],
     "adjustmentCm": 125,
-    "coldSecondSolveMs": 65.29999999888241,
-    "warmSecondSolveMs": 51.19999999925494,
+    "coldSecondSolveMs": 45.19999999925494,
+    "warmSecondSolveMs": 40,
     "AudioA": {
       "peak": 0.31421732902526855,
       "energy": 19.124230587581938,
@@ -67,8 +67,8 @@
       375
     ],
     "adjustmentCm": 125,
-    "coldSecondSolveMs": 47.09999999962747,
-    "warmSecondSolveMs": 58.30000000074506,
+    "coldSecondSolveMs": 60.09999999962747,
+    "warmSecondSolveMs": 29.700000001117587,
     "AudioA": {
       "peak": 0.31421732902526855,
       "energy": 19.124230587581938,
@@ -98,8 +98,8 @@
       460
     ],
     "adjustmentCm": 125,
-    "coldSecondSolveMs": 68.40000000037253,
-    "warmSecondSolveMs": 55.20000000111759,
+    "coldSecondSolveMs": 39,
+    "warmSecondSolveMs": 30.40000000037253,
     "AudioA": {
       "peak": 0.31421732902526855,
       "energy": 19.124230587581938,

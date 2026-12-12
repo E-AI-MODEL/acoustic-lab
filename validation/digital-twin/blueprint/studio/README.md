@@ -2,6 +2,10 @@
 
 Hetzelfde lokaal, van maatplan naar schaalmodel. Het begint altijd stil in 2D. **Bekijk in 3D** opent de camera en bouwt vloer, wanden, kozijn en meubels op. Overzicht is draaibaar; Ooghoogte heeft een aparte camera. Versleep het groene scherm in 2D of gebruik de schuif in 2D en 3D. Het scherm kan over 1,35 m verschuiven in stappen van 1 cm. De kamer, meubels, bron en ontvanger blijven vast. Terug naar 2D bewaart je eigen stand. Bij de toegankelijkheidsvoorkeur *minder beweging* gaat de overgang direct.
 
+## Bediening
+
+Onderin wissel je tussen **Ruimte**, **Luisteren** en **Drukveld**. Zo blijft het lokaal zichtbaar terwijl alleen de bediening voor de gekozen taak wordt getoond. Gebruik in Ruimte de schuif of de −/+ knoppen voor stappen van één centimeter. A en B zijn de twee vaste standen. De 3D-kijkhoek kies je direct op het beeld. Voor Drukveld kies je eerst 3D en een vaste stand; A en B blijven in het drukpaneel beschikbaar, zodat je op dezelfde tijd en snedepositie vergelijkt. Het rekenmodel is niet gewijzigd.
+
 ## Wat echt samenhangt
 
 - [blueprintEAI](https://github.com/E-AI-MODEL/blueprintEAI/blob/main/SKILL.md) levert de methode: eerst maten, dan delen op hun echte plek, van bovenaanzicht naar ruimte, daarna controleren op gekozen beelden. Dit is een interactieve toepassing van die methode: eigen WebGL 2-renderer, geen overgenomen 3D-bestand, geen CDN, geen texturen of tracking van buiten.
@@ -13,7 +17,7 @@ Hetzelfde lokaal, van maatplan naar schaalmodel. Het begint altijd stil in 2D. *
 ## Zelf verplaatsen en luisteren
 
 1. Sleep in het maatplan het groene scherm naar beneden of gebruik **Scherm opzij**. Dezelfde verplaatsing is meteen zichtbaar in 3D.
-2. Kies **Bereken geluid**. De browser rekent de vaste referentie A én je huidige stand lokaal opnieuw uit in een Web Worker. Als je het scherm daarna verplaatst, worden het luisterresultaat en eventuele audio ongeldig.
+2. Open **Luisteren** en kies **Bereken geluid**. De browser rekent de vaste referentie A én je huidige stand lokaal opnieuw uit in een Web Worker. Als je het scherm daarna verplaatst, worden het luisterresultaat en eventuele audio ongeldig.
 3. Vergelijk **Luister A** en **Luister hier**. Beide gebruiken dezelfde drie synthetische testtikjes en dezelfde versterking binnen het paar. Het gaat om het verschil, niet om een meting van het volume in de werkelijkheid.
 
 De invoer is hetzelfde maatplan met 326 driehoeken; alleen de 12 driehoeken van het scherm krijgen de gekozen verplaatsing. De browser gebruikt de bestaande geleende mesh-ISM uit [algo-acoustics](https://github.com/CWBudde/algo-acoustics/tree/4c4e5f82b97677b2eb14e56c5bb9606a3c7f74cf), gepind op die revisie en met [de correctie voor zichtlijn](../../opaque-screen-probe.patch). Methodereferentie voor de beeldbronnen: [Allen & Berkley (1979)](https://doi.org/10.1121/1.382599). Dit is de vroege respons tot 80 ms: 343 m/s, speculaire reflectie tot orde twee, diffractie tot orde één, 24 kHz. De materiaalwaarden zijn aannames uit de metrische proef, geen gemeten materiaaleigenschappen. Geen late nagalm, geen absolute geluidsdruk, geen empirisch gevalideerd vertrek.

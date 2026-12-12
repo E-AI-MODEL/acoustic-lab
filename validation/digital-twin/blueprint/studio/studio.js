@@ -7,6 +7,7 @@ const canvas=$("view"), fig=$("stage");
 const gl=canvas.getContext("webgl2",{alpha:false,antialias:true,preserveDrawingBuffer:true});
 const reduced=matchMedia("(prefers-reduced-motion: reduce)");
 let shiftCM=0,revision=0,screenDrag=null,planHalf=null;
+let activePanel="room",panelRev=0;
 let setup=0,mode="plan",tween=0,growth=0,orient="horizontal",slice=14,frame=0;
 let bytes=null,loading=false,wave=false,playing=false,animating=false,eye=false;
 let az=-Math.PI/2,el=Math.PI/2,zoom=1,drag=null;
@@ -26,11 +27,28 @@ function ackState() {
   $("toggle").textContent=mode==="plan"?"Bekijk in 3D":"Terug naar 2D";
   $("sound").disabled=!full||setup<0;$("axis").hidden=!full||!wave;
   $("angle").disabled=!full;$("eye").disabled=!full;
+  $("camera").hidden=!full;
+  $("angle").setAttribute("aria-pressed",full&&!eye);$("eye").setAttribute("aria-pressed",full&&eye);
+  $("phase").hidden=mode!=="build";
+  $("less").disabled=shiftCM<=0;$("more").disabled=shiftCM>=135;
+  $("context").textContent=setup<0?"Drukveld alleen in stand A of B":!full?"Drukveld beschikbaar in 3D":"";
+  $("listen-selection").textContent="Scherm: "+$("offset-m").textContent+" opzij";
+  $("offset").setAttribute("aria-valuetext",$("offset-m").textContent);
   $("state").textContent=mode==="plan"?"Plattegrond":mode==="build"?"Opbouw vanuit het maatplan":eye?"Ooghoogte":"3D-lokaal";
-  $("scale").textContent=mode==="plan"?"8 × 6 m · bovenaanzicht":wave?"Relatieve druk · berekend volume":eye?"Zicht uit het lokaal":"Sleep om te draaien · scroll om in te zoomen";
+  $("scale").textContent=mode==="plan"?"8 × 6 m · bovenaanzicht":wave?"Relatieve druk · berekend volume":eye?"Zicht vanuit het lokaal":"Sleep om te draaien";
   $("phase").textContent=mode==="plan"?"01 / Maatplan":mode==="build"?(growth<.35?"02 / Vloer":growth<.69?"02 / Wanden & kozijnen":"02 / Inrichting"):"03 / Lokaal";
-  canvas.setAttribute("aria-label",mode==="plan"?"Plattegrond van het lokaal":"Draaibaar 3D-lokaal, gebruik de pijltjestoetsen");
+  canvas.setAttribute("aria-label",mode==="plan"?"Plattegrond van het lokaal, met bron links en meetpunt rechts":"Draaibaar 3D-lokaal, gebruik de pijltjestoetsen");
   $("a").setAttribute("aria-pressed",setup===0);$("b").setAttribute("aria-pressed",setup===1);
+}
+function showPanel(next){
+  panelRev++;activePanel=next;
+  if(next!=="wave"){wave=false;playing=false;}
+  $("room-panel").hidden=next!=="room";$("listen-panel").hidden=next!=="listen";$("wavebar").hidden=next!=="wave";
+  $("panel-title").textContent=next==="room"?"Scherm verplaatsen":next==="listen"?"Geluid vergelijken":"Drukdoorsnede";
+  const controls=next==="wave"?$("wavebar"):$("room-panel"), presets=$("presets");
+  if(presets.parentElement!==controls)controls.prepend(presets);
+  for(const [id,key] of [["room-tab","room"],["listen-tab","listen"],["sound","wave"]])
+    $(id).setAttribute("aria-pressed",next===key);
 }
 function fallback(){
   const s=$("fallback");
@@ -44,6 +62,8 @@ function fallback(){
 if(!gl){
   fig.classList.add("sceneNoGL");fallback();$("toggle").disabled=true;
   $("listen-state").textContent="De interactieve proef vereist WebGL 2.";$("phase").textContent="3D vereist WebGL 2";$("explain").textContent="Dit apparaat toont het maatplan zonder WebGL 2.";
+  $("context").textContent="3D vereist WebGL 2";
+  $("listen-tab").onclick=()=>showPanel("listen");$("room-tab").onclick=()=>showPanel("room");
   $("a").onclick=()=>{setup=0;fallback();$("a").setAttribute("aria-pressed",true);$("b").setAttribute("aria-pressed",false)};
   $("b").onclick=()=>{setup=1;fallback();$("a").setAttribute("aria-pressed",false);$("b").setAttribute("aria-pressed",true)};
   return;
@@ -231,9 +251,7 @@ function setShift(cm){
   shiftCM=cm;setup=cm===0?0:cm===135?1:-1;revision++;
   invalidate();
   $("offset").value=cm;$("offset-m").textContent=(cm/100).toFixed(2).replace(".",",")+" m";
-  if(setup<0&&wave){
-    wave=false;playing=false;$("wavebar").hidden=true;$("sound").setAttribute("aria-pressed",false);
-  }
+  if(setup<0&&wave)showPanel("room");
   $("sound").title=setup<0?"Drukdoorsneden bestaan alleen voor A en B.":"";
   ackState();if(wave)waveImage();draw();
 }
@@ -263,6 +281,17 @@ function draw(){
   }
   for(const [k,value] of [["Target",target],["R",right],["U",up],["F",forward]])gl.uniform3fv(u[k],value);
   gl.uniform2f(u.Size,sx,sy);gl.uniform1f(u.Dist,dist);gl.uniform1f(u.Persp,persp);
+  $("plan-marks").hidden=mode!=="plan";
+  if(mode==="plan"){
+    const label=(id,x,y,dy=0)=>{
+      const el=$(id);el.style.left=(50+(x-L/2)*50/sx)+"%";
+      el.style.top="calc("+(50-(y-W/2)*50/sy)+"% + "+dy+"px)";
+    };
+    label("mark-source",...plan.source.slice(0,2),7);
+    label("mark-receiver",...plan.receiver.slice(0,2),7);
+    label("mark-width",L/2,-.32);label("mark-depth",-.30,W/2);
+    $("mark-width").textContent=L+" m";$("mark-depth").textContent=W+" m";
+  }
   planHalf=[sx,sy];const displacedFeet=[...feet];
   displacedFeet[panelFoot+1]-=shiftCM/100;displacedFeet[panelFoot+3]-=shiftCM/100;
   gl.uniform1f(u.Draft,1-smooth(growth/.72));gl.uniform4fv(u["Foot[0]"],displacedFeet);
@@ -309,8 +338,7 @@ $("toggle").onclick=()=>{
     requestAnimationFrame(tick);
   }else{
     tween++;mode="plan";growth=0;wave=false;eye=false;animating=false;playing=false;zoom=1;
-    az=-Math.PI/2;el=Math.PI/2;$("wavebar").hidden=true;$("axis").hidden=true;
-    $("sound").setAttribute("aria-pressed",false);
+    az=-Math.PI/2;el=Math.PI/2;if(activePanel==="wave")showPanel("room");
     ackState();draw();
   }
 };
@@ -386,12 +414,13 @@ async function loadWave(){
 }
 $("sound").onclick=async()=>{
   if(mode!=="room"||loading||setup<0)return;
-  if(wave){wave=false;playing=false;$("wavebar").hidden=true;$("sound").setAttribute("aria-pressed",false);ackState();draw();return;}
+  if(wave)return;
+  const requested=panelRev;
   const b=$("sound");b.textContent="Laden…";b.disabled=true;
   try{await loadWave();}catch(_){b.textContent="Drukveld niet ondersteund";return;}finally{b.disabled=mode!=="room";}
   b.textContent="Drukveld";
-  if(mode!=="room"||setup<0){ackState();return;}
-  wave=true;$("wavebar").hidden=false;b.setAttribute("aria-pressed",true);$("time").max=nf-1;
+  if(mode!=="room"||setup<0||panelRev!==requested){ackState();return;}
+  stopAudio();showPanel("wave");wave=true;$("time").max=nf-1;
   $("play").textContent="Afspelen";waveImage();ackState();draw();
 };
 $("axis").onclick=()=>{
@@ -484,7 +513,7 @@ $("calculate").onclick=()=>{
   }catch(_){cancelWorker("De browser kon de rekenmodule niet openen.");}
 };
 async function listen(i){
-  if(!fresh||!Audio)return;
+  if(!fresh||!Audio||activePanel!=="listen")return;
   stopAudio();const pair=fresh,requested=playToken;
   try{
     if(!audio)audio=new Audio();
@@ -513,6 +542,10 @@ $("listen-a").onclick=()=>listen(0);
 $("listen-current").onclick=()=>listen(1);
 $("stop-listen").onclick=stopAudio;
 $("offset").oninput=e=>setShift(+e.target.value);
+$("less").onclick=()=>setShift(shiftCM-1);
+$("more").onclick=()=>setShift(shiftCM+1);
+$("room-tab").onclick=()=>{stopAudio();showPanel("room");ackState();draw();};
+$("listen-tab").onclick=()=>{showPanel("listen");ackState();draw();};
 // No continuous render in the idle plan.
 new ResizeObserver(draw).observe(fig);
 ackState();draw();

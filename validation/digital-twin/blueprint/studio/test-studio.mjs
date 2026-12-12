@@ -16,6 +16,12 @@ try{
     await p.goto(pathToFileURL(process.argv[2]).href);
     const canvas=p.locator("canvas"), data=()=>canvas.evaluate(c=>c.toDataURL());
     await p.waitForFunction(()=>document.querySelector("canvas").dataset.mode==="plan");
+    assert.ok(await p.locator("#mark-source").isVisible());
+    assert.ok(await p.getByRole("button",{name:"Scherm 1 cm terug"}).isDisabled());
+    await p.getByRole("button",{name:"Scherm 1 cm opzij"}).click();
+    assert.equal(await canvas.getAttribute("data-shift-cm"),"1");
+    await p.getByRole("button",{name:"Scherm 1 cm terug"}).click();
+    assert.equal(await canvas.getAttribute("data-shift-cm"),"0");
     const plan=await data();
     assert.ok(plan.length>2000);
     if(w===1440)await p.screenshot({path:cwd+"/01-plan.png"});
@@ -26,6 +32,7 @@ try{
       await p.screenshot({path:cwd+"/02-opbouw.png"});
     }
     await p.waitForFunction(()=>document.querySelector("canvas").dataset.mode==="room");
+    assert.equal(await p.locator("#mark-source").isVisible(),false);
     const room=await data();
     assert.notEqual(room,plan);
     if(w===1440)await p.screenshot({path:cwd+"/03-overzicht.png"});
@@ -40,6 +47,8 @@ try{
     assert.equal(await data(),room);
     await p.getByRole("button",{name:"Drukveld"}).click();
     await p.locator("#wavebar").waitFor({state:"visible"});
+    assert.equal(await p.locator("#room-panel").isVisible(),false);
+    assert.ok(await p.getByRole("button",{name:"B · Opzij"}).isVisible());
     const slider=p.getByRole("slider",{name:"Tijd"});
     await slider.focus();await slider.press("End");await slider.press("ArrowLeft");
     assert.equal(await p.locator("#ms").textContent(),"39,2 ms");
