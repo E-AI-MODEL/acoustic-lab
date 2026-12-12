@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="760" viewBox="0 0 1000 760">
+ <defs>
+  <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="#284461" stroke-width="1"/></pattern>
+ </defs>
+ <rect width="1000" height="760" fill="#101e32"/>
+ <rect width="1000" height="760" fill="url(#grid)" opacity=".55"/>
+ <g font-family="DejaVu Sans,sans-serif" fill="#e0eefc">
+ <text x="100" y="46" font-size="26" font-weight="bold">LOKAAL 01</text>
+ <text x="900" y="46" text-anchor="end" font-size="15" fill="#97b9d5">FICTIEF · 1 m = 100 SVG-EENHEDEN · HOOGTE 3,00 m</text>
+ <rect id="room" x="100" y="80" width="800" height="600" data-height="300" fill="#172d47" stroke="#e0eefc" stroke-width="3"/>
+ <path d="M100 711H900M100 701v20m800-20v20M68 80v600m-10-600h20M58 680h20" stroke="#97b9d5"/>
+ <text x="500" y="739" text-anchor="middle" font-size="17">8,00 m</text>
+ <text x="48" y="380" text-anchor="middle" transform="rotate(-90 48 380)" font-size="17">6,00 m</text>
+ <line id="window" x1="430" x2="670" y1="80" y2="80" data-z="95" data-height="125" stroke="#7ee1ff" stroke-width="8"/>
+ <text x="550" y="111" text-anchor="middle" font-size="14">RAAM · 2,40 m</text>
+ <line id="door" x1="180" x2="280" y1="680" y2="680" data-z="0" data-height="210" stroke="#fac792" stroke-width="8"/>
+ <path d="M180 680v-100a100 100 0 0 1 100 100" fill="none" stroke="#fac792" stroke-dasharray="4 5"/>
+ <text x="230" y="658" text-anchor="middle" font-size="13">DEUR</text>
+ <g fill="#89aac5" stroke="#bdd5e9">
+  <rect id="desk-a" x="290" y="160" width="130" height="62" data-kind="desk" data-height="74"/>
+  <rect id="desk-b" x="667" y="160" width="130" height="62" data-kind="desk" data-height="74"/>
+  <rect id="chair-a" x="330" y="226" width="46" height="48" data-kind="chair" data-height="82"/>
+  <rect id="chair-b" x="710" y="226" width="46" height="48" data-kind="chair" data-height="82"/>
+  <rect id="cabinet" x="815" y="505" width="62" height="125" data-kind="cabinet" data-height="118"/>
+ </g>
+ <rect id="panel" x="490" y="270" width="20" height="220" data-kind="panel" data-height="215" data-lift="5" data-move-y="135" fill="#ffb270"/>
+ <rect x="490" y="405" width="20" height="220" fill="none" stroke="#ffb270" stroke-width="2" stroke-dasharray="7 7"/>
+ <text x="528" y="343" font-size="13" fill="#ffb270">SCHERM A</text>
+ <text x="528" y="564" font-size="13" fill="#ffb270">SCHERM B</text>
+ <circle id="source" cx="300" cy="380" r="13" data-z="145" fill="#71ecc3"/>
+ <text x="300" y="413" text-anchor="middle" font-size="13">BRON</text>
+ <circle id="receiver" cx="700" cy="380" r="13" data-z="145" fill="#75cfff"/>
+ <text x="700" y="413" text-anchor="middle" font-size="13">MEETPUNT</text>
+ </g>
+</svg>

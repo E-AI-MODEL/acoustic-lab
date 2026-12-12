@@ -1,0 +1,42 @@
+import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
+import {readFile} from 'node:fs/promises';
+import {join} from 'node:path';
+
+const [fixtures, renders] = process.argv.slice(2);
+if (!fixtures || !renders) throw new Error('Provide fixture and Blender output directories.');
+const load = async (dir, filename) => JSON.parse(await readFile(join(dir, filename), 'utf8'));
+const visual = await load(renders, 'blender-report.json');
+const solver = await load(fixtures, 'solver-report.json');
+const baseline = await load(fixtures, 'solver-report-unmodified.json');
+const expected = [['clear', 12, 1], ['blocked', 24, 0], ['moved', 24, 1]];
+assert.equal(solver.basicFeasibilityPassed, true);
+assert.equal(solver.releaseReady, false);
+const patch = await readFile(new URL('./opaque-screen-probe.patch', import.meta.url));
+assert.equal(solver.testOnlyPatchSha256, createHash('sha256').update(patch).digest('hex'));
+assert.deepEqual(baseline.failures, ['blocked direct arrivals: 1, want 0']);
+assert.equal(baseline.basicFeasibilityPassed, false);
+assert.deepEqual(baseline.results.map(x => x.directCount), [1, 1, 1]);
+assert.equal(solver.results.length, expected.length);
+assert.equal(visual.length, expected.length);
+const xyz = ({X,Y,Z}) => [X,Y,Z];
+for (const [i, [name, triangles, directCount]] of expected.entries()) {
+  const sc = await readFile(join(fixtures, name + '.scene.json'));
+  const exchange = JSON.parse(sc);
+  const digest = createHash('sha256').update(sc).digest('hex');
+  const bl = visual[i], sr = solver.results[i];
+  assert.equal(bl.scenario, name);
+  assert.equal(sr.scenario, name);
+  assert.equal(bl.solverSceneSha256, digest);
+  assert.equal(sr.solverSceneSha256, digest);
+  assert.equal(baseline.results[i].solverSceneSha256, digest);
+  assert.equal(bl.verifiedTriangles, triangles);
+  assert.equal(sr.triangles, triangles);
+  assert.equal(sr.directCount, directCount);
+  assert.deepEqual(bl.sources, exchange.sources.map(r => xyz(r.position)));
+  assert.deepEqual(bl.receivers, exchange.receivers.map(r => xyz(r.position)));
+  assert.deepEqual(bl.cutawayFacesDisplayOnly, ['ceiling', 'east', 'south']);
+  const png = await readFile(join(renders, name + '.png'));
+  assert.ok(png.length > 1000 && png.subarray(0, 8).equals(Buffer.from('89504e470d0a1a0a', 'hex')));
+}
+console.log('3/3: identical hashed solver and Blender inputs; mesh, markers and direct arrivals verified.');
