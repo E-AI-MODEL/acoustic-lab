@@ -67,7 +67,7 @@ try{
     await p.getByRole("button",{name:"Luisteren",exact:true}).click();
     await p.getByRole("button",{name:"Bekijk in 3D"}).click();
     assert.equal(await canvas.getAttribute("data-shift-cm"),String(cm));
-    assert.equal(await p.getByRole("button",{name:"Drukveld"}).isEnabled(),false);
+    assert.equal(await p.getByRole("button",{name:"Geluidsgolven"}).isEnabled(),false);
     await calculate.click();
     await p.waitForFunction(()=>!document.getElementById("listen-current").disabled);
     const warm=Number(await calculate.getAttribute("data-solve-ms"));

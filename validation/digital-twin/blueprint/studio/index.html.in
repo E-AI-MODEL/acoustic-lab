@@ -79,9 +79,26 @@ button{min-height:32px}#model,#camera button{min-height:30px}
 .stage,footer{grid-template-columns:minmax(0,1fr) 220px;gap:6px}
 }
 @media(max-width:360px) and (max-height:520px){
+  .app[data-wave=yes] #presets legend{height:1px;width:1px;overflow:hidden;position:absolute;clip-path:inset(50%)}
 button,#model{min-height:29px;font-size:11px}.listenbar .controls button{min-height:30px}#camera button{min-height:30px}
 aside{padding:4px 6px}input[type=range]{min-height:23px}
 }
+/* The calibrated scene is the work surface; the wave view uses a separate quiet, dark palette. */
+.app[data-wave=yes]{--paper:#121d24;--ink:#f2f7f8;--quiet:#bfd0d5;--line:#3b4e56;--card:#1c2a32;--green:#214d3d;--tint:#254a51;background:var(--paper);color:var(--ink)}
+.app[data-wave=yes] button{border-color:#51656d}
+.app[data-wave=yes] button[aria-pressed=true]{color:#e5faff;background:#25434c;border-color:#79b0ba}
+.app[data-wave=yes] .tag,.app[data-wave=yes] .scale{background:#15232bea;color:#e2f1f3;border-color:#52666e}
+.app[data-wave=yes] #camera{background:#1b2931}
+.app[data-wave=yes] input[type=range]{accent-color:#52dccc}
+#sound:not(:disabled){background:#173e47;border-color:#173e47;color:#eafeff}
+.app[data-wave=yes] #sound{background:#9bf0e2;color:#152d34;border-color:#9bf0e2}
+#wave-clock{font:740 21px/1 system-ui;font-variant-numeric:tabular-nums;letter-spacing:0}
+#axis{min-height:36px}
+.wavebar .pressuredots i{background:#72dbc9}.wavebar .pressuredots i:nth-child(2){background:#e2aef7}
+#wave-message{font-size:12px}
+#context:empty{display:none}
+@media(min-width:761px){nav.modes{display:grid;grid-template-columns:auto auto 1fr}}
+@media(max-width:760px){.modes #sound{flex:1.55}}
 </style>
 <main class="app">
 <header><div><div class="kicker">Acoustic Lab · 01</div><h1>Lokaalatelier</h1></div><div class="headerRight"><strong>8 × 6 × 3 m</strong><span>Proeflokaal voor akoestiek</span></div></header>
@@ -89,7 +106,7 @@ aside{padding:4px 6px}input[type=range]{min-height:23px}
 <figure id="stage" aria-label="Proeflokaal met verplaatsbaar scherm">
 <svg class="fallback" id="fallback" viewBox="0 0 800 600" aria-label="Plattegrond; 3D vereist WebGL 2"></svg>
 <canvas id="view" tabindex="0" role="img" aria-label="Plattegrond van het lokaal"></canvas>
-<figcaption><span class="tag" id="state">Plattegrond</span><span class="tag" id="phase" hidden></span></figcaption>
+<figcaption><span class="tag" id="state">Plattegrond</span><span class="tag" id="phase" hidden></span><span class="tag" id="wave-clock" hidden></span></figcaption>
 <div id="plan-marks" aria-hidden="true" hidden>
 <span class="plan-mark" id="mark-source"><i></i>Bron</span><span class="plan-mark" id="mark-receiver"><i></i>Meetpunt</span>
 <span class="plan-mark measure" id="mark-width"></span><span class="plan-mark measure" id="mark-depth"></span></div>
@@ -109,17 +126,18 @@ aside{padding:4px 6px}input[type=range]{min-height:23px}
 <p id="listen-state" role="status">Bereken het geluid van stand A en je eigen schermstand.</p>
 </div>
 <div class="workspace-panel wavebar" id="wavebar" hidden>
-<div class="controls"><button id="play" aria-label="Speel golf af">Afspelen</button><button id="axis" hidden>Verticaal</button></div>
+<div class="controls"><button id="play" aria-label="Speel golf af">Afspelen</button><button id="axis" hidden>Horizontale snede</button></div>
 <div class="range"><label for="time">Tijd</label><input id="time" type="range" min="0" max="50" value="0"><output id="ms">0,0 ms</output></div>
-<div class="range"><label id="cutlabel" for="cut">Hoogte</label><input type="range" id="cut" min="0" max="29" value="14"><output id="pos">1,4 m</output></div>
+<div class="range" id="cut-control" hidden><label id="cutlabel" for="cut">Hoogte</label><input type="range" id="cut" min="0" max="29" value="14"><output id="pos">1,4 m</output></div>
 <span class="pressuredots"><i></i>Onderdruk<i></i>Overdruk</span>
+<p id="wave-message" class="desk">Vlakken met dezelfde berekende druk. Geen gemeten geluidsniveau.</p>
 </div>
 </aside>
 </section>
 <footer><div class="master"><button class="primary" id="toggle">Bekijk in 3D</button><small id="context" aria-live="polite"></small></div>
-<nav class="modes" aria-label="Werkbank"><button id="room-tab" type="button" aria-controls="room-panel" aria-pressed="true">Ruimte</button><button id="listen-tab" type="button" aria-controls="listen-panel" aria-pressed="false">Luisteren</button><button id="sound" type="button" aria-controls="wavebar" aria-pressed="false" aria-describedby="context" disabled>Drukveld</button></nav></footer>
+<nav class="modes" aria-label="Werkbank"><button id="room-tab" type="button" aria-controls="room-panel" aria-pressed="true">Ruimte</button><button id="listen-tab" type="button" aria-controls="listen-panel" aria-pressed="false">Luisteren</button><button id="sound" type="button" aria-controls="wavebar" aria-pressed="false" aria-describedby="context" disabled>Geluidsgolven</button></nav></footer>
 </main>
-<dialog id="model-dialog" aria-labelledby="model-title"><h2 id="model-title">Over dit model</h2><p>De inrichting komt uit één maatplan. Licht en afwerking zijn voor het beeld. Voor de berekening zijn de oppervlakken star. Het 3D-drukveld is vooraf berekend voor A en B, niet gemeten. Voor een eigen schermstand berekent de browser het directe geluid, de eerste reflecties en diffractie opnieuw. Je hoort korte testtikjes op dezelfde afspeelschaal. Geen late nagalm, meting of absolute dB.</p><details><summary>Softwarelicenties</summary><pre style="max-height:130px;overflow:auto;white-space:pre-wrap">__NOTICES__</pre></details><form method="dialog"><button class="primary">Sluiten</button></form></dialog>
+<dialog id="model-dialog" aria-labelledby="model-title"><h2 id="model-title">Over dit model</h2><p>De inrichting komt uit één maatplan. Licht en afwerking zijn voor het beeld. Voor de berekening zijn de oppervlakken star. Het 3D-drukveld is vooraf berekend voor A en B, niet gemeten. De golfoppervlakken volgen vaste drukwaarden: ±0,36 op een relatieve schaal, getekend op een raster van 20 cm. Doorsneden gebruiken het fijnere raster van 10 cm. Voor een eigen schermstand berekent de browser het directe geluid, de eerste reflecties en diffractie opnieuw. Je hoort korte testtikjes op dezelfde afspeelschaal. Geen late nagalm, meting of absolute dB.</p><details><summary>Softwarelicenties</summary><pre style="max-height:130px;overflow:auto;white-space:pre-wrap">__NOTICES__</pre></details><form method="dialog"><button class="primary">Sluiten</button></form></dialog>
 <script type="application/json" id="meta">__SCENE__</script>
 <script type="text/plain" id="data">__WAVE__</script>
 <script type="text/plain" id="wasm">__WASM__</script>

@@ -8,7 +8,8 @@ const gl=canvas.getContext("webgl2",{alpha:false,antialias:true,preserveDrawingB
 const reduced=matchMedia("(prefers-reduced-motion: reduce)");
 let shiftCM=0,revision=0,screenDrag=null,planHalf=null;
 let activePanel="room",panelRev=0;
-let setup=0,mode="plan",tween=0,growth=0,orient="horizontal",slice=14,frame=0;
+let setup=0,mode="plan",tween=0,growth=0,orient="front",slice=14,frame=14,waveError=false;
+let playRun=0;
 let bytes=null,loading=false,wave=false,playing=false,animating=false,eye=false;
 let az=-Math.PI/2,el=Math.PI/2,zoom=1,drag=null;
 const viewAngle=[-1.11,.63], bg=[.91,.88,.82];
@@ -25,16 +26,19 @@ const number=n=>n.toFixed(1).replace(".",",");
 function ackState() {
   const full=mode==="room";
   $("toggle").textContent=mode==="plan"?"Bekijk in 3D":"Terug naar 2D";
-  $("sound").disabled=!full||setup<0;$("axis").hidden=!full||!wave;
+  $("sound").disabled=loading||setup<0||waveError||typeof DecompressionStream!=="function";$("axis").hidden=!full||!wave;
   $("angle").disabled=!full;$("eye").disabled=!full;
   $("camera").hidden=!full;
   $("angle").setAttribute("aria-pressed",full&&!eye);$("eye").setAttribute("aria-pressed",full&&eye);
   $("phase").hidden=mode!=="build";
   $("less").disabled=shiftCM<=0;$("more").disabled=shiftCM>=135;
-  $("context").textContent=setup<0?"Drukveld alleen in stand A of B":!full?"Drukveld beschikbaar in 3D":"";
+  $("context").textContent=waveError?"Golfdata konden niet worden geopend.":setup<0?"Golven zijn berekend voor A en B.":"";
+  $("wave-clock").hidden=!wave;
+  $("scale").hidden=wave;
+  document.querySelector(".app").dataset.wave=wave?"yes":"no";
   $("listen-selection").textContent="Scherm: "+$("offset-m").textContent+" opzij";
   $("offset").setAttribute("aria-valuetext",$("offset-m").textContent);
-  $("state").textContent=mode==="plan"?"Plattegrond":mode==="build"?"Opbouw vanuit het maatplan":eye?"Ooghoogte":"3D-lokaal";
+  $("state").textContent=mode==="plan"?"Plattegrond":mode==="build"?"Opbouw vanuit het maatplan":wave?(orient==="front"?"3D-golffronten":orient==="horizontal"?"Horizontale snede":"Verticale snede"):eye?"Ooghoogte":"3D-lokaal";
   $("scale").textContent=mode==="plan"?"8 × 6 m · bovenaanzicht":wave?"Relatieve druk · berekend volume":eye?"Zicht vanuit het lokaal":"Sleep om te draaien";
   $("phase").textContent=mode==="plan"?"01 / Maatplan":mode==="build"?(growth<.35?"02 / Vloer":growth<.69?"02 / Wanden & kozijnen":"02 / Inrichting"):"03 / Lokaal";
   canvas.setAttribute("aria-label",mode==="plan"?"Plattegrond van het lokaal, met bron links en meetpunt rechts":"Draaibaar 3D-lokaal, gebruik de pijltjestoetsen");
@@ -44,7 +48,7 @@ function showPanel(next){
   panelRev++;activePanel=next;
   if(next!=="wave"){wave=false;playing=false;}
   $("room-panel").hidden=next!=="room";$("listen-panel").hidden=next!=="listen";$("wavebar").hidden=next!=="wave";
-  $("panel-title").textContent=next==="room"?"Scherm verplaatsen":next==="listen"?"Geluid vergelijken":"Drukdoorsnede";
+  $("panel-title").textContent=next==="room"?"Scherm verplaatsen":next==="listen"?"Geluid vergelijken":"Geluidsgolven bekijken";
   const controls=next==="wave"?$("wavebar"):$("room-panel"), presets=$("presets");
   if(presets.parentElement!==controls)controls.prepend(presets);
   for(const [id,key] of [["room-tab","room"],["listen-tab","listen"],["sound","wave"]])
@@ -94,10 +98,22 @@ uniform sampler2D uMap;
 uniform vec2 uWindow;
 uniform vec4 uFoot[6];
 uniform float uDraft;
+uniform int uWave;
 out vec4 fragColor;
 float rnd(vec2 p){return fract(sin(dot(p,vec2(23.17,71.43)))*47631.894);}
 void main(){
   if(uSurface==8){fragColor=texture(uMap,uv);if(fragColor.a<.02)discard;return;}
+  if(uSurface==10){
+    vec2 p=pos.xy-vec2(4.,3.);
+    float d=length(max(abs(p)-vec2(4.05,3.05),0.));
+    float glow=exp(-length(p)*.15);
+    vec3 field=uWave==1?mix(vec3(.067,.10,.126),vec3(.113,.184,.217),glow):mix(vec3(.82,.804,.763),vec3(.967,.95,.911),glow);
+    fragColor=vec4(field*(.79+.21*smoothstep(0.,1.1,d)),1.);return;
+  }
+  if(uSurface==9){
+    vec3 f=normalize(n);float light=.65+.35*abs(dot(f,normalize(vec3(.31,-.52,.79))));
+    fragColor=vec4(uColor.rgb*light,.91);return;
+  }
   vec3 light=normalize(vec3(-.44,.83,.88));
   float shading=.71+.29*max(dot(normalize(n),light),0.);
   vec3 c=uColor.rgb;
@@ -139,6 +155,7 @@ void main(){
     c=mix(c,uSurface==3?vec3(.51,.68,.59):vec3(.86,.835,.753),uDraft);
     shading=mix(shading,1.,uDraft);
   }
+  if(uWave==1)c=mix(c,vec3(.18,.28,.32),.57);
   fragColor=vec4(clamp(c*shading,0.,1.),uColor.a);
 }`;
 function shader(kind,src) {
@@ -149,7 +166,7 @@ function shader(kind,src) {
 const pr=gl.createProgram();gl.attachShader(pr,shader(gl.VERTEX_SHADER,vertex));gl.attachShader(pr,shader(gl.FRAGMENT_SHADER,fragment));gl.linkProgram(pr);
 if(!gl.getProgramParameter(pr,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(pr));
 gl.useProgram(pr);
-const u=Object.fromEntries(["Target","R","U","F","Size","Dist","Grow","Persp","Depth","Surface","Color","Map","Window","PanelShift","Draft","Foot[0]"].map(x=>[x,gl.getUniformLocation(pr,"u"+x)]));
+const u=Object.fromEntries(["Target","R","U","F","Size","Dist","Grow","Persp","Depth","Surface","Color","Map","Window","PanelShift","Draft","Wave","Foot[0]"].map(x=>[x,gl.getUniformLocation(pr,"u"+x)]));
 gl.uniform1i(u.Map,0);gl.uniform2f(u.Window,plan.openings.north.x0,plan.openings.north.x1);
 const cream=[.95,.912,.823,1], metal=[.24,.322,.292,1], board=[.75,.565,.363,1], panel=[.336,.477,.390,1], pale=[.618,.719,.685,.30];
 function mesh(verts){
@@ -208,12 +225,12 @@ const scenes=m.parts.map((parts,k)=>{
   return d;
 });
 const probes=[plan.source,plan.receiver].map((p,i)=>{
-  const r=.043, t=add(p,[0,0,r]), b=add(p,[0,0,-r]);
+  const r=.088, t=add(p,[0,0,r]), b=add(p,[0,0,-r]);
   const ring=[[r,0,0],[0,r,0],[-r,0,0],[0,-r,0]].map(q=>add(p,q));
   return object(ring.flatMap((v,k)=>[[t,v,ring[(k+1)%4]],[b,ring[(k+1)%4],v]]),
-      i?[.19,.47,.26,1]:[.97,.94,.81,1],7);
+      i?[.40,.86,.92,1]:[1.,.85,.54,1],7);
 });
-const floorGround=object(rect([-90,-90,-.17],[90,-90,-.17],[90,90,-.17],[-90,90,-.17]),[...bg,1],7);
+const floorGround=object(rect([-90,-90,-.17],[90,-90,-.17],[90,90,-.17],[-90,90,-.17]),[...bg,1],10);
 const bright=[.24,.39,.33,1];
 const outline=[];
 function line(x,y,z,X,Y,Z){outline.push(x,y,z,0,0,1,0,0,X,Y,Z,0,0,1,0,0);}
@@ -294,9 +311,9 @@ function draw(){
   }
   planHalf=[sx,sy];const displacedFeet=[...feet];
   displacedFeet[panelFoot+1]-=shiftCM/100;displacedFeet[panelFoot+3]-=shiftCM/100;
-  gl.uniform1f(u.Draft,1-smooth(growth/.72));gl.uniform4fv(u["Foot[0]"],displacedFeet);
+  gl.uniform1i(u.Wave,wave?1:0);gl.uniform1f(u.Draft,1-smooth(growth/.72));gl.uniform4fv(u["Foot[0]"],displacedFeet);
   // A floor backdrop is stable through the orthographic-to-oblique transformation.
-  if(!eye)drawMesh(floorGround);
+  if(!eye)drawMesh({...floorGround,surface:mode==="plan"?7:10});
   const objects=scenes[0];
   for(const obj of objects){
     if(obj.kind==="glass"||obj.kind==="ceiling"&&!eye)continue;
@@ -314,8 +331,12 @@ function draw(){
   } else {
     gl.depthMask(false);
     for(const o of objects)if(o.kind==="glass")drawMesh(o,smooth((growth-o.start)/(o.end-o.start)));
-    if(wave&&bytes)drawMesh({geom:plane,color:cream,surface:8},1,-.00015);
+    if(wave&&bytes&&orient!=="front")drawMesh({geom:plane,color:cream,surface:8},1,-.00015);
     gl.depthMask(true);
+    if(wave&&orient==="front"){
+      drawMesh({geom:frontMeshes[0],color:[.92,.68,.99,1],surface:9});
+      drawMesh({geom:frontMeshes[1],color:[.40,.96,.85,1],surface:9});
+    }
     if(wave)for(const probe of probes)drawMesh(probe,1,-.0002);
   }
   canvas.dataset.shiftCm=shiftCM;canvas.dataset.mode=mode;canvas.dataset.view=eye?"eye":"orbit";
@@ -375,17 +396,82 @@ canvas.onkeydown=e=>{
   else if(e.key==="ArrowUp")el=clamp(el+.1,.23,1.44);else if(e.key==="ArrowDown")el=clamp(el-.1,.23,1.44);else return;
   e.preventDefault();draw();
 };
+// Marching tetrahedra on every other sample of the same precomputed 3D pressure volume.
+const iso=.36, frontMeshes=[mesh([]),mesh([])], frontCache=new Map();
+const corner=[[0,0,0],[1,0,0],[1,1,0],[0,1,0],[0,0,1],[1,0,1],[1,1,1],[0,1,1]];
+const tetra=[[0,5,1,6],[0,1,2,6],[0,2,3,6],[0,3,7,6],[0,7,4,6],[0,4,5,6]];
+const stride=2, pitch=step*stride;
+const deltas=corner.map(([x,y,z])=>stride*((z*ny+y)*nx+x));
+function frontData(base){
+  const limit=127*iso/data.val_max,out=[[],[]],value=new Float32Array(8);
+  const emit=(o,a,b,c)=>{
+    for(const [pt,n] of [a,b,c])o.push(...pt,...n,0,0);
+  };
+  for(let z=0;z<nz-stride;z+=stride)for(let y=0;y<ny-stride;y+=stride)for(let x=0;x<nx-stride;x+=stride){
+    const from=base+(z*ny+y)*nx+x;
+    let lo=127,hi=-127;
+    for(let i=0;i<8;i++){const v=bytes[from+deltas[i]]-127;value[i]=v;if(v<lo)lo=v;if(v>hi)hi=v;}
+    if(lo>=-limit&&hi<=limit)continue;
+    for(const [k,target] of [[0,limit],[1,-limit]]){
+      if(target>=hi||target<=lo)continue;
+      const edge=(a,b)=>{
+        const t=(target-value[a])/(value[b]-value[a]);
+        const g=(i)=>{
+          const [vx,vy,vz]=corner[i],X=x+vx*stride,Y=y+vy*stride,Z=z+vz*stride,Q=from+deltas[i];
+          return [bytes[Q+(X+1<nx?1:0)]-bytes[Q-(X>0?1:0)],
+                  bytes[Q+(Y+1<ny?nx:0)]-bytes[Q-(Y>0?nx:0)],
+                  bytes[Q+(Z+1<nz?nx*ny:0)]-bytes[Q-(Z>0?nx*ny:0)]];
+        };
+        const ga=g(a),gb=g(b),n=normal(ga.map((v,i)=>mix(v,gb[i],t)));
+        return [[org+x*step+pitch*mix(corner[a][0],corner[b][0],t),
+          org+y*step+pitch*mix(corner[a][1],corner[b][1],t),
+          org+z*step+pitch*mix(corner[a][2],corner[b][2],t)],Math.hypot(...n)>0?n:[0,0,1]];
+      };
+      for(const t of tetra){
+        const inside=[],outside=[];
+        for(const v of t)(value[v]>target?inside:outside).push(v);
+        if(inside.length===0||inside.length===4)continue;
+        if(inside.length===1||outside.length===1){
+          const one=inside.length===1?inside:outside,many=inside.length===1?outside:inside;
+          emit(out[k],...many.map(b=>edge(one[0],b)));
+        }else{
+          const a=edge(inside[0],outside[0]),b=edge(inside[0],outside[1]),
+                c=edge(inside[1],outside[0]),d=edge(inside[1],outside[1]);
+          emit(out[k],a,b,c);emit(out[k],b,d,c);
+        }
+      }
+    }
+  }
+  return out.map(v=>new Float32Array(v));
+}
+function updateFronts(base){
+  let positions=frontCache.get(base);
+  if(!positions){
+    positions=frontData(base);frontCache.set(base,positions);
+    if(frontCache.size>4)frontCache.delete(frontCache.keys().next().value);
+  }
+  for(const [i,geom] of frontMeshes.entries()){
+    gl.bindBuffer(gl.ARRAY_BUFFER,geom.buffer);gl.bufferData(gl.ARRAY_BUFFER,positions[i],gl.DYNAMIC_DRAW);
+    geom.count=positions[i].length/8;
+  }
+  canvas.dataset.frontTriangles=frontMeshes.map(g=>g.count/3).join(",");
+}
 function waveImage(){
-  const [w,h]=orient==="horizontal"?[nx,ny]:[nx,nz];
-  if(!bytes)return;
-  const im=new Uint8Array(w*h*4);
+  if(!bytes||setup<0)return;
   const base=(setup*nf+frame)*nz*ny*nx;
+  $("ms").textContent=number(frame*data.frame_ms)+" ms";$("time").value=frame;
+  $("wave-clock").textContent=$("ms").textContent;
+  $("time").setAttribute("aria-valuetext",$("ms").textContent);
+  canvas.dataset.waveFrame=frame;canvas.dataset.waveSetup=setup;canvas.dataset.waveView=orient;
+  if(orient==="front"){updateFronts(base);return;}
+  const [w,h]=orient==="horizontal"?[nx,ny]:[nx,nz];
+  const im=new Uint8Array(w*h*4);
   for(let j=0;j<h;j++)for(let i=0;i<w;i++){
     const offset=orient==="horizontal"?(slice*ny+j)*nx+i:(j*ny+slice)*nx+i;
     const signed=bytes[base+offset]-127;
     const lab=(j*w+i)*4;
     const v=Math.abs(signed)/127;
-    im.set(signed>0?[229,100,41,Math.round(v**.60*210)]:[34,103,196,Math.round(v**.60*210)],lab);
+    im.set(signed>0?[236,171,250,Math.round(v**.65*222)]:[87,231,210,Math.round(v**.65*222)],lab);
   }
   gl.bindTexture(gl.TEXTURE_2D,texture);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,im);
   // GPU interpolation of the transparent texture; grid centers match volume samples.
@@ -413,34 +499,37 @@ async function loadWave(){
   }finally{loading=false;}
 }
 $("sound").onclick=async()=>{
-  if(mode!=="room"||loading||setup<0)return;
-  if(wave)return;
-  const requested=panelRev;
-  const b=$("sound");b.textContent="Laden…";b.disabled=true;
-  try{await loadWave();}catch(_){b.textContent="Drukveld niet ondersteund";return;}finally{b.disabled=mode!=="room";}
-  b.textContent="Drukveld";
-  if(mode!=="room"||setup<0||panelRev!==requested){ackState();return;}
+  if(loading||setup<0||wave||waveError)return;
+  const requested=panelRev, b=$("sound");
+  b.textContent="Laden…";b.disabled=true;
+  try{await loadWave();}catch(_){waveError=true;ackState();b.textContent="Niet beschikbaar";return;}
+  b.textContent="Geluidsgolven";
+  if(setup<0||panelRev!==requested){ackState();return;}
+  if(mode!=="room"){tween++;finish();}
   stopAudio();showPanel("wave");wave=true;$("time").max=nf-1;
-  $("play").textContent="Afspelen";waveImage();ackState();draw();
+  $("play").textContent="Speel golf af";waveImage();ackState();draw();
 };
 $("axis").onclick=()=>{
-  orient=orient==="horizontal"?"vertical":"horizontal";slice=orient==="horizontal"?14:29;
-  $("axis").textContent=orient==="horizontal"?"Verticaal":"Horizontaal";
+  orient=orient==="front"?"horizontal":orient==="horizontal"?"vertical":"front";
+  if(orient!=="front")slice=orient==="horizontal"?14:29;
+  $("axis").textContent=orient==="front"?"Horizontale snede":orient==="horizontal"?"Verticale snede":"3D-golffronten";
+  $("cut-control").hidden=orient==="front";
   $("cutlabel").textContent=orient==="horizontal"?"Hoogte":"Diepte";
-  $("cut").max=(orient==="horizontal"?nz:ny)-1;waveImage();draw();
+  $("cut").max=(orient==="horizontal"?nz:ny)-1;
+  waveImage();ackState();draw();
 };
 $("cut").oninput=e=>{slice=+e.target.value;waveImage();draw();};
-$("time").oninput=e=>{playing=false;$("play").textContent="Afspelen";frame=+e.target.value;waveImage();draw();};
+$("time").oninput=e=>{playing=false;$("play").textContent="Speel golf af";frame=+e.target.value;waveImage();draw();};
 $("play").onclick=()=>{
-  playing=!playing;
-  $("play").textContent=playing?"Pauze":"Afspelen";
+  playing=!playing;const run=++playRun;
+  $("play").textContent=playing?"Pauze":"Speel golf af";
   if(!playing)return;
-  const start=performance.now(),at=frame===nf-1?0:frame;
+  const start=performance.now(),at=frame===14||frame===nf-1?0:frame;
   function tick(now){
-    if(!playing||!wave)return;
+    if(run!==playRun||!playing||!wave)return;
     const i=Math.min(nf-1,at+Math.floor((now-start)/130));
     if(i!==frame){frame=i;waveImage();draw();}
-    if(i>=nf-1){playing=false;$("play").textContent="Afspelen";return;}
+    if(i>=nf-1){playing=false;$("play").textContent="Speel golf af";return;}
     requestAnimationFrame(tick);
   }
   requestAnimationFrame(tick);

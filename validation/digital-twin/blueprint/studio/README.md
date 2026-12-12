@@ -4,13 +4,13 @@ Hetzelfde lokaal, van maatplan naar schaalmodel. Het begint altijd stil in 2D. *
 
 ## Bediening
 
-Onderin wissel je tussen **Ruimte**, **Luisteren** en **Drukveld**. Zo blijft het lokaal zichtbaar terwijl alleen de bediening voor de gekozen taak wordt getoond. Gebruik in Ruimte de schuif of de −/+ knoppen voor stappen van één centimeter. A en B zijn de twee vaste standen. De 3D-kijkhoek kies je direct op het beeld. Voor Drukveld kies je eerst 3D en een vaste stand; A en B blijven in het drukpaneel beschikbaar, zodat je op dezelfde tijd en snedepositie vergelijkt. Het rekenmodel is niet gewijzigd.
+Onderin wissel je tussen **Ruimte**, **Luisteren** en **Geluidsgolven**. Zo blijft het lokaal zichtbaar terwijl alleen de bediening voor de gekozen taak wordt getoond. Gebruik in Ruimte de schuif of de −/+ knoppen voor stappen van één centimeter. A en B zijn de twee vaste standen. De 3D-kijkhoek kies je direct op het beeld. Met **Geluidsgolven** open je vanuit de plattegrond in één tik het 3D-golfbeeld rond 11,2 ms. Speel de puls af of schuif door de eerste 40 ms. A/B gebruikt dezelfde tijd en schaal; hiervoor zijn alleen de twee vaste standen berekend. Het rekenmodel is niet gewijzigd.
 
 ## Wat echt samenhangt
 
 - [blueprintEAI](https://github.com/E-AI-MODEL/blueprintEAI/blob/main/SKILL.md) levert de methode: eerst maten, dan delen op hun echte plek, van bovenaanzicht naar ruimte, daarna controleren op gekozen beelden. Dit is een interactieve toepassing van die methode: eigen WebGL 2-renderer, geen overgenomen 3D-bestand, geen CDN, geen texturen of tracking van buiten.
 - De 2D-tekening, de 3D-onderdelen en de wetenschappelijke proef nemen dezelfde [metrische bron](../lokaal.svg) en [onderdelenfunctie](../geometry.py). De cutaway, het houtbeeld, licht, kozijnprofielen en decoratieve details zijn weergave; ze wijzigen de akoestische materiaaleigenschappen niet. De door de solver gebruikte grenzen blijven gesloten.
-- De knop **Drukveld** toont een horizontaal of verticaal vlak in het daadwerkelijk [berekende 3D-volume](../wave3d/). Tijd en snedepositie zijn bedienbaar en dezelfde index blijft behouden als je A en B vergelijkt. Bron en meetpunt staan op hun metrische posities.
+- **Geluidsgolven** toont in eerste instantie twee driedimensionale oppervlakken van gelijke druk uit het [berekende 3D-volume](../wave3d/), voor +0,36 en −0,36 relatieve druk. De browser haalt ze uit dezelfde samples met marching tetrahedra op elke tweede rasterpositie (stap 20 cm); hellingen uit het 10 cm beeldraster verzachten alleen de belichting. Er zijn geen getekende bollen, stralen, ingevulde paden of animaties van ontbrekende tijdsamples. Kleuren blijven gelijk tussen A en B. De tijdstappen worden vertraagd afgespeeld. Vlakken zijn geselecteerde drukwaarden, geen fysieke schillen. Wat onder de drempel blijft, zie je wel in de horizontale of verticale doorsnede. Bron en meetpunt hebben dezelfde metrische positie als in het maatplan.
 - Voor het interactieve beeld is het geëxporteerde veld gereduceerd tot een raster van 10 cm en stappen van 0,8 ms. De positieve en negatieve druk worden met dezelfde vaste schaal getekend; kleur verzadigt boven ±1,35 relatieve eenheid. De solver zelf gebruikt 2,5 cm en 40 µs. De build weigert andere geometrie/onjuiste volumebestanden op basis van de gemeten SHA-256. Geen herberekening van het volledige drukvolume, onbeperkt versleepbare meubels, gemeten geluidsdruk, absolute dB of productiepublicatie. Bij een eigen stand wordt de druklaag uitgeschakeld; de volumebestanden gelden alleen voor A en B.
 - Het model ondersteunt WebGL 2. Zonder die mogelijkheid blijft de basisplattegrond met de twee standen beschikbaar. Het bestandsvoorbeeld werkt offline in een volledige browser; een bestandsvoorbeeld op iOS is niet hetzelfde als Safari. Drukbeeld vereist ook DecompressionStream.
 
@@ -41,4 +41,11 @@ node capture.mjs /tmp/lokaal-atelier.html /tmp/atelier-filmframes
 ffmpeg -framerate 12 -i /tmp/atelier-filmframes/%03d.jpg -c:v libx264 -pix_fmt yuv420p -movflags +faststart /tmp/lokaal-atelier.mp4
 ```
 
-Browsertests checken: expliciete start in 2D, optionele opbouw, toetsenbordrotatie, ooghoogte, verschuifbare horizontale/verticale snede, dezelfde tijd in A/B, terugkeer met behoud schermstand, geen netwerkverzoeken, geen documentscroll bij vier schermgroottes. Statische beelden van plattegrond, opbouw, overzicht, ooghoogte en de snede worden gemaakt om visueel te beoordelen. De geautomatiseerde schermgroottes zijn geen fysieke iPhone-test.
+Browsertests checken: expliciete start in 2D, één tik naar het golfbeeld, lege begintoestand, uit het volume komende driehoeken na de puls, afspelen, optionele opbouw, toetsenbordrotatie, ooghoogte, verschuifbare horizontale/verticale snede, dezelfde tijd in A/B, terugkeer met behoud schermstand, geen netwerkverzoeken, geen documentscroll bij vier schermgroottes. Statische beelden van plattegrond, opbouw, overzicht, ooghoogte en de snede worden gemaakt om visueel te beoordelen. De geautomatiseerde schermgroottes zijn geen fysieke iPhone-test.
+
+Maak een portretopname van de daadwerkelijke golfweergave (A, B, daarna een snede):
+
+```sh
+node capture-waves.mjs /tmp/lokaal-atelier.html /tmp/golf-filmframes
+ffmpeg -framerate 10 -i /tmp/golf-filmframes/%03d.png -c:v libx264 -pix_fmt yuv420p -movflags +faststart /tmp/geluidsgolven.mp4
+```
