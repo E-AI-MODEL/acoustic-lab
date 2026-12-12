@@ -9,7 +9,7 @@ const reduced=matchMedia("(prefers-reduced-motion: reduce)");
 let shiftCM=0,revision=0,screenDrag=null,planHalf=null;
 let activePanel="room",panelRev=0;
 let setup=0,mode="plan",tween=0,growth=0,orient="front",slice=14,frame=14,waveError=false;
-let playRun=0;
+let playRun=0, compare=false;
 let bytes=null,loading=false,wave=false,playing=false,animating=false,eye=false;
 let az=-Math.PI/2,el=Math.PI/2,zoom=1,drag=null;
 const viewAngle=[-1.11,.63], bg=[.91,.88,.82];
@@ -34,6 +34,8 @@ function ackState() {
   $("less").disabled=shiftCM<=0;$("more").disabled=shiftCM>=135;
   $("context").textContent=waveError?"Golfdata konden niet worden geopend.":setup<0?"Golven zijn berekend voor A en B.":"";
   $("wave-clock").hidden=!wave;
+  $("state").hidden=wave&&compare;$("compare-labels").hidden=!(wave&&compare);
+  $("compare").setAttribute("aria-pressed",wave&&compare);
   $("scale").hidden=wave;
   document.querySelector(".app").dataset.wave=wave?"yes":"no";
   $("listen-selection").textContent="Scherm: "+$("offset-m").textContent+" opzij";
@@ -46,7 +48,7 @@ function ackState() {
 }
 function showPanel(next){
   panelRev++;activePanel=next;
-  if(next!=="wave"){wave=false;playing=false;}
+  if(next!=="wave"){wave=false;playing=false;compare=false;}
   $("room-panel").hidden=next!=="room";$("listen-panel").hidden=next!=="listen";$("wavebar").hidden=next!=="wave";
   $("panel-title").textContent=next==="room"?"Scherm verplaatsen":next==="listen"?"Geluid vergelijken":"Geluidsgolven bekijken";
   const controls=next==="wave"?$("wavebar"):$("room-panel"), presets=$("presets");
@@ -98,21 +100,35 @@ uniform sampler2D uMap;
 uniform vec2 uWindow;
 uniform vec4 uFoot[6];
 uniform float uDraft;
-uniform int uWave;
+uniform vec3 uF;
 out vec4 fragColor;
 float rnd(vec2 p){return fract(sin(dot(p,vec2(23.17,71.43)))*47631.894);}
 void main(){
-  if(uSurface==8){fragColor=texture(uMap,uv);if(fragColor.a<.02)discard;return;}
+  if(uSurface==8){
+    float p=(texture(uMap,uv).r*255.-127.)*(1.35/127.);
+    float a=abs(p),w=max(fwidth(p)*.78,.008);
+    float threads=0.;
+    for(int i=0;i<3;i++){
+      float value=.18*exp2(float(i));
+      threads=max(threads,1.-smoothstep(w*.27,w,abs(a-value)));
+    }
+    vec3 ink=p>0.?vec3(.62,.247,.152):vec3(.015,.39,.45);
+    float opacity=threads*.83*smoothstep(.06,.17,a)+.09*smoothstep(.07,.38,a);
+    if(opacity<.012)discard;
+    fragColor=vec4(ink,opacity);return;
+  }
   if(uSurface==10){
     vec2 p=pos.xy-vec2(4.,3.);
     float d=length(max(abs(p)-vec2(4.05,3.05),0.));
     float glow=exp(-length(p)*.15);
-    vec3 field=uWave==1?mix(vec3(.067,.10,.126),vec3(.113,.184,.217),glow):mix(vec3(.82,.804,.763),vec3(.967,.95,.911),glow);
+    vec3 field=mix(vec3(.84,.814,.771),vec3(.981,.968,.932),glow);
     fragColor=vec4(field*(.79+.21*smoothstep(0.,1.1,d)),1.);return;
   }
   if(uSurface==9){
-    vec3 f=normalize(n);float light=.65+.35*abs(dot(f,normalize(vec3(.31,-.52,.79))));
-    fragColor=vec4(uColor.rgb*light,.91);return;
+    vec3 f=normalize(n);
+    float rim=1.-abs(dot(f,normalize(uF)));
+    float a=.12+.48*smoothstep(.52,.98,rim);
+    fragColor=vec4(uColor.rgb,a);return;
   }
   vec3 light=normalize(vec3(-.44,.83,.88));
   float shading=.71+.29*max(dot(normalize(n),light),0.);
@@ -155,7 +171,6 @@ void main(){
     c=mix(c,uSurface==3?vec3(.51,.68,.59):vec3(.86,.835,.753),uDraft);
     shading=mix(shading,1.,uDraft);
   }
-  if(uWave==1)c=mix(c,vec3(.18,.28,.32),.57);
   fragColor=vec4(clamp(c*shading,0.,1.),uColor.a);
 }`;
 function shader(kind,src) {
@@ -166,7 +181,7 @@ function shader(kind,src) {
 const pr=gl.createProgram();gl.attachShader(pr,shader(gl.VERTEX_SHADER,vertex));gl.attachShader(pr,shader(gl.FRAGMENT_SHADER,fragment));gl.linkProgram(pr);
 if(!gl.getProgramParameter(pr,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(pr));
 gl.useProgram(pr);
-const u=Object.fromEntries(["Target","R","U","F","Size","Dist","Grow","Persp","Depth","Surface","Color","Map","Window","PanelShift","Draft","Wave","Foot[0]"].map(x=>[x,gl.getUniformLocation(pr,"u"+x)]));
+const u=Object.fromEntries(["Target","R","U","F","Size","Dist","Grow","Persp","Depth","Surface","Color","Map","Window","PanelShift","Draft","Foot[0]"].map(x=>[x,gl.getUniformLocation(pr,"u"+x)]));
 gl.uniform1i(u.Map,0);gl.uniform2f(u.Window,plan.openings.north.x0,plan.openings.north.x1);
 const cream=[.95,.912,.823,1], metal=[.24,.322,.292,1], board=[.75,.565,.363,1], panel=[.336,.477,.390,1], pale=[.618,.719,.685,.30];
 function mesh(verts){
@@ -261,7 +276,10 @@ const texture=gl.createTexture();gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl
 for(const k of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,k,gl.LINEAR);
 for(const k of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,k,gl.CLAMP_TO_EDGE);
 const plane=mesh(new Float32Array(6*8));
-function changeScene(value){setShift(value?135:0);}
+function changeScene(value){
+  if(wave&&compare){compare=false;if(setup===value){ackState();draw();return;}}
+  setShift(value?135:0);
+}
 function setShift(cm){
   cm=clamp(Math.round(cm),0,135);
   if(cm===shiftCM)return;
@@ -273,8 +291,8 @@ function setShift(cm){
   ackState();if(wave)waveImage();draw();
 }
 $("a").onclick=()=>changeScene(0);$("b").onclick=()=>changeScene(1);
-function drawMesh(obj,amount=1,depth=0){
-  gl.uniform1f(u.PanelShift,obj.kind==="panel"?-shiftCM/100:0);gl.uniform1f(u.Grow,amount);gl.uniform1i(u.Surface,obj.surface);
+function drawMesh(obj,amount=1,depth=0,cm=shiftCM){
+  gl.uniform1f(u.PanelShift,obj.kind==="panel"?-cm/100:0);gl.uniform1f(u.Grow,amount);gl.uniform1i(u.Surface,obj.surface);
   gl.uniform4fv(u.Color,obj.color);gl.uniform1f(u.Depth,depth);
   gl.bindVertexArray(obj.geom.vao);
   gl.drawArrays(gl.TRIANGLES,0,obj.geom.count);
@@ -283,7 +301,22 @@ function draw(){
   const dpr=Math.min(devicePixelRatio||1,2);const w=Math.round(fig.clientWidth*dpr),h=Math.round(fig.clientHeight*dpr);
   if(w<2||h<2)return;
   if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}
-  gl.viewport(0,0,w,h);gl.clearColor(...bg,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+  const split=wave&&compare, stacked=split&&fig.clientWidth<590;
+  fig.dataset.compare=split?(stacked?"stack":"side"):"none";
+  if(split){
+    gl.disable(gl.SCISSOR_TEST);gl.clearColor(.968,.947,.90,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+    const gap=Math.max(2,Math.round(3*dpr));
+    const half=Math.floor(((stacked?h:w)-gap)/2);
+    if(stacked){drawScene(0,h-half,w,half,0,0);drawScene(0,0,w,half,1,135);}
+    else{drawScene(0,0,half,h,0,0);drawScene(w-half,0,half,h,1,135);}
+  }else drawScene(0,0,w,h,setup,shiftCM);
+  gl.disable(gl.SCISSOR_TEST);
+  canvas.dataset.shiftCm=shiftCM;canvas.dataset.mode=mode;canvas.dataset.view=eye?"eye":"orbit";
+  canvas.dataset.az=az.toFixed(3);
+}
+function drawScene(left,bottom,w,h,scene,cm){
+  gl.enable(gl.SCISSOR_TEST);gl.scissor(left,bottom,w,h);
+  gl.viewport(left,bottom,w,h);gl.clearColor(...bg,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
   gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
   let forward=[-Math.cos(az)*Math.cos(el),-Math.sin(az)*Math.cos(el),-Math.sin(el)];
   let right=[-Math.sin(az),Math.cos(az),0],up=cross(right,forward);
@@ -310,8 +343,8 @@ function draw(){
     $("mark-width").textContent=L+" m";$("mark-depth").textContent=W+" m";
   }
   planHalf=[sx,sy];const displacedFeet=[...feet];
-  displacedFeet[panelFoot+1]-=shiftCM/100;displacedFeet[panelFoot+3]-=shiftCM/100;
-  gl.uniform1i(u.Wave,wave?1:0);gl.uniform1f(u.Draft,1-smooth(growth/.72));gl.uniform4fv(u["Foot[0]"],displacedFeet);
+  displacedFeet[panelFoot+1]-=cm/100;displacedFeet[panelFoot+3]-=cm/100;
+  gl.uniform1f(u.Draft,1-smooth(growth/.72));gl.uniform4fv(u["Foot[0]"],displacedFeet);
   // A floor backdrop is stable through the orthographic-to-oblique transformation.
   if(!eye)drawMesh({...floorGround,surface:mode==="plan"?7:10});
   const objects=scenes[0];
@@ -319,7 +352,7 @@ function draw(){
     if(obj.kind==="glass"||obj.kind==="ceiling"&&!eye)continue;
     if(mode==="plan"&&!["ground","furniture","panel","slab"].includes(obj.kind))continue;
     const rise=mode==="plan"?.002:obj.kind==="slab"||obj.kind==="ground"?1:smooth((growth-obj.start)/(obj.end-obj.start));
-    if(rise>0)drawMesh(obj,rise);
+    if(rise>0)drawMesh(obj,rise,0,cm);
   }
   if(mode==="plan"||growth<.5){
     gl.uniform1f(u.Grow,1);gl.uniform1i(u.Surface,7);gl.uniform4fv(u.Color,bright);
@@ -331,17 +364,21 @@ function draw(){
   } else {
     gl.depthMask(false);
     for(const o of objects)if(o.kind==="glass")drawMesh(o,smooth((growth-o.start)/(o.end-o.start)));
-    if(wave&&bytes&&orient!=="front")drawMesh({geom:plane,color:cream,surface:8},1,-.00015);
-    gl.depthMask(true);
-    if(wave&&orient==="front"){
-      drawMesh({geom:frontMeshes[0],color:[.92,.68,.99,1],surface:9});
-      drawMesh({geom:frontMeshes[1],color:[.40,.96,.85,1],surface:9});
+    if(wave&&bytes&&orient!=="front"){
+      updateWaveShape(scene);drawMesh({geom:plane,color:cream,surface:8},1,-.00015);
     }
+    if(wave&&orient==="front"){
+      updateWaveShape(scene);
+      gl.enable(gl.CULL_FACE);
+      drawMesh({geom:frontMeshes[0],color:[.69,.26,.16,1],surface:9});
+      drawMesh({geom:frontMeshes[1],color:[.014,.49,.53,1],surface:9});
+      gl.disable(gl.CULL_FACE);
+    }
+    gl.depthMask(true);
     if(wave)for(const probe of probes)drawMesh(probe,1,-.0002);
   }
-  canvas.dataset.shiftCm=shiftCM;canvas.dataset.mode=mode;canvas.dataset.view=eye?"eye":"orbit";
-  canvas.dataset.az=az.toFixed(3);
 }
+
 function finish(){
   eye=false;growth=1;[az,el]=viewAngle;zoom=1;mode="room";animating=false;ackState();draw();
 }
@@ -404,7 +441,9 @@ const stride=2, pitch=step*stride;
 const deltas=corner.map(([x,y,z])=>stride*((z*ny+y)*nx+x));
 function frontData(base){
   const limit=127*iso/data.val_max,out=[[],[]],value=new Float32Array(8);
-  const emit=(o,a,b,c)=>{
+  const emit=(o,a,b,c,face)=>{
+    // Give each contour consistent winding based on which side is outside the pressure lobe.
+    if(dot(cross(sub(b[0],a[0]),sub(c[0],a[0])),face)<0)[b,c]=[c,b];
     for(const [pt,n] of [a,b,c])o.push(...pt,...n,0,0);
   };
   for(let z=0;z<nz-stride;z+=stride)for(let y=0;y<ny-stride;y+=stride)for(let x=0;x<nx-stride;x+=stride){
@@ -431,20 +470,25 @@ function frontData(base){
         const inside=[],outside=[];
         for(const v of t)(value[v]>target?inside:outside).push(v);
         if(inside.length===0||inside.length===4)continue;
+        const center=points=>multiply(points.map(i=>corner[i]).reduce(add,[0,0,0]),1/points.length);
+        const face=k===0?sub(center(outside),center(inside)):sub(center(inside),center(outside));
         if(inside.length===1||outside.length===1){
           const one=inside.length===1?inside:outside,many=inside.length===1?outside:inside;
-          emit(out[k],...many.map(b=>edge(one[0],b)));
+          emit(out[k],...many.map(b=>edge(one[0],b)),face);
         }else{
           const a=edge(inside[0],outside[0]),b=edge(inside[0],outside[1]),
                 c=edge(inside[1],outside[0]),d=edge(inside[1],outside[1]);
-          emit(out[k],a,b,c);emit(out[k],b,d,c);
+          emit(out[k],a,b,c,face);emit(out[k],b,d,c,face);
         }
       }
     }
   }
   return out.map(v=>new Float32Array(v));
 }
+let uploadedFront=-1, uploadedSlice="";
 function updateFronts(base){
+  if(base===uploadedFront)return;
+  uploadedFront=base;
   let positions=frontCache.get(base);
   if(!positions){
     positions=frontData(base);frontCache.set(base,positions);
@@ -458,33 +502,38 @@ function updateFronts(base){
 }
 function waveImage(){
   if(!bytes||setup<0)return;
-  const base=(setup*nf+frame)*nz*ny*nx;
   $("ms").textContent=number(frame*data.frame_ms)+" ms";$("time").value=frame;
   $("wave-clock").textContent=$("ms").textContent;
   $("time").setAttribute("aria-valuetext",$("ms").textContent);
   canvas.dataset.waveFrame=frame;canvas.dataset.waveSetup=setup;canvas.dataset.waveView=orient;
+  if(orient==="front")return;
+  const fixed=org+slice*step;
+  $("pos").textContent=number(fixed)+" m";$("cut").value=slice;
+  $("cut").setAttribute("aria-valuetext",$("pos").textContent);
+}
+function updateWaveShape(scene){
+  const base=(scene*nf+frame)*nz*ny*nx;
   if(orient==="front"){updateFronts(base);return;}
+  const key=[base,slice,orient].join("/");
+  if(uploadedSlice===key)return;
+  uploadedSlice=key;
   const [w,h]=orient==="horizontal"?[nx,ny]:[nx,nz];
-  const im=new Uint8Array(w*h*4);
+  const im=new Uint8Array(w*h);
   for(let j=0;j<h;j++)for(let i=0;i<w;i++){
     const offset=orient==="horizontal"?(slice*ny+j)*nx+i:(j*ny+slice)*nx+i;
-    const signed=bytes[base+offset]-127;
-    const lab=(j*w+i)*4;
-    const v=Math.abs(signed)/127;
-    im.set(signed>0?[236,171,250,Math.round(v**.65*222)]:[87,231,210,Math.round(v**.65*222)],lab);
+    im[j*w+i]=bytes[base+offset];
   }
-  gl.bindTexture(gl.TEXTURE_2D,texture);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,im);
+  gl.bindTexture(gl.TEXTURE_2D,texture);
+  gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.R8,w,h,0,gl.RED,gl.UNSIGNED_BYTE,im);
   // GPU interpolation of the transparent texture; grid centers match volume samples.
   const maxX=org+(nx-1)*step, fixed=org+slice*step;
   const corners=orient==="horizontal"?[[org,org,fixed],[maxX,org,fixed],[maxX,org+(ny-1)*step,fixed],[org,org+(ny-1)*step,fixed]]:
        [[org,fixed,org],[maxX,fixed,org],[maxX,fixed,org+(nz-1)*step],[org,fixed,org+(nz-1)*step]];
   const uv=[[.5/w,.5/h],[1-.5/w,.5/h],[1-.5/w,1-.5/h],[.5/w,1-.5/h]];
   gl.bindBuffer(gl.ARRAY_BUFFER,plane.buffer);gl.bufferSubData(gl.ARRAY_BUFFER,0,new Float32Array([0,1,2,0,2,3].flatMap(i=>[...corners[i],0,0,1,...uv[i]])));
-  $("ms").textContent=number(frame*data.frame_ms)+" ms";$("time").value=frame;
-  $("pos").textContent=number(fixed)+" m";$("cut").value=slice;
-  $("cut").setAttribute("aria-valuetext",$("pos").textContent);
-  $("time").setAttribute("aria-valuetext",$("ms").textContent);
 }
+
 async function loadWave(){
   if(bytes||loading)return;
   loading=true;
@@ -518,6 +567,7 @@ $("axis").onclick=()=>{
   $("cut").max=(orient==="horizontal"?nz:ny)-1;
   waveImage();ackState();draw();
 };
+$("compare").onclick=()=>{compare=!compare;ackState();draw();};
 $("cut").oninput=e=>{slice=+e.target.value;waveImage();draw();};
 $("time").oninput=e=>{playing=false;$("play").textContent="Speel golf af";frame=+e.target.value;waveImage();draw();};
 $("play").onclick=()=>{

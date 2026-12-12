@@ -83,18 +83,19 @@ button{min-height:32px}#model,#camera button{min-height:30px}
 button,#model{min-height:29px;font-size:11px}.listenbar .controls button{min-height:30px}#camera button{min-height:30px}
 aside{padding:4px 6px}input[type=range]{min-height:23px}
 }
-/* The calibrated scene is the work surface; the wave view uses a separate quiet, dark palette. */
-.app[data-wave=yes]{--paper:#121d24;--ink:#f2f7f8;--quiet:#bfd0d5;--line:#3b4e56;--card:#1c2a32;--green:#214d3d;--tint:#254a51;background:var(--paper);color:var(--ink)}
-.app[data-wave=yes] button{border-color:#51656d}
-.app[data-wave=yes] button[aria-pressed=true]{color:#e5faff;background:#25434c;border-color:#79b0ba}
-.app[data-wave=yes] .tag,.app[data-wave=yes] .scale{background:#15232bea;color:#e2f1f3;border-color:#52666e}
-.app[data-wave=yes] #camera{background:#1b2931}
-.app[data-wave=yes] input[type=range]{accent-color:#52dccc}
-#sound:not(:disabled){background:#173e47;border-color:#173e47;color:#eafeff}
-.app[data-wave=yes] #sound{background:#9bf0e2;color:#152d34;border-color:#9bf0e2}
-#wave-clock{font:740 21px/1 system-ui;font-variant-numeric:tabular-nums;letter-spacing:0}
+/* Keep the same warm presentation when the acoustic layer is shown. */
+#sound:not(:disabled){background:#224d41;border-color:#224d41;color:#f8fffb}
+.app[data-wave=yes] #sound{background:#dcece3;color:#214637;border-color:#789583}
+#compare-labels{position:absolute;inset:0;pointer-events:none}
+#compare-labels .tag{position:absolute;left:9px;top:10px}
+#stage[data-compare=side] #label-b{left:calc(50% + 9px)}
+#stage[data-compare=stack] #label-b{top:calc(50% + 4px)}
+#stage[data-compare=side] #compare-labels:before,#stage[data-compare=stack] #compare-labels:before{content:"";position:absolute;background:#fff9ed}
+#stage[data-compare=side] #compare-labels:before{top:0;bottom:0;left:calc(50% - .5px);width:1px}
+#stage[data-compare=stack] #compare-labels:before{left:0;right:0;top:calc(50% - .5px);height:1px}
+#wave-clock{margin-left:auto;font:740 17px/1 system-ui;font-variant-numeric:tabular-nums;letter-spacing:0;text-transform:none}
 #axis{min-height:36px}
-.wavebar .pressuredots i{background:#72dbc9}.wavebar .pressuredots i:nth-child(2){background:#e2aef7}
+.wavebar .pressuredots i{background:#007d84}.wavebar .pressuredots i:nth-child(2){background:#a74937}
 #wave-message{font-size:12px}
 #context:empty{display:none}
 @media(min-width:761px){nav.modes{display:grid;grid-template-columns:auto auto 1fr}}
@@ -111,6 +112,7 @@ aside{padding:4px 6px}input[type=range]{min-height:23px}
 <span class="plan-mark" id="mark-source"><i></i>Bron</span><span class="plan-mark" id="mark-receiver"><i></i>Meetpunt</span>
 <span class="plan-mark measure" id="mark-width"></span><span class="plan-mark measure" id="mark-depth"></span></div>
 <span class="scale" id="scale">8 × 6 m · bovenaanzicht</span>
+<div id="compare-labels" aria-hidden="true" hidden><span class="tag" id="label-a">A · Midden</span><span class="tag" id="label-b">B · Opzij</span></div>
 <div id="camera" class="views" aria-label="Kijkhoek" hidden><button id="angle" aria-pressed="true" disabled>Overzicht</button><button id="eye" aria-pressed="false" disabled>Ooghoogte</button></div>
 </figure>
 <aside aria-label="Bedienpaneel">
@@ -126,11 +128,11 @@ aside{padding:4px 6px}input[type=range]{min-height:23px}
 <p id="listen-state" role="status">Bereken het geluid van stand A en je eigen schermstand.</p>
 </div>
 <div class="workspace-panel wavebar" id="wavebar" hidden>
-<div class="controls"><button id="play" aria-label="Speel golf af">Afspelen</button><button id="axis" hidden>Horizontale snede</button></div>
+<div class="controls"><button id="play" aria-label="Speel golf af">Afspelen</button><button id="axis" hidden>Horizontale snede</button><button id="compare" aria-pressed="false">Vergelijk A/B</button></div>
 <div class="range"><label for="time">Tijd</label><input id="time" type="range" min="0" max="50" value="0"><output id="ms">0,0 ms</output></div>
 <div class="range" id="cut-control" hidden><label id="cutlabel" for="cut">Hoogte</label><input type="range" id="cut" min="0" max="29" value="14"><output id="pos">1,4 m</output></div>
 <span class="pressuredots"><i></i>Onderdruk<i></i>Overdruk</span>
-<p id="wave-message" class="desk">Vlakken met dezelfde berekende druk. Geen gemeten geluidsniveau.</p>
+<p id="wave-message" class="desk">Dunne vlakken en lijnen volgen de berekende druk. Geen gemeten geluidsniveau.</p>
 </div>
 </aside>
 </section>

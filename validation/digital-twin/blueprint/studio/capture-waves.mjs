@@ -18,9 +18,15 @@ try {
   const segment=async(from,to)=>{for(let frame=from;frame<=to;frame++){
     await p.locator("#time").fill(String(frame));await shot();
   }};
-  await segment(2,31);
-  await click("b");await segment(2,31);
-  await click("axis");await segment(9,31);
+  await segment(4,23);
+  await click("compare");
+  await p.locator("#time").fill("18");
+  await p.screenshot({path:dir+"/vergelijking.png"});
+  await segment(8,28);
+  await click("compare");await click("axis");
+  await p.locator("#time").fill("19");
+  await p.screenshot({path:dir+"/contouren.png"});
+  await segment(8,28);
   if(errors.length)throw Error(errors.join("\n"));
   console.log(`${i} browserframes uit de berekende drukdata`);
 } finally {await browser.close();}
