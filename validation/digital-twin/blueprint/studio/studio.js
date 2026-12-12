@@ -44,7 +44,7 @@ function ackState() {
   $("listen-selection").textContent="Scherm: "+$("offset-m").textContent+" opzij";
   $("offset").setAttribute("aria-valuetext",$("offset-m").textContent);
   $("state").textContent=mode==="plan"?"Plattegrond":mode==="build"?"Opbouw vanuit het maatplan":wave?(orient==="front"?"3D-golffronten":orient==="horizontal"?"Horizontale snede":"Verticale snede"):eye?"Ooghoogte":"3D-lokaal";
-  $("scale").textContent=mode==="plan"?"8 × 6 m · bovenaanzicht":wave?"Relatieve druk · berekend volume":eye?"Zicht vanuit het lokaal":"Sleep om te draaien";
+  $("scale").textContent=mode==="plan"?"8 × 6 m · bovenaanzicht":wave?"Relatieve druk · berekend volume":eye?"Ooghoogte":"Sleep om te draaien";
   $("phase").textContent=mode==="plan"?"01 / Maatplan":mode==="build"?(growth<.35?"02 / Vloer":growth<.69?"02 / Wanden & kozijnen":"02 / Inrichting"):"03 / Lokaal";
   canvas.setAttribute("aria-label",mode==="plan"?"Plattegrond van het lokaal, met bron links en meetpunt rechts":"Draaibaar 3D-lokaal, gebruik de pijltjestoetsen");
   $("a").setAttribute("aria-pressed",setup===0);$("b").setAttribute("aria-pressed",setup===1);
@@ -64,7 +64,7 @@ function fallback(){
   let txt='<rect width="800" height="600" fill="#f3ebda" stroke="#698378" stroke-width="8"/>';
   for(const [name,item] of Object.entries(plan.items)){
     let [x,y,,w,h]=item.box;if(name==="panel"&&setup)y-=item.shift;
-    txt+='<rect x="'+(x*100)+'" y="'+((W-y-h)*100)+'" width="'+(w*100)+'" height="'+(h*100)+'" fill="'+(name==="panel"?"#315649":"#c3a887")+'" stroke="#796a50" stroke-width="2"/>';
+    txt+='<rect x="'+(x*100)+'" y="'+((W-y-h)*100)+'" width="'+(w*100)+'" height="'+(h*100)+'" fill="'+(name==="panel"?"#546776":"#c3a887")+'" stroke="#796a50" stroke-width="2"/>';
   }
   s.innerHTML=txt;
 }
@@ -115,7 +115,7 @@ void main(){
       float value=.18*exp2(float(i));
       threads=max(threads,1.-smoothstep(w*.27,w,abs(a-value)));
     }
-    vec3 ink=p>0.?vec3(.62,.247,.152):vec3(.015,.39,.45);
+    vec3 ink=p>0.?vec3(.62,.247,.152):vec3(.14,.37,.52);
     float opacity=threads*.83*smoothstep(.06,.17,a)+.09*smoothstep(.07,.38,a);
     if(opacity<.012)discard;
     fragColor=vec4(ink,opacity);return;
@@ -171,7 +171,7 @@ void main(){
     shading=1.;
   }
   if(uSurface==2||uSurface==3||uSurface==5){
-    c=mix(c,uSurface==3?vec3(.51,.68,.59):vec3(.86,.835,.753),uDraft);
+    c=mix(c,uSurface==3?vec3(.61,.67,.71):vec3(.86,.835,.753),uDraft);
     shading=mix(shading,1.,uDraft);
   }
   fragColor=vec4(clamp(c*shading,0.,1.),uColor.a);
@@ -186,7 +186,7 @@ if(!gl.getProgramParameter(pr,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p
 gl.useProgram(pr);
 const u=Object.fromEntries(["Target","R","U","F","Size","Dist","Grow","Persp","Depth","Surface","Color","Map","Window","PanelShift","Draft","Foot[0]"].map(x=>[x,gl.getUniformLocation(pr,"u"+x)]));
 gl.uniform1i(u.Map,0);gl.uniform2f(u.Window,plan.openings.north.x0,plan.openings.north.x1);
-const cream=[.95,.912,.823,1], metal=[.24,.322,.292,1], board=[.75,.565,.363,1], panel=[.336,.477,.390,1], pale=[.618,.719,.685,.30];
+const cream=[.95,.912,.823,1], metal=[.24,.322,.292,1], board=[.75,.565,.363,1], panel=[.352,.415,.465,1], pale=[.618,.719,.685,.30];
 function mesh(verts){
   const vao=gl.createVertexArray();gl.bindVertexArray(vao);
   const buffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(verts),gl.STATIC_DRAW);
@@ -249,7 +249,7 @@ const probes=[plan.source,plan.receiver].map((p,i)=>{
       i?[.40,.86,.92,1]:[1.,.85,.54,1],7);
 });
 const floorGround=object(rect([-90,-90,-.17],[90,-90,-.17],[90,90,-.17],[-90,90,-.17]),[...bg,1],10);
-const bright=[.24,.39,.33,1];
+const bright=[.29,.34,.36,1];
 const outline=[];
 function line(x,y,z,X,Y,Z){outline.push(x,y,z,0,0,1,0,0,X,Y,Z,0,0,1,0,0);}
 for(const [x,y,X,Y] of [[0,0,L,0],[L,0,L,W],[L,W,0,W],[0,W,0,0]])line(x,y,.002,X,Y,.002);
@@ -374,7 +374,7 @@ function drawScene(left,bottom,w,h,scene,cm){
       updateWaveShape(scene);
       gl.enable(gl.CULL_FACE);
       drawMesh({geom:frontMeshes[0],color:[.69,.26,.16,1],surface:9});
-      drawMesh({geom:frontMeshes[1],color:[.014,.49,.53,1],surface:9});
+      drawMesh({geom:frontMeshes[1],color:[.18,.43,.57,1],surface:9});
       gl.disable(gl.CULL_FACE);
     }
     gl.depthMask(true);
@@ -590,9 +590,9 @@ async function loadWave(){
 $("sound").onclick=async()=>{
   if(loading||setup<0||wave||waveError)return;
   const requested=panelRev, b=$("sound");
-  b.textContent="Laden…";b.disabled=true;
-  try{await loadWave();}catch(_){waveError=true;ackState();b.textContent="Niet beschikbaar";return;}
-  b.textContent="Geluidsgolven";
+  $("sound-label").textContent="Laden…";b.disabled=true;
+  try{await loadWave();}catch(_){waveError=true;ackState();$("sound-label").textContent="Niet beschikbaar";return;}
+  $("sound-label").textContent="Geluidsgolven";
   if(setup<0||panelRev!==requested){ackState();return;}
   if(mode!=="room"){tween++;finish();}
   stopAudio();showPanel("wave");wave=true;$("time").max=nf-1;

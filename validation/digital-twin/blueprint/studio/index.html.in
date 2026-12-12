@@ -124,6 +124,60 @@ aside{padding:4px 6px}input[type=range]{min-height:23px}
 .app[data-probe=yes] #wave-message,.app[data-probe=yes] #wavebar legend{display:none}
 @media(max-width:360px){.app[data-probe=yes] #wavebar #presets,.app[data-probe=yes] #wavebar .pressuredots{display:none}}
 }
+/* Atelier controls: an ink-and-copper navigation strip, not a row of filled buttons. */
+:root{--ink:#262d32;--quiet:#595d5d;--line:#cfc5b8;--card:#faf7f0;--green:#253038;--tint:#ebe4d9;--copper:#8b472c;--paper:#f5f0e7}
+header,.tag,.scale{color:var(--ink)}.headerRight strong{color:var(--ink)}
+figure,aside,#model-dialog{border-radius:8px}
+aside{background:#f9f5ed}
+button{color:var(--ink);border-color:#bdb2a4;background:transparent;border-radius:4px;font-size:12px}
+button:focus-visible,input:focus-visible,canvas:focus-visible,summary:focus-visible{outline-color:#884c36;outline-offset:2px}
+button.primary,#sound:not(:disabled),.app[data-wave=yes] #sound{background:transparent;color:inherit;border-color:transparent}
+#calculate{background:#30363b;border-color:#30363b;color:#fffaf0}
+button[aria-pressed=true]{color:var(--copper);background:var(--tint);border-color:#b9a089}
+#model{border:0;border-bottom:1px solid #aa8f78;border-radius:0;padding:2px 3px;min-height:33px}
+input[type=range]{accent-color:#755340}
+#mark-receiver i{background:#456476}.plan-mark{color:#31383c}
+.wavebar .pressuredots i{background:#3a6881}.wavebar .pressuredots i:nth-child(2){background:#a74937}
+.plot-a{stroke:#3a5771;fill:#3a5771}.probe-key span:first-child{color:#3a5771}
+.pills{gap:0;border-bottom:1px solid var(--line);margin:0 0 2px}
+.pills button{border:0;border-radius:0;text-align:left;padding-left:9px;color:var(--quiet);box-shadow:inset 0 -2px transparent}
+.pills button+button{border-left:1px solid #ded5c9}
+.pills button[aria-pressed=true]{background:#f0e6d9;color:var(--copper);box-shadow:inset 0 -2px var(--copper)}
+#view-tools{position:absolute;bottom:8px;left:8px;right:8px;display:flex;align-items:end;justify-content:space-between;gap:6px;pointer-events:none}
+#view-tools button{pointer-events:auto}
+#view-tools .view-switch{display:flex;gap:0;border:1px solid #c0b5a5;border-radius:5px;background:#fcfaf6f7;padding:2px}
+#camera{position:static;display:flex;gap:0;border:0;background:transparent;padding:0}
+#view-tools button{min-height:37px;white-space:nowrap;border:0;padding:3px 8px}
+#view-tools #toggle{background:#26333a;color:#fff}
+#camera button[aria-pressed=true]{background:#ebe2d5;color:#793c25}
+#camera button+button{border-left:1px solid #dbd3c7}
+#view-tools #probe-toggle{position:static;left:auto;bottom:auto;background:#fcfaf6f7;border:1px solid #c0b5a5}
+#probe-toggle[aria-expanded=true]{box-shadow:inset 0 -2px var(--copper);color:var(--copper)}
+#view-tools .scale{position:static;align-self:end}
+footer{display:flex;min-width:0;justify-content:space-between;align-items:center;gap:12px;border-top:1px solid #ab9b88;padding-top:0}
+footer .master{min-height:0}footer .master:has(#context:empty){display:none}
+footer .master small{max-width:none;margin:0;color:var(--quiet)}
+nav.modes{display:flex;justify-content:flex-start;align-items:stretch;gap:0;min-width:0}
+nav.modes button,nav.modes #sound:not(:disabled),.app[data-wave=yes] nav.modes #sound{
+  display:flex;align-items:center;justify-content:center;gap:7px;min-width:0;min-height:47px;white-space:nowrap;
+  border:0;border-radius:0;background:none;color:var(--quiet);padding:3px 19px;
+  box-shadow:inset 0 3px transparent;font-weight:650;line-height:1;
+}
+nav.modes button[aria-pressed=true],.app[data-wave=yes] nav.modes #sound[aria-pressed=true]{
+  background:#eee4d6;color:#783c25;box-shadow:inset 0 3px var(--copper);font-weight:770;
+}
+nav.modes button:hover:not(:disabled){background:#eee4d6;filter:none}
+.navmark{width:17px;height:17px;flex:none;stroke:currentColor;fill:none;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:760px){footer{flex-wrap:wrap;gap:0}footer nav.modes{width:100%}footer nav.modes button,footer nav.modes #sound:not(:disabled),.app[data-wave=yes] footer nav.modes #sound{padding:3px 4px;flex:1;min-height:45px}footer .master{padding-top:2px}}
+@media(max-width:360px){#view-tools{left:5px;right:5px;bottom:5px;gap:3px}#view-tools button{font-size:10px;padding:3px 5px;min-height:34px}.navmark{width:14px;height:14px}}
+@media(max-height:500px){
+nav.modes button,nav.modes #sound:not(:disabled),.app[data-wave=yes] nav.modes #sound{min-height:35px}
+#view-tools button{min-height:32px}
+}
+@media(max-width:360px) and (max-height:520px){
+  aside{gap:3px}.workspace-panel.wavebar{gap:2px}.wavebar .controls button{min-height:29px;font-size:10px;padding:2px 5px}
+}
+@media(max-width:360px){footer nav.modes button,footer nav.modes #sound:not(:disabled),.app[data-wave=yes] footer nav.modes #sound{font-size:11px;gap:4px}footer nav.modes button:last-child,footer nav.modes #sound:not(:disabled),.app[data-wave=yes] footer nav.modes #sound{flex:1.26}}
 </style>
 <main class="app">
 <header><div><div class="kicker">Acoustic Lab · 01</div><h1>Lokaalatelier</h1></div><div class="headerRight"><strong>8 × 6 × 3 m</strong><span>Proeflokaal voor akoestiek</span></div></header>
@@ -135,10 +189,13 @@ aside{padding:4px 6px}input[type=range]{min-height:23px}
 <div id="plan-marks" aria-hidden="true" hidden>
 <span class="plan-mark" id="mark-source"><i></i>Bron</span><span class="plan-mark" id="mark-receiver"><i></i>Meetpunt</span>
 <span class="plan-mark measure" id="mark-width"></span><span class="plan-mark measure" id="mark-depth"></span></div>
-<span class="scale" id="scale">8 × 6 m · bovenaanzicht</span>
 <div id="compare-labels" aria-hidden="true" hidden><span class="tag" id="label-a">A · Midden</span><span class="tag" id="label-b">B · Opzij</span></div>
-<div id="camera" class="views" aria-label="Kijkhoek" hidden><button id="angle" aria-pressed="true" disabled>Overzicht</button><button id="eye" aria-pressed="false" disabled>Ooghoogte</button></div>
+<div id="view-tools">
+<span class="scale" id="scale">8 × 6 m · bovenaanzicht</span>
 <button id="probe-toggle" aria-expanded="false" aria-controls="receiver-panel" hidden>Meetpunt</button>
+<div class="view-switch"><button class="primary" id="toggle">Bekijk in 3D</button>
+<div id="camera" aria-label="Kijkhoek" hidden><button id="angle" aria-pressed="true" disabled>Overzicht</button><button id="eye" aria-pressed="false" disabled>Ooghoogte</button></div></div>
+</div>
 </div>
 <section id="receiver-panel" aria-label="Berekende druk op het meetpunt" hidden>
 <div class="probe-top"><strong>Op het meetpunt</strong><span>Relatieve druk · berekend</span></div>
@@ -163,7 +220,7 @@ aside{padding:4px 6px}input[type=range]{min-height:23px}
 <div class="workspace-panel" id="room-panel">
 <fieldset id="presets"><legend>Vaste standen</legend><div class="pills"><button id="a" aria-pressed="true">A · Midden</button><button id="b" aria-pressed="false">B · Opzij</button></div></fieldset>
 <div class="adjust"><label for="offset">Scherm opzij</label><output id="offset-m" for="offset">0,00 m</output><button id="less" aria-label="Scherm 1 cm terug" disabled>−</button><input id="offset" type="range" min="0" max="135" step="1" value="0" disabled><button id="more" aria-label="Scherm 1 cm opzij" disabled>+</button></div>
-<p class="desk" id="explain">Sleep het groene scherm in de plattegrond of stel de afstand hier in.</p>
+<p class="desk" id="explain">Sleep het scherm in de plattegrond of stel de afstand hier in.</p>
 </div>
 <div class="workspace-panel listenbar" id="listen-panel" hidden>
 <p id="listen-selection">Scherm: 0,00 m opzij</p><button class="primary" id="calculate" disabled>Bereken geluid</button>
@@ -179,8 +236,14 @@ aside{padding:4px 6px}input[type=range]{min-height:23px}
 </div>
 </aside>
 </section>
-<footer><div class="master"><button class="primary" id="toggle">Bekijk in 3D</button><small id="context" aria-live="polite"></small></div>
-<nav class="modes" aria-label="Werkbank"><button id="room-tab" type="button" aria-controls="room-panel" aria-pressed="true">Ruimte</button><button id="listen-tab" type="button" aria-controls="listen-panel" aria-pressed="false">Luisteren</button><button id="sound" type="button" aria-controls="wavebar" aria-pressed="false" aria-describedby="context" disabled>Geluidsgolven</button></nav></footer>
+<footer>
+<nav class="modes" aria-label="Werkbank">
+<button id="room-tab" type="button" aria-controls="room-panel" aria-pressed="true"><svg class="navmark" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3h14v14H3zM3 10h6V3m3 14v-4h5"/></svg><span>Ruimte</span></button>
+<button id="listen-tab" type="button" aria-controls="listen-panel" aria-pressed="false"><svg class="navmark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8 16c1.7 0 2-1 2.4-2.2.5-1.6 3.2-2.5 3.2-6.1a4.4 4.4 0 0 0-8.8 0m3.3 2.2a2 2 0 1 1 2.5-2.1M7.5 16v1"/></svg><span>Luisteren</span></button>
+<button id="sound" type="button" aria-controls="wavebar" aria-pressed="false" aria-describedby="context" disabled><svg class="navmark" viewBox="0 0 20 20" aria-hidden="true"><path d="M1 10h3l2.5-5 3 10 3-12 2.2 7H19"/></svg><span id="sound-label">Geluidsgolven</span></button>
+</nav>
+<div class="master"><small id="context" aria-live="polite"></small></div>
+</footer>
 </main>
 <dialog id="model-dialog" aria-labelledby="model-title"><h2 id="model-title">Over dit model</h2><p>De inrichting komt uit één maatplan. Licht en afwerking zijn voor het beeld. Voor de berekening zijn de oppervlakken star. Het 3D-drukveld is vooraf berekend voor A en B, niet gemeten. De golfoppervlakken volgen vaste drukwaarden: ±0,36 op een relatieve schaal, getekend op een raster van 20 cm. Doorsneden gebruiken het fijnere raster van 10 cm. Voor een eigen schermstand berekent de browser het directe geluid, de eerste reflecties en diffractie opnieuw. Je hoort korte testtikjes op dezelfde afspeelschaal. Bij Meetpunt toont de grafiek de druk uit dezelfde 3D-berekening, met een stap van 0,4 ms. De stippellijnen zijn een vaste drempel voor de vergelijking: 8% van de vroege piek in stand B (eerste 18 ms). Het tijdstip betekent eerste overschrijding in dit model, geen meting van de eerste hoorbare aankomst. Geen late nagalm, meting of absolute dB.</p><details><summary>Softwarelicenties</summary><pre style="max-height:130px;overflow:auto;white-space:pre-wrap">__NOTICES__</pre></details><form method="dialog"><button class="primary">Sluiten</button></form></dialog>
 <script type="application/json" id="meta">__SCENE__</script>

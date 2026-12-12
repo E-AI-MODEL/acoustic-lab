@@ -1,10 +1,10 @@
 # Lokaal 01 · Atelier
 
-Hetzelfde lokaal, van maatplan naar schaalmodel. Het begint altijd stil in 2D. **Bekijk in 3D** opent de camera en bouwt vloer, wanden, kozijn en meubels op. Overzicht is draaibaar; Ooghoogte heeft een aparte camera. Versleep het groene scherm in 2D of gebruik de schuif in 2D en 3D. Het scherm kan over 1,35 m verschuiven in stappen van 1 cm. De kamer, meubels, bron en ontvanger blijven vast. Terug naar 2D bewaart je eigen stand. Bij de toegankelijkheidsvoorkeur *minder beweging* gaat de overgang direct.
+Hetzelfde lokaal, van maatplan naar schaalmodel. Het begint altijd stil in 2D. **Bekijk in 3D** opent de camera en bouwt vloer, wanden, kozijn en meubels op. Overzicht is draaibaar; Ooghoogte heeft een aparte camera. Versleep het scherm in 2D of gebruik de schuif in 2D en 3D. Het scherm kan over 1,35 m verschuiven in stappen van 1 cm. De kamer, meubels, bron en ontvanger blijven vast. Terug naar 2D bewaart je eigen stand. Bij de toegankelijkheidsvoorkeur *minder beweging* gaat de overgang direct.
 
 ## Bediening
 
-Onderin wissel je tussen **Ruimte**, **Luisteren** en **Geluidsgolven**. Zo blijft het lokaal zichtbaar terwijl alleen de bediening voor de gekozen taak wordt getoond. Gebruik in Ruimte de schuif of de −/+ knoppen voor stappen van één centimeter. A en B zijn de twee vaste standen. De 3D-kijkhoek kies je direct op het beeld. Met **Geluidsgolven** open je vanuit de plattegrond in één tik het 3D-golfbeeld rond 11,2 ms. Speel de puls af of schuif door de eerste 40 ms. A/B gebruikt dezelfde tijd en schaal; hiervoor zijn alleen de twee vaste standen berekend. Het rekenmodel is niet gewijzigd.
+Onderin wissel je tussen **Ruimte**, **Luisteren** en **Geluidsgolven**. Zo blijft het lokaal zichtbaar terwijl alleen de bediening voor de gekozen taak wordt getoond. Gebruik in Ruimte de schuif of de −/+ knoppen voor stappen van één centimeter. A en B zijn de twee vaste standen. De 2D/3D-keuze en de 3D-kijkhoek staan samen bij het beeld. De onderste navigatie bevat alleen de drie werkstanden en gebruikt een onderstreping in plaats van gekleurde pillen. Met **Geluidsgolven** open je vanuit de plattegrond in één tik het 3D-golfbeeld rond 11,2 ms. Speel de puls af of schuif door de eerste 40 ms. A/B gebruikt dezelfde tijd en schaal; hiervoor zijn alleen de twee vaste standen berekend. Het rekenmodel is niet gewijzigd.
 
 ## Wat echt samenhangt
 
@@ -22,7 +22,7 @@ De stippellijnen zijn ±8% van de vroege piek van B (eerste 45 samples). In deze
 
 ## Zelf verplaatsen en luisteren
 
-1. Sleep in het maatplan het groene scherm naar beneden of gebruik **Scherm opzij**. Dezelfde verplaatsing is meteen zichtbaar in 3D.
+1. Sleep in het maatplan het scherm naar beneden of gebruik **Scherm opzij**. Dezelfde verplaatsing is meteen zichtbaar in 3D.
 2. Open **Luisteren** en kies **Bereken geluid**. De browser rekent de vaste referentie A én je huidige stand lokaal opnieuw uit in een Web Worker. Als je het scherm daarna verplaatst, worden het luisterresultaat en eventuele audio ongeldig.
 3. Vergelijk **Luister A** en **Luister hier**. Beide gebruiken dezelfde drie synthetische testtikjes en dezelfde versterking binnen het paar. Het gaat om het verschil, niet om een meting van het volume in de werkelijkheid.
 

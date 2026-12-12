@@ -129,6 +129,16 @@ try{
     await p.waitForFunction(()=>+document.querySelector("canvas").dataset.waveFrame>=9);
     assert.ok((await canvas.getAttribute("data-front-triangles")).split(",").some(n=>+n>0));
     await p.getByRole("button",{name:"Speel golf af"}).click();
+    const menu=await p.evaluate(()=>{
+      const view=document.querySelector("#stage").getBoundingClientRect();
+      const bounds=["probe-toggle","toggle","angle","eye"].map(id=>document.getElementById(id).getBoundingClientRect());
+      const nav=[...document.querySelectorAll("nav.modes button")];
+      return {within:bounds.every(b=>b.left>=view.left&&b.right<=view.right&&b.top>=view.top&&b.bottom<=view.bottom),
+        readable:nav.every(b=>b.scrollWidth<=b.clientWidth+1), icons:nav.every(b=>b.querySelector("svg")),
+        selection:nav.filter(b=>b.getAttribute("aria-pressed")==="true").map(b=>b.id),clickable:bounds.every((b,i)=>!!document.elementFromPoint(b.x+b.width/2,b.y+b.height/2)?.closest("button"))};
+    });
+    assert.ok(menu.within&&menu.readable&&menu.icons&&menu.clickable,JSON.stringify(menu));
+    assert.deepEqual(menu.selection,["sound"]);
     assert.deepEqual(network,[]);assert.deepEqual(errors,[]);
     console.log(`${w}×${h}: selection, 2D→3D, orbit, eye level, same time A/B, adjustable pressure plane, return; offline/no scroll`);
     await p.close();
