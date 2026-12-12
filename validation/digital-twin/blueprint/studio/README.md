@@ -1,21 +1,37 @@
 # Lokaal 01 · Atelier
 
-Hetzelfde lokaal, van maatplan naar schaalmodel. Het begint altijd stil in 2D. **Bekijk in 3D** opent de camera en bouwt vloer, wanden, kozijn en meubels op. Overzicht is draaibaar; Ooghoogte heeft een aparte camera. De twee bekende schermstanden mogen in beide weergaven worden gekozen. Terug naar 2D bewaart die keuze. Bij de toegankelijkheidsvoorkeur *minder beweging* gaat de overgang direct.
+Hetzelfde lokaal, van maatplan naar schaalmodel. Het begint altijd stil in 2D. **Bekijk in 3D** opent de camera en bouwt vloer, wanden, kozijn en meubels op. Overzicht is draaibaar; Ooghoogte heeft een aparte camera. Versleep het groene scherm in 2D of gebruik de schuif in 2D en 3D. Het scherm kan over 1,35 m verschuiven in stappen van 1 cm. De kamer, meubels, bron en ontvanger blijven vast. Terug naar 2D bewaart je eigen stand. Bij de toegankelijkheidsvoorkeur *minder beweging* gaat de overgang direct.
 
 ## Wat echt samenhangt
 
 - [blueprintEAI](https://github.com/E-AI-MODEL/blueprintEAI/blob/main/SKILL.md) levert de methode: eerst maten, dan delen op hun echte plek, van bovenaanzicht naar ruimte, daarna controleren op gekozen beelden. Dit is een interactieve toepassing van die methode: eigen WebGL 2-renderer, geen overgenomen 3D-bestand, geen CDN, geen texturen of tracking van buiten.
 - De 2D-tekening, de 3D-onderdelen en de wetenschappelijke proef nemen dezelfde [metrische bron](../lokaal.svg) en [onderdelenfunctie](../geometry.py). De cutaway, het houtbeeld, licht, kozijnprofielen en decoratieve details zijn weergave; ze wijzigen de akoestische materiaaleigenschappen niet. De door de solver gebruikte grenzen blijven gesloten.
 - De knop **Drukveld** toont een horizontaal of verticaal vlak in het daadwerkelijk [berekende 3D-volume](../wave3d/). Tijd en snedepositie zijn bedienbaar en dezelfde index blijft behouden als je A en B vergelijkt. Bron en meetpunt staan op hun metrische posities.
-- Voor het interactieve beeld is het geëxporteerde veld gereduceerd tot een raster van 10 cm en stappen van 0,8 ms. De positieve en negatieve druk worden met dezelfde vaste schaal getekend; kleur verzadigt boven ±1,35 relatieve eenheid. De solver zelf gebruikt 2,5 cm en 40 µs. De build weigert andere geometrie/onjuiste volumebestanden op basis van de gemeten SHA-256. Geen realtime herberekening, onbeperkt versleepbare meubels, gemeten geluidsdruk, absolute dB of productiepublicatie.
+- Voor het interactieve beeld is het geëxporteerde veld gereduceerd tot een raster van 10 cm en stappen van 0,8 ms. De positieve en negatieve druk worden met dezelfde vaste schaal getekend; kleur verzadigt boven ±1,35 relatieve eenheid. De solver zelf gebruikt 2,5 cm en 40 µs. De build weigert andere geometrie/onjuiste volumebestanden op basis van de gemeten SHA-256. Geen herberekening van het volledige drukvolume, onbeperkt versleepbare meubels, gemeten geluidsdruk, absolute dB of productiepublicatie. Bij een eigen stand wordt de druklaag uitgeschakeld; de volumebestanden gelden alleen voor A en B.
 - Het model ondersteunt WebGL 2. Zonder die mogelijkheid blijft de basisplattegrond met de twee standen beschikbaar. Het bestandsvoorbeeld werkt offline in een volledige browser; een bestandsvoorbeeld op iOS is niet hetzelfde als Safari. Drukbeeld vereist ook DecompressionStream.
+
+## Zelf verplaatsen en luisteren
+
+1. Sleep in het maatplan het groene scherm naar beneden of gebruik **Scherm opzij**. Dezelfde verplaatsing is meteen zichtbaar in 3D.
+2. Kies **Bereken geluid**. De browser rekent de vaste referentie A én je huidige stand lokaal opnieuw uit in een Web Worker. Als je het scherm daarna verplaatst, worden het luisterresultaat en eventuele audio ongeldig.
+3. Vergelijk **Luister A** en **Luister hier**. Beide gebruiken dezelfde drie synthetische testtikjes en dezelfde versterking binnen het paar. Het gaat om het verschil, niet om een meting van het volume in de werkelijkheid.
+
+De invoer is hetzelfde maatplan met 326 driehoeken; alleen de 12 driehoeken van het scherm krijgen de gekozen verplaatsing. De browser gebruikt de bestaande geleende mesh-ISM uit [algo-acoustics](https://github.com/CWBudde/algo-acoustics/tree/4c4e5f82b97677b2eb14e56c5bb9606a3c7f74cf), gepind op die revisie en met [de correctie voor zichtlijn](../../opaque-screen-probe.patch). Methodereferentie voor de beeldbronnen: [Allen & Berkley (1979)](https://doi.org/10.1121/1.382599). Dit is de vroege respons tot 80 ms: 343 m/s, speculaire reflectie tot orde twee, diffractie tot orde één, 24 kHz. De materiaalwaarden zijn aannames uit de metrische proef, geen gemeten materiaaleigenschappen. Geen late nagalm, geen absolute geluidsdruk, geen empirisch gevalideerd vertrek.
+
+[Luistermetingen](luistermetingen.json): bij 125 cm verschuiving ziet de solver een vrij direct pad van vier meter, dus 11,66 ms bij 343 m/s; bij A blijft het directe pad geblokkeerd. In vier Chromium-vensters is voor beide standen een verschillende afspeelbuffer aan Web Audio aangeboden, zonder clipping, met gelijk testfragment en schaal. De test controleert de exacte scène-hash, verplaatsing in beide weergaven en het verwerpen van verouderde resultaten. Tijden zijn alleen duur van de betreffende tweede berekening in het paar, exclusief het starten van WebAssembly; geen telefoonprestatie.
 
 ## Bouwen en toetsen
 
 Draai eerst de twee volumes uit [de 3D-golfproef](../wave3d/). Gebruik daarna:
 
 ```sh
-python build.py /tmp/lokaal-3d /tmp/lokaal-atelier.html
+# Go 1.25.5; eerst een checkout van de solver met de gepinde commit.
+sh build-listening.sh /pad/naar/algo-acoustics /tmp/lokaal-wasm
+python build.py /tmp/lokaal-3d /tmp/lokaal-atelier.html \
+  --wasm /tmp/lokaal-wasm/listening.wasm \
+  --wasm-runtime /tmp/lokaal-wasm/wasm_exec.js \
+  --notices /tmp/lokaal-wasm/THIRD-PARTY-NOTICES.txt
+node test-listening.mjs /tmp/lokaal-atelier.html /tmp/luistermetingen.json
 node test-studio.mjs /tmp/lokaal-atelier.html /tmp/atelier-stills
 node capture.mjs /tmp/lokaal-atelier.html /tmp/atelier-filmframes
 ffmpeg -framerate 12 -i /tmp/atelier-filmframes/%03d.jpg -c:v libx264 -pix_fmt yuv420p -movflags +faststart /tmp/lokaal-atelier.mp4

@@ -1,0 +1,126 @@
+[
+  {
+    "viewport": [
+      1440,
+      900
+    ],
+    "adjustmentCm": 125,
+    "coldSecondSolveMs": 63.69999999925494,
+    "warmSecondSolveMs": 115.39999999850988,
+    "AudioA": {
+      "peak": 0.31421732902526855,
+      "energy": 19.124230587581938,
+      "sum": -238822.99961744045,
+      "duration": 1.36,
+      "rate": 24000
+    },
+    "AudioEdited": {
+      "peak": 0.5,
+      "energy": 39.975054504437495,
+      "sum": -446790.7532284824,
+      "duration": 1.36,
+      "rate": 24000
+    },
+    "inputSHA": "414ba8c8cecc9736e7a0af436ce3261ae8874cefdee1885c73519466da12fd01",
+    "directDelayMs": 11.66,
+    "directEvents": {
+      "A": 0,
+      "edit": 1
+    },
+    "networkRequests": 0,
+    "staleResultBlocked": true
+  },
+  {
+    "viewport": [
+      390,
+      844
+    ],
+    "adjustmentCm": 125,
+    "coldSecondSolveMs": 65.29999999888241,
+    "warmSecondSolveMs": 51.19999999925494,
+    "AudioA": {
+      "peak": 0.31421732902526855,
+      "energy": 19.124230587581938,
+      "sum": -238822.99961744045,
+      "duration": 1.36,
+      "rate": 24000
+    },
+    "AudioEdited": {
+      "peak": 0.5,
+      "energy": 39.975054504437495,
+      "sum": -446790.7532284824,
+      "duration": 1.36,
+      "rate": 24000
+    },
+    "inputSHA": "414ba8c8cecc9736e7a0af436ce3261ae8874cefdee1885c73519466da12fd01",
+    "directDelayMs": 11.66,
+    "directEvents": {
+      "A": 0,
+      "edit": 1
+    },
+    "networkRequests": 0,
+    "staleResultBlocked": true
+  },
+  {
+    "viewport": [
+      667,
+      375
+    ],
+    "adjustmentCm": 125,
+    "coldSecondSolveMs": 47.09999999962747,
+    "warmSecondSolveMs": 58.30000000074506,
+    "AudioA": {
+      "peak": 0.31421732902526855,
+      "energy": 19.124230587581938,
+      "sum": -238822.99961744045,
+      "duration": 1.36,
+      "rate": 24000
+    },
+    "AudioEdited": {
+      "peak": 0.5,
+      "energy": 39.975054504437495,
+      "sum": -446790.7532284824,
+      "duration": 1.36,
+      "rate": 24000
+    },
+    "inputSHA": "414ba8c8cecc9736e7a0af436ce3261ae8874cefdee1885c73519466da12fd01",
+    "directDelayMs": 11.66,
+    "directEvents": {
+      "A": 0,
+      "edit": 1
+    },
+    "networkRequests": 0,
+    "staleResultBlocked": true
+  },
+  {
+    "viewport": [
+      320,
+      460
+    ],
+    "adjustmentCm": 125,
+    "coldSecondSolveMs": 68.40000000037253,
+    "warmSecondSolveMs": 55.20000000111759,
+    "AudioA": {
+      "peak": 0.31421732902526855,
+      "energy": 19.124230587581938,
+      "sum": -238822.99961744045,
+      "duration": 1.36,
+      "rate": 24000
+    },
+    "AudioEdited": {
+      "peak": 0.5,
+      "energy": 39.975054504437495,
+      "sum": -446790.7532284824,
+      "duration": 1.36,
+      "rate": 24000
+    },
+    "inputSHA": "414ba8c8cecc9736e7a0af436ce3261ae8874cefdee1885c73519466da12fd01",
+    "directDelayMs": 11.66,
+    "directEvents": {
+      "A": 0,
+      "edit": 1
+    },
+    "networkRequests": 0,
+    "staleResultBlocked": true
+  }
+]

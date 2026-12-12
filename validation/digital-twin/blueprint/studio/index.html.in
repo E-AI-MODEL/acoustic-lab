@@ -6,11 +6,16 @@
 @media(max-width:760px){.app{padding-left:9px;padding-right:9px;gap:6px}.stage{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto;gap:6px}aside{padding:5px 7px;display:flex;align-items:center;flex-direction:row;gap:7px;overflow:hidden;justify-content:space-between}.desk{display:none}aside fieldset{display:flex;align-items:center;gap:5px}legend{font-size:9px}.pills button{font-size:10px;white-space:nowrap;min-height:31px}footer{gap:4px}button{font-size:11px;padding:3px 6px;min-height:34px}.wavebar{grid-template-columns:auto minmax(0,1fr);gap:3px 6px;padding:4px 6px}.wavebar .soft{grid-column:1;grid-row:2}.range{grid-template-columns:37px minmax(30px,1fr) auto;gap:4px}.headerRight{font-size:10px}.headerRight strong{font-size:12px}}
 @media(max-height:500px) and (orientation:landscape){.app{gap:4px}.stage{grid-template-columns:minmax(0,1fr) 178px;grid-template-rows:minmax(0,1fr)}aside{display:block;overflow:auto}aside fieldset{display:block}.desk{display:none}header{padding-bottom:4px}.headerRight span{display:none}}
 @media(max-width:360px){.views button,.master button{font-size:10px;min-height:30px;padding:2px 4px}.soft{max-width:90px}}
+.listenbar{display:grid;grid-template-columns:minmax(150px,1fr) auto;align-items:center;gap:4px 10px;padding:6px 9px;border:1px solid #d9d0c3;border-radius:8px;background:#f7f3eb}.listenbar .range label{font-size:11px;font-weight:750}.listenbar .range output{min-width:51px}.listenbar .controls{display:flex;gap:4px;flex-wrap:wrap}.listenbar .controls button{white-space:nowrap}#listen-state{grid-column:1/-1;color:#4f5651;font-size:11px;line-height:1.28;margin:0}#view[data-mode=plan]{cursor:default}#view[data-grab=yes]{cursor:grabbing}.listenbar .range{grid-template-columns:auto minmax(30px,1fr) auto}
+@media(max-width:720px){.listenbar{grid-template-columns:1fr;padding:4px 6px;gap:3px}.listenbar .controls button{min-height:31px}}
+@media(max-height:500px) and (orientation:landscape){.listenbar{grid-template-columns:minmax(0,1fr) auto;gap:3px 6px}.listenbar .controls button{min-height:27px}.wavebar{grid-template-columns:auto minmax(0,1fr) minmax(0,1fr) auto;gap:4px}.wavebar .soft{grid-column:auto;grid-row:auto}}
+@media(max-width:360px) and (max-height:520px){header{padding-bottom:4px}.app{gap:4px}.listenbar .controls button{min-height:25px;padding:2px 4px;font-size:10px}.listenbar{padding:3px 4px}.wavebar{padding:2px 4px}.wavebar button{min-height:26px}.listenbar .range input{min-height:20px}}
+.sheet:has(.wavebar:not([hidden])) .listenbar{display:none}
 </style>
 <main class="app">
 <header><div><div class="kicker">Acoustic Lab / Atelier</div><h1>Lokaal 01</h1></div><div class="headerRight"><strong>8 × 6 × 3 m</strong><span>Proeflokaal · ontwerp en akoestiek</span></div></header>
 <section class="stage">
-<figure id="stage" aria-label="Proeflokaal met twee schermstanden">
+<figure id="stage" aria-label="Proeflokaal met verplaatsbaar scherm">
 <svg class="fallback" id="fallback" viewBox="0 0 800 600" aria-label="Plattegrond; 3D vereist WebGL 2"></svg>
 <canvas id="view" tabindex="0" role="img" aria-label="Plattegrond van het lokaal"></canvas>
 <figcaption><span class="tag" id="state">Plattegrond</span><span class="tag" id="phase">01 / Maatplan</span></figcaption>
@@ -18,19 +23,26 @@
 </figure>
 <aside aria-label="Vergelijking en uitleg"><div class="desk kicker">01 / Ruimte</div><h2 class="desk">Het lokaal</h2><p class="desk">Van hetzelfde maatplan naar een driedimensionale ruimte. Kies zelf wanneer je de opbouw start.</p><div class="desk divider"></div>
 <fieldset><legend>Schermstand</legend><div class="pills"><button id="a" aria-pressed="true">A · Midden</button><button id="b" aria-pressed="false">B · Opzij</button></div></fieldset>
-<p class="desk" id="explain">Twee doorgerekende standen. Het scherm schuift 1,35 m.</p>
+<p class="desk" id="explain">Sleep het groene scherm in de tekening of gebruik de schuif. De stand blijft behouden in 3D.</p>
 <button id="model" type="button">Model</button>
 </aside>
 </section>
 <div class="sheet">
+<div class="listenbar" aria-label="Scherm verplaatsen en luisteren">
+<div class="range"><label for="offset">Scherm opzij</label><input id="offset" type="range" min="0" max="135" step="1" value="0" disabled><output id="offset-m" for="offset">0,00 m</output></div>
+<div class="controls"><button id="calculate" disabled>Bereken geluid</button><button id="listen-a" disabled>Luister A</button><button id="listen-current" disabled>Luister hier</button><button id="stop-listen" disabled>Stop</button></div>
+<p id="listen-state" role="status">Bereken het geluid van stand A en je eigen schermstand.</p>
+</div>
 <div class="wavebar" id="wavebar" hidden>
 <button id="play" aria-label="Speel golf af">Afspelen</button><div class="range"><label for="time">Tijd</label><input id="time" type="range" min="0" max="50" value="0"><output id="ms">0,0 ms</output></div>
 <div class="range"><label id="cutlabel" for="cut">Hoogte</label><input type="range" id="cut" min="0" max="29" value="14"><output id="pos">1,4 m</output></div><span class="soft pressuredots"><i></i>onder<i></i>over</span>
 </div>
 <footer><div class="master"><button class="primary" id="toggle">Bekijk in 3D</button><button id="sound" aria-pressed="false" disabled>Drukveld</button></div><div class="views"><button id="angle" disabled>Overzicht</button><button id="eye" disabled>Ooghoogte</button><button id="axis" hidden>Verticaal</button></div></footer>
 </div></main>
-<dialog id="model-dialog" aria-labelledby="model-title"><h2 id="model-title">Over dit model</h2><p>De inrichting komt uit één maatplan. Licht en afwerking zijn voor het beeld. Voor de berekening zijn de oppervlakken star. Drukvelden zijn vooraf berekend voor A en B, niet gemeten. De klok blijft gelijk als je wisselt. Het beeld toont geen dB of nagalmtijd.</p><form method="dialog"><button class="primary">Sluiten</button></form></dialog>
+<dialog id="model-dialog" aria-labelledby="model-title"><h2 id="model-title">Over dit model</h2><p>De inrichting komt uit één maatplan. Licht en afwerking zijn voor het beeld. Voor de berekening zijn de oppervlakken star. Het 3D-drukveld is vooraf berekend voor A en B, niet gemeten. Voor een eigen schermstand berekent de browser het directe geluid, de eerste reflecties en diffractie opnieuw. Je hoort korte testtikjes op dezelfde afspeelschaal. Geen late nagalm, meting of absolute dB.</p><details><summary>Softwarelicenties</summary><pre style="max-height:130px;overflow:auto;white-space:pre-wrap">__NOTICES__</pre></details><form method="dialog"><button class="primary">Sluiten</button></form></dialog>
 <script type="application/json" id="meta">__SCENE__</script>
 <script type="text/plain" id="data">__WAVE__</script>
+<script type="text/plain" id="wasm">__WASM__</script>
+<script type="text/plain" id="worker">__WORKER__</script>
 <script>document.getElementById("model").onclick=()=>document.getElementById("model-dialog").showModal();</script><script>__ENGINE__</script>
 </html>

@@ -6,6 +6,7 @@ const [L,W,H]=plan.dimensions;
 const canvas=$("view"), fig=$("stage");
 const gl=canvas.getContext("webgl2",{alpha:false,antialias:true,preserveDrawingBuffer:true});
 const reduced=matchMedia("(prefers-reduced-motion: reduce)");
+let shiftCM=0,revision=0,screenDrag=null,planHalf=null;
 let setup=0,mode="plan",tween=0,growth=0,orient="horizontal",slice=14,frame=0;
 let bytes=null,loading=false,wave=false,playing=false,animating=false,eye=false;
 let az=-Math.PI/2,el=Math.PI/2,zoom=1,drag=null;
@@ -23,7 +24,7 @@ const number=n=>n.toFixed(1).replace(".",",");
 function ackState() {
   const full=mode==="room";
   $("toggle").textContent=mode==="plan"?"Bekijk in 3D":"Terug naar 2D";
-  $("sound").disabled=!full;$("axis").hidden=!full||!wave;
+  $("sound").disabled=!full||setup<0;$("axis").hidden=!full||!wave;
   $("angle").disabled=!full;$("eye").disabled=!full;
   $("state").textContent=mode==="plan"?"Plattegrond":mode==="build"?"Opbouw vanuit het maatplan":eye?"Ooghoogte":"3D-lokaal";
   $("scale").textContent=mode==="plan"?"8 × 6 m · bovenaanzicht":wave?"Relatieve druk · berekend volume":eye?"Zicht uit het lokaal":"Sleep om te draaien · scroll om in te zoomen";
@@ -42,7 +43,7 @@ function fallback(){
 }
 if(!gl){
   fig.classList.add("sceneNoGL");fallback();$("toggle").disabled=true;
-  $("phase").textContent="3D vereist WebGL 2";$("explain").textContent="Dit apparaat toont het maatplan zonder WebGL 2.";
+  $("listen-state").textContent="De interactieve proef vereist WebGL 2.";$("phase").textContent="3D vereist WebGL 2";$("explain").textContent="Dit apparaat toont het maatplan zonder WebGL 2.";
   $("a").onclick=()=>{setup=0;fallback();$("a").setAttribute("aria-pressed",true);$("b").setAttribute("aria-pressed",false)};
   $("b").onclick=()=>{setup=1;fallback();$("a").setAttribute("aria-pressed",false);$("b").setAttribute("aria-pressed",true)};
   return;
@@ -53,10 +54,10 @@ layout(location=1) in vec3 aNormal;
 layout(location=2) in vec2 aUV;
 uniform vec3 uTarget,uR,uU,uF;
 uniform vec2 uSize;
-uniform float uDist,uGrow,uPersp,uDepth;
+uniform float uDist,uGrow,uPersp,uDepth,uPanelShift;
 out vec3 pos;out vec3 n;out vec2 uv;
 void main(){
-  pos=vec3(aPos.xy,aPos.z*uGrow);
+  pos=vec3(aPos.x,aPos.y+uPanelShift,aPos.z*uGrow);
   n=normalize(aNormal);
   uv=aUV;
   vec3 r=pos-uTarget;
@@ -128,7 +129,7 @@ function shader(kind,src) {
 const pr=gl.createProgram();gl.attachShader(pr,shader(gl.VERTEX_SHADER,vertex));gl.attachShader(pr,shader(gl.FRAGMENT_SHADER,fragment));gl.linkProgram(pr);
 if(!gl.getProgramParameter(pr,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(pr));
 gl.useProgram(pr);
-const u=Object.fromEntries(["Target","R","U","F","Size","Dist","Grow","Persp","Depth","Surface","Color","Map","Window","Draft","Foot[0]"].map(x=>[x,gl.getUniformLocation(pr,"u"+x)]));
+const u=Object.fromEntries(["Target","R","U","F","Size","Dist","Grow","Persp","Depth","Surface","Color","Map","Window","PanelShift","Draft","Foot[0]"].map(x=>[x,gl.getUniformLocation(pr,"u"+x)]));
 gl.uniform1i(u.Map,0);gl.uniform2f(u.Window,plan.openings.north.x0,plan.openings.north.x1);
 const cream=[.95,.912,.823,1], metal=[.24,.322,.292,1], board=[.75,.565,.363,1], panel=[.336,.477,.390,1], pale=[.618,.719,.685,.30];
 function mesh(verts){
@@ -205,24 +206,40 @@ for(const [a,b,y,sy] of [[door.x0,door.x1,0,.048],[windowSpan.x0,windowSpan.x1,W
 }
 line(0,-.31,.002,L,-.31,.002);line(0,-.43,.002,0,-.20,.002);line(L,-.43,.002,L,-.20,.002);
 line(-.29,0,.002,-.29,W,.002);line(-.41,0,.002,-.18,0,.002);line(-.41,W,.002,-.18,W,.002);
-const planLines=[false,true].map(moved=>{
-  const n=outline.length;const feet=[];
-  for(const [id,p] of Object.entries(plan.items)){
-    let [x,y,,w,h]=p.box;if(moved&&id==="panel")y-=p.shift;
-    feet.push(x,y,x+w,y+h);
-    for(const [a,b,c,d] of [[x,y,x+w,y],[x+w,y,x+w,y+h],[x+w,y+h,x,y+h],[x,y+h,x,y]])line(a,b,.017,c,d,.017);
-  }
-  const geo=mesh(outline);outline.length=n;
-  return {geo,feet};
-});
+const feet=[];
+const [px,py,,pw,pd]=plan.items.panel.box;
+const n=outline.length;
+for(const [id,p] of Object.entries(plan.items)){
+  const [x,y,,w,h]=p.box;feet.push(x,y,x+w,y+h);
+  if(id==="panel")continue;
+  for(const [a,b,c,d] of [[x,y,x+w,y],[x+w,y,x+w,y+h],[x+w,y+h,x,y+h],[x,y+h,x,y]])line(a,b,.017,c,d,.017);
+}
+const planOutline=mesh(outline);
+outline.length=n;
+const n2=outline.length;
+for(const [a,b,c,d] of [[px,py,px+pw,py],[px+pw,py,px+pw,py+pd],[px+pw,py+pd,px,py+pd],[px,py+pd,px,py]])line(a,b,.018,c,d,.018);
+const panelOutline=mesh(outline.slice(n2));
+const panelFoot=Object.keys(plan.items).indexOf("panel")*4;
 const texture=gl.createTexture();gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,texture);
 for(const k of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,k,gl.LINEAR);
 for(const k of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,k,gl.CLAMP_TO_EDGE);
 const plane=mesh(new Float32Array(6*8));
-function changeScene(value){setup=value;ackState();if(wave)waveImage();draw();}
+function changeScene(value){setShift(value?135:0);}
+function setShift(cm){
+  cm=clamp(Math.round(cm),0,135);
+  if(cm===shiftCM)return;
+  shiftCM=cm;setup=cm===0?0:cm===135?1:-1;revision++;
+  invalidate();
+  $("offset").value=cm;$("offset-m").textContent=(cm/100).toFixed(2).replace(".",",")+" m";
+  if(setup<0&&wave){
+    wave=false;playing=false;$("wavebar").hidden=true;$("sound").setAttribute("aria-pressed",false);
+  }
+  $("sound").title=setup<0?"Drukdoorsneden bestaan alleen voor A en B.":"";
+  ackState();if(wave)waveImage();draw();
+}
 $("a").onclick=()=>changeScene(0);$("b").onclick=()=>changeScene(1);
 function drawMesh(obj,amount=1,depth=0){
-  gl.uniform1f(u.Grow,amount);gl.uniform1i(u.Surface,obj.surface);
+  gl.uniform1f(u.PanelShift,obj.kind==="panel"?-shiftCM/100:0);gl.uniform1f(u.Grow,amount);gl.uniform1i(u.Surface,obj.surface);
   gl.uniform4fv(u.Color,obj.color);gl.uniform1f(u.Depth,depth);
   gl.bindVertexArray(obj.geom.vao);
   gl.drawArrays(gl.TRIANGLES,0,obj.geom.count);
@@ -246,10 +263,12 @@ function draw(){
   }
   for(const [k,value] of [["Target",target],["R",right],["U",up],["F",forward]])gl.uniform3fv(u[k],value);
   gl.uniform2f(u.Size,sx,sy);gl.uniform1f(u.Dist,dist);gl.uniform1f(u.Persp,persp);
-  gl.uniform1f(u.Draft,1-smooth(growth/.72));gl.uniform4fv(u["Foot[0]"],planLines[setup].feet);
+  planHalf=[sx,sy];const displacedFeet=[...feet];
+  displacedFeet[panelFoot+1]-=shiftCM/100;displacedFeet[panelFoot+3]-=shiftCM/100;
+  gl.uniform1f(u.Draft,1-smooth(growth/.72));gl.uniform4fv(u["Foot[0]"],displacedFeet);
   // A floor backdrop is stable through the orthographic-to-oblique transformation.
   if(!eye)drawMesh(floorGround);
-  const objects=scenes[setup];
+  const objects=scenes[0];
   for(const obj of objects){
     if(obj.kind==="glass"||obj.kind==="ceiling"&&!eye)continue;
     if(mode==="plan"&&!["ground","furniture","panel","slab"].includes(obj.kind))continue;
@@ -258,8 +277,11 @@ function draw(){
   }
   if(mode==="plan"||growth<.5){
     gl.uniform1f(u.Grow,1);gl.uniform1i(u.Surface,7);gl.uniform4fv(u.Color,bright);
-    const outlineGeo=planLines[setup].geo;
-    gl.uniform1f(u.Depth,-.002);gl.bindVertexArray(outlineGeo.vao);gl.drawArrays(gl.LINES,0,outlineGeo.count);
+    gl.uniform1f(u.PanelShift,0);gl.uniform1f(u.Depth,-.002);
+    gl.bindVertexArray(planOutline.vao);gl.drawArrays(gl.LINES,0,planOutline.count);
+    gl.uniform1f(u.PanelShift,-shiftCM/100);
+    gl.bindVertexArray(panelOutline.vao);gl.drawArrays(gl.LINES,0,panelOutline.count);
+    gl.uniform1f(u.PanelShift,0);
   } else {
     gl.depthMask(false);
     for(const o of objects)if(o.kind==="glass")drawMesh(o,smooth((growth-o.start)/(o.end-o.start)));
@@ -267,7 +289,7 @@ function draw(){
     gl.depthMask(true);
     if(wave)for(const probe of probes)drawMesh(probe,1,-.0002);
   }
-  canvas.dataset.mode=mode;canvas.dataset.view=eye?"eye":"orbit";
+  canvas.dataset.shiftCm=shiftCM;canvas.dataset.mode=mode;canvas.dataset.view=eye?"eye":"orbit";
   canvas.dataset.az=az.toFixed(3);
 }
 function finish(){
@@ -295,15 +317,29 @@ $("toggle").onclick=()=>{
 $("angle").onclick=finish;
 $("eye").onclick=()=>{if(mode==="room"){eye=true;ackState();draw();}};
 canvas.onpointerdown=e=>{
+  if(mode==="plan"&&planHalf){
+    const r=canvas.getBoundingClientRect();
+    const x=L/2+((e.clientX-r.left)*2/r.width-1)*planHalf[0];
+    const y=W/2+(1-(e.clientY-r.top)*2/r.height)*planHalf[1];
+    const padX=12*2*planHalf[0]/r.width;
+    if(x>=px-padX&&x<=px+pw+padX&&y>=py-shiftCM/100-.09&&y<=py+pd-shiftCM/100+.09){
+      screenDrag=[e.pointerId,e.clientY,shiftCM,200*planHalf[1]/r.height];
+      canvas.dataset.grab="yes";canvas.setPointerCapture(e.pointerId);e.preventDefault();
+    }
+    return;
+  }
   if(mode!=="room"||eye||animating)return;
   drag=[e.pointerId,e.clientX,e.clientY];canvas.setPointerCapture(e.pointerId);
 };
 canvas.onpointermove=e=>{
+  if(screenDrag&&screenDrag[0]===e.pointerId){
+    setShift(screenDrag[2]+(e.clientY-screenDrag[1])*screenDrag[3]);return;
+  }
   if(!drag||drag[0]!==e.pointerId)return;
   az+=(drag[1]-e.clientX)*.009;el=clamp(el+(e.clientY-drag[2])*.007,.23,1.44);
   drag=[e.pointerId,e.clientX,e.clientY];draw();
 };
-canvas.onpointerup=canvas.onpointercancel=()=>{drag=null};
+canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=()=>{drag=null;screenDrag=null;delete canvas.dataset.grab};
 canvas.onwheel=e=>{if(mode==="room"&&!eye){e.preventDefault();zoom=clamp(zoom*Math.exp(-e.deltaY*.001),.67,1.65);draw();}};
 canvas.onkeydown=e=>{
   if(mode!=="room"||eye)return;
@@ -349,12 +385,12 @@ async function loadWave(){
   }finally{loading=false;}
 }
 $("sound").onclick=async()=>{
-  if(mode!=="room"||loading)return;
+  if(mode!=="room"||loading||setup<0)return;
   if(wave){wave=false;playing=false;$("wavebar").hidden=true;$("sound").setAttribute("aria-pressed",false);ackState();draw();return;}
   const b=$("sound");b.textContent="Laden…";b.disabled=true;
   try{await loadWave();}catch(_){b.textContent="Drukveld niet ondersteund";return;}finally{b.disabled=mode!=="room";}
   b.textContent="Drukveld";
-  if(mode!=="room")return;
+  if(mode!=="room"||setup<0){ackState();return;}
   wave=true;$("wavebar").hidden=false;b.setAttribute("aria-pressed",true);$("time").max=nf-1;
   $("play").textContent="Afspelen";waveImage();ackState();draw();
 };
@@ -380,6 +416,103 @@ $("play").onclick=()=>{
   }
   requestAnimationFrame(tick);
 };
+// The displayed screen and solver input use the same centimetre edit.
+let worker=null, audio=null, source=null, fresh=null, timer=null, inFlight=null,playToken=0;
+const status=$("listen-state");
+const supported=typeof Worker==="function"&&typeof DecompressionStream==="function"&&typeof WebAssembly==="object";
+const Audio=window.AudioContext||window.webkitAudioContext;
+$("offset").disabled=false;
+$("calculate").disabled=!supported;
+if(!supported)status.textContent="Dit apparaat kan de luisterberekening niet uitvoeren.";
+function stopAudio(){
+  playToken++;
+  if(source){const s=source;source=null;try{s.stop();}catch(_){}s.disconnect();}
+  $("stop-listen").disabled=true;
+}
+function invalidate(){
+  stopAudio();fresh=null;
+  $("listen-a").disabled=true;$("listen-current").disabled=true;
+  $("calculate").disabled=!supported||inFlight!==null;
+  status.textContent=supported?"Scherm verplaatst. Bereken het geluid opnieuw.":"Dit apparaat kan de luisterberekening niet uitvoeren.";
+}
+function asSolver(cm){
+  const sc=JSON.parse(JSON.stringify(m.listening.solver));
+  for(const i of m.listening.panelTriangles)for(const v of Object.values(sc.room.mesh.Triangles[i]))v.Y-=cm/100;
+  return JSON.stringify(sc);
+}
+function cancelWorker(reason){
+  clearTimeout(timer);timer=null;inFlight=null;
+  if(worker){worker.terminate();worker=null;}
+  $("calculate").disabled=!supported;
+  status.textContent=reason;
+}
+function attachWorker(){
+  const url=URL.createObjectURL(new Blob([$("worker").textContent],{type:"text/javascript"}));
+  try{
+    const w=new Worker(url);
+    w.onmessage=({data:r})=>{
+      if(r.fatal){cancelWorker("De rekenmodule stopte. Probeer opnieuw.");return;}
+      if(r.revision!==inFlight)return;
+      clearTimeout(timer);timer=null;inFlight=null;$("calculate").disabled=!supported;
+      if(r.revision!==revision)return;
+      if(r.error){cancelWorker("Het geluid kon niet worden berekend. Probeer opnieuw.");return;}
+      if(r.results?.length!==2||r.results.some(x=>x.rate!==24000||x.samples.length!==1920||!x.samples.every(Number.isFinite))){
+        cancelWorker("De rekenmodule gaf geen geldig luistersignaal.");return;
+      }
+      fresh=r.results;
+      const b=fresh[1], reached=b.direct?"Direct geluid na "+b.directMs.toFixed(2).replace(".",",")+" ms.":"Geen onbelemmerd direct pad.";
+      status.textContent=reached+" "+b.reflections+" vroege weerkaatsingen. "+(Audio?"Vergelijk de testtikjes.":"Audio wordt hier niet ondersteund.");
+      $("listen-a").disabled=!Audio;$("listen-current").disabled=!Audio;
+      for(const [k,v] of Object.entries({solveSha:b.sha256,solveDirect:b.direct,solveMs:b.ms,solveRevision:r.revision,referenceSha:fresh[0].sha256}))
+        $("calculate").dataset[k]=String(v);
+    };
+    w.onerror=()=>cancelWorker("De browser kon de rekenmodule niet openen.");
+    return w;
+  }finally{setTimeout(()=>URL.revokeObjectURL(url),2000);}
+}
+$("calculate").onclick=()=>{
+  if(!supported||inFlight!==null)return;
+  invalidate();const started=revision;
+  status.textContent="Geluid berekenen voor A en deze stand…";
+  $("calculate").disabled=true;
+  try{
+    const first=!worker;
+    if(first)worker=attachWorker();
+    inFlight=started;
+    worker.postMessage({revision:started,cases:[asSolver(0),asSolver(shiftCM)],wasm:first?$("wasm").textContent:null});
+    timer=setTimeout(()=>cancelWorker("Berekening duurde te lang. Probeer opnieuw."),30000);
+  }catch(_){cancelWorker("De browser kon de rekenmodule niet openen.");}
+};
+async function listen(i){
+  if(!fresh||!Audio)return;
+  stopAudio();const pair=fresh,requested=playToken;
+  try{
+    if(!audio)audio=new Audio();
+    await audio.resume();if(fresh!==pair||requested!==playToken)return;
+    const rate=24000, ir=pair[i].samples, duration=1.36;
+    const out=audio.createBuffer(1,Math.round(duration*rate),rate),left=out.getChannelData(0);
+    // One deterministic broadband dry test sound and one gain for both renders.
+    const ref=audio.createBuffer(1,left.length,rate),right=ref.getChannelData(0);
+    const noise=new Float32Array(400);let seed=741;
+    for(let n=0;n<noise.length;n++){seed=(Math.imul(seed,1664525)+1013904223)>>>0;noise[n]=(seed/2147483648-1)*Math.sin(Math.PI*n/noise.length)**2;}
+    const write=(a,response)=>{
+      for(const t of [.09,.52,.96]){
+        const idx=Math.round(t*rate);
+        for(let n=0;n<noise.length;n++)for(let j=0;j<response.length;j++)a[idx+n+j]+=noise[n]*response[j];
+      }
+    };
+    write(left,ir);write(right,pair[1-i].samples);
+    let peak=.0001;for(let j=0;j<left.length;j++)peak=Math.max(peak,Math.abs(left[j]),Math.abs(right[j]));
+    const gain=Math.min(2,.50/peak);for(let j=0;j<left.length;j++)left[j]*=gain;
+    const s=audio.createBufferSource();s.buffer=out;s.connect(audio.destination);
+    source=s;s.onended=()=>{s.disconnect();if(source===s){source=null;$("stop-listen").disabled=true;}};
+    s.start();$("stop-listen").disabled=false;
+  }catch(_){status.textContent="De browser blokkeert afspelen. Tik opnieuw of controleer je geluid.";}
+}
+$("listen-a").onclick=()=>listen(0);
+$("listen-current").onclick=()=>listen(1);
+$("stop-listen").onclick=stopAudio;
+$("offset").oninput=e=>setShift(+e.target.value);
 // No continuous render in the idle plan.
 new ResizeObserver(draw).observe(fig);
 ackState();draw();

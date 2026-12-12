@@ -58,7 +58,7 @@ try{
     const layout=await p.evaluate(()=>({h:innerHeight,full:document.documentElement.scrollHeight,
       footer:document.querySelector("footer").getBoundingClientRect().bottom,
       vis:document.querySelector("canvas").getBoundingClientRect().height}));
-    assert.equal(layout.h,layout.full);assert.ok(layout.footer<=h,JSON.stringify(layout));assert.ok(layout.vis>=120);
+    assert.equal(layout.h,layout.full);assert.ok(layout.footer<=h,JSON.stringify(layout));assert.ok(layout.vis>=120,JSON.stringify(layout));
     await p.getByRole("button",{name:"Terug naar 2D"}).click();
     assert.equal(await canvas.getAttribute("data-mode"),"plan");
     assert.equal(await p.locator("#b").getAttribute("aria-pressed"),"true");
