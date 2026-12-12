@@ -9,7 +9,7 @@ const reduced=matchMedia("(prefers-reduced-motion: reduce)");
 let shiftCM=0,revision=0,screenDrag=null,planHalf=null;
 let activePanel="room",panelRev=0;
 let setup=0,mode="plan",tween=0,growth=0,orient="front",slice=14,frame=14,waveError=false;
-let playRun=0, compare=false;
+let playRun=0, compare=false, probeOpen=false;
 let bytes=null,loading=false,wave=false,playing=false,animating=false,eye=false;
 let az=-Math.PI/2,el=Math.PI/2,zoom=1,drag=null;
 const viewAngle=[-1.11,.63], bg=[.91,.88,.82];
@@ -34,6 +34,9 @@ function ackState() {
   $("less").disabled=shiftCM<=0;$("more").disabled=shiftCM>=135;
   $("context").textContent=waveError?"Golfdata konden niet worden geopend.":setup<0?"Golven zijn berekend voor A en B.":"";
   $("wave-clock").hidden=!wave;
+  $("probe-toggle").hidden=!wave;$("probe-toggle").setAttribute("aria-expanded",wave&&probeOpen);
+  $("receiver-panel").hidden=!(wave&&probeOpen);
+  document.querySelector(".app").dataset.probe=wave&&probeOpen?"yes":"no";
   $("state").hidden=wave&&compare;$("compare-labels").hidden=!(wave&&compare);
   $("compare").setAttribute("aria-pressed",wave&&compare);
   $("scale").hidden=wave;
@@ -277,7 +280,7 @@ for(const k of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl
 for(const k of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,k,gl.CLAMP_TO_EDGE);
 const plane=mesh(new Float32Array(6*8));
 function changeScene(value){
-  if(wave&&compare){compare=false;if(setup===value){ackState();draw();return;}}
+  if(wave&&compare){compare=false;if(setup===value){ackState();if(probeOpen)updateProbe();draw();return;}}
   setShift(value?135:0);
 }
 function setShift(cm){
@@ -500,11 +503,48 @@ function updateFronts(base){
   }
   canvas.dataset.frontTriangles=frontMeshes.map(g=>g.count/3).join(",");
 }
+const point=data.receiver, traces=point.traces.map(t=>t.pressure);
+const maxAbs=Math.max(.001,...traces.flat().map(Math.abs)), traceY=p=>35-p/maxAbs*29;
+const traceX=i=>360*i/(traces[0].length-1);
+for(const [i,key] of ["a","b"].entries()){
+  $("trace-"+key).setAttribute("d",traces[i].map((p,j)=>(j?"L":"M")+traceX(j).toFixed(2)+" "+traceY(p).toFixed(2)).join(""));
+  $("probe-mark-"+key).textContent=key.toUpperCase()+" · "+number(point.arrival_indices[i]*point.sample_ms)+" ms";
+}
+for(const [id,p] of [["threshold-top",point.threshold],["threshold-bottom",-point.threshold]]){
+  for(const end of ["y1","y2"])$(id).setAttribute(end,traceY(p));
+}
+function updateProbe(){
+  const index=Math.min(traces[0].length-1,Math.round(frame*data.frame_ms/point.sample_ms)), x=traceX(index);
+  const marker=$("trace-clock");marker.setAttribute("x1",x);marker.setAttribute("x2",x);
+  for(const [i,key] of ["a","b"].entries()){
+    const circle=$("probe-"+key);circle.setAttribute("cx",x);circle.setAttribute("cy",traceY(traces[i][index]));
+    for(const id of ["trace-"+key,"probe-"+key])$(id).classList.toggle("plot-muted",!compare&&i!==setup);
+  }
+  $("probe-pressure").textContent=number(frame*data.frame_ms)+" milliseconden, relatieve druk A "+
+    traces[0][index].toFixed(3).replace(".",",")+", B "+traces[1][index].toFixed(3).replace(".",",");
+  $("receiver-plot").dataset.index=String(index);
+}
+function seek(newFrame){
+  playing=false;$("play").textContent="Speel golf af";
+  frame=clamp(Math.round(newFrame),0,nf-1);waveImage();draw();
+}
+$("receiver-plot").onpointerdown=e=>{
+  const plot=e.currentTarget, r=plot.getBoundingClientRect();
+  plot.setPointerCapture(e.pointerId);
+  seek((e.clientX-r.left)/r.width*(nf-1));
+};
+$("receiver-plot").onpointermove=e=>{
+  if(!e.currentTarget.hasPointerCapture(e.pointerId))return;
+  const r=e.currentTarget.getBoundingClientRect();
+  seek((e.clientX-r.left)/r.width*(nf-1));
+};
+$("probe-toggle").onclick=()=>{probeOpen=!probeOpen;ackState();updateProbe();draw();};
 function waveImage(){
   if(!bytes||setup<0)return;
   $("ms").textContent=number(frame*data.frame_ms)+" ms";$("time").value=frame;
   $("wave-clock").textContent=$("ms").textContent;
   $("time").setAttribute("aria-valuetext",$("ms").textContent);
+  if(probeOpen)updateProbe();
   canvas.dataset.waveFrame=frame;canvas.dataset.waveSetup=setup;canvas.dataset.waveView=orient;
   if(orient==="front")return;
   const fixed=org+slice*step;
@@ -567,9 +607,9 @@ $("axis").onclick=()=>{
   $("cut").max=(orient==="horizontal"?nz:ny)-1;
   waveImage();ackState();draw();
 };
-$("compare").onclick=()=>{compare=!compare;ackState();draw();};
+$("compare").onclick=()=>{compare=!compare;ackState();if(probeOpen)updateProbe();draw();};
 $("cut").oninput=e=>{slice=+e.target.value;waveImage();draw();};
-$("time").oninput=e=>{playing=false;$("play").textContent="Speel golf af";frame=+e.target.value;waveImage();draw();};
+$("time").oninput=e=>seek(+e.target.value);
 $("play").onclick=()=>{
   playing=!playing;const run=++playRun;
   $("play").textContent=playing?"Pauze":"Speel golf af";

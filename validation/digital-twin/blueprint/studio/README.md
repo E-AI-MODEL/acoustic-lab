@@ -14,6 +14,12 @@ Onderin wissel je tussen **Ruimte**, **Luisteren** en **Geluidsgolven**. Zo blij
 - Voor het interactieve beeld is het geëxporteerde veld gereduceerd tot een raster van 10 cm en stappen van 0,8 ms. De positieve en negatieve druk worden met dezelfde vaste schaal getekend; kleur verzadigt boven ±1,35 relatieve eenheid. De solver zelf gebruikt 2,5 cm en 40 µs. De build weigert andere geometrie/onjuiste volumebestanden op basis van de gemeten SHA-256. Geen herberekening van het volledige drukvolume, onbeperkt versleepbare meubels, gemeten geluidsdruk, absolute dB of productiepublicatie. Bij een eigen stand wordt de druklaag uitgeschakeld; de volumebestanden gelden alleen voor A en B.
 - Het model ondersteunt WebGL 2. Zonder die mogelijkheid blijft de basisplattegrond met de twee standen beschikbaar. Het bestandsvoorbeeld werkt offline in een volledige browser; een bestandsvoorbeeld op iOS is niet hetzelfde als Safari. Drukbeeld vereist ook DecompressionStream.
 
+## Op het meetpunt
+
+Open **Geluidsgolven → Meetpunt**. De grafiek toont de relatieve druk op (6; 3; 1,45) m in dezelfde 3D-proef. Beide sporen gebruiken dezelfde schaal en dezelfde klok als de golf. Sleep over de grafiek of gebruik de tijdschuif; de grafiek gebruikt de oorspronkelijke stappen van 0,4 ms, de golfweergave toont elke tweede stap. Er is geen afzonderlijke audio- of zichtlijnsimulatie gebruikt om deze grafiek te maken.
+
+De stippellijnen zijn ±8% van de vroege piek van B (eerste 45 samples). In deze proef overschrijdt A de drempel voor het eerst bij 14,8 ms en B bij 13,2 ms. Dit is een reproduceerbare modelvergelijking, geen meting van geluidsdruk, hoorbaarheid of algemene tijdwinst. De build weigert andere CSV's dan de bij dit volume behorende [A](../wave3d/A-receiver.csv)- en [B](../wave3d/B-receiver.csv)-sporen en controleert tijdstappen, meetpositie en beide eerste drempeloverschrijdingen.
+
 ## Zelf verplaatsen en luisteren
 
 1. Sleep in het maatplan het groene scherm naar beneden of gebruik **Scherm opzij**. Dezelfde verplaatsing is meteen zichtbaar in 3D.

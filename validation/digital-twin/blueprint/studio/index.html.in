@@ -14,7 +14,7 @@ h1{font:500 clamp(31px,4.4vw,48px)/.95 Georgia,serif;margin:4px 0 0}
 .stage{display:grid;min-height:0;grid-template-columns:minmax(0,1fr) 274px;gap:12px}
 figure{position:relative;min-width:0;min-height:0;margin:0;overflow:hidden;border:1px solid var(--line);border-radius:16px;background:#e6dfd1}
 canvas{width:100%;height:100%;position:absolute;inset:0;touch-action:none}canvas[data-mode=room]{cursor:grab}canvas[data-grab=yes]{cursor:grabbing}
-figcaption{position:absolute;top:11px;left:11px;right:11px;display:flex;justify-content:space-between;align-items:start;gap:6px;pointer-events:none}
+.scene-caption{position:absolute;top:11px;left:11px;right:11px;display:flex;justify-content:space-between;align-items:start;gap:6px;pointer-events:none}
 .tag,.scale{border:1px solid #d5cdbf;background:#fcfaf5f2;color:#304c40;border-radius:5px;padding:5px 8px}
 .plan-mark{position:absolute;transform:translate(-50%,-50%);pointer-events:none;color:#284138;text-align:center;white-space:nowrap;font-size:10px;font-weight:730}
 .plan-mark i{display:block;width:9px;height:9px;margin:0 auto 2px;background:#a45a30;border-radius:50%;border:1px solid #fff}
@@ -55,6 +55,7 @@ footer{display:grid;grid-template-columns:minmax(0,1fr) 274px;align-items:center
 .master small{color:var(--quiet);margin-left:4px}
 .fallback{position:absolute;inset:9% 5%;width:90%;height:82%;display:none}.sceneNoGL .fallback{display:block}.sceneNoGL canvas{display:none}
 #model-dialog{max-width:min(91vw,435px);max-height:85dvh;border:1px solid #bcb2a2;border-radius:12px;background:var(--card);padding:19px;color:var(--ink)}#model-dialog::backdrop{background:#27272270}#model-dialog h2{margin:0;font:500 27px Georgia,serif}#model-dialog p{line-height:1.55}#model-dialog form{margin-top:12px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 [hidden]{display:none!important}
 @media(max-width:760px) and (orientation:portrait){
 .app{padding-left:max(9px,env(safe-area-inset-left));padding-right:max(9px,env(safe-area-inset-right));gap:7px}
@@ -65,7 +66,7 @@ aside{padding:8px 10px;gap:6px;border-radius:11px}aside h2{font:760 14px system-
 .pills{gap:3px}.pills button{padding:3px 6px;white-space:nowrap}
 button{min-height:40px;padding:3px 6px}input[type=range]{min-height:30px}
 #camera{right:7px;bottom:7px}#camera button{min-height:36px}figure .scale{bottom:8px;font-size:10px;left:7px;max-width:49%}
-figcaption{left:7px;right:7px;top:8px}.tag{padding:4px 6px}
+.scene-caption{left:7px;right:7px;top:8px}.tag{padding:4px 6px}
 footer{grid-template-columns:1fr;gap:5px}.master{justify-content:space-between}.master small{max-width:52%;text-align:right;font-size:10px}
 .listenbar,.wavebar{gap:3px}.listenbar .controls{display:flex;flex-wrap:wrap}.listenbar .controls button{min-height:36px}
 }
@@ -100,20 +101,62 @@ aside{padding:4px 6px}input[type=range]{min-height:23px}
 #context:empty{display:none}
 @media(min-width:761px){nav.modes{display:grid;grid-template-columns:auto auto 1fr}}
 @media(max-width:760px){.modes #sound{flex:1.55}}
+/* Keep the pressure trace attached to the scene and on the same clock. */
+#view-sheet{display:flex;flex-direction:column}
+#stage{min-height:0;position:relative;flex:1;overflow:hidden}
+#probe-toggle{position:absolute;left:8px;bottom:8px;min-height:36px;background:#fcfaf5f2}
+#receiver-panel{flex:none;padding:7px 12px 5px;background:#fcfaf5;border-top:1px solid var(--line);font-size:11px}
+.probe-top,.probe-key,.probe-times{display:flex;justify-content:space-between;align-items:center;gap:6px;white-space:nowrap}
+.probe-top strong{font:600 16px Georgia,serif}.probe-top span,.probe-times{color:var(--quiet)}
+.probe-key{justify-content:flex-start;font-weight:690}
+.probe-key span:first-child{color:#2c5e51}.probe-key span:nth-child(2){color:#9e4f2c}
+.probe-key small{margin-left:auto;color:var(--quiet);font-size:10px;font-weight:550}
+#receiver-plot{display:block;width:100%;height:clamp(36px,7dvh,68px);touch-action:none;cursor:crosshair}
+#receiver-plot path,#receiver-plot line{vector-effect:non-scaling-stroke}
+#receiver-plot path{fill:none;stroke-width:1.55}
+.plot-a{stroke:#2c5e51;fill:#2c5e51}.plot-b{stroke:#9e4f2c;fill:#9e4f2c}
+.plot-muted{opacity:.42}.plot-axis{stroke:#c8bfb0}.plot-ref{stroke:#9b9385;stroke-dasharray:3 3;opacity:.65}
+.plot-clock{stroke:#384843;stroke-width:1.2}
+@media(max-height:500px){
+#receiver-panel{padding:3px 6px}
+#receiver-plot{height:30px}
+#probe-toggle{min-height:30px}
+.app[data-probe=yes] #wave-message,.app[data-probe=yes] #wavebar legend{display:none}
+@media(max-width:360px){.app[data-probe=yes] #wavebar #presets,.app[data-probe=yes] #wavebar .pressuredots{display:none}}
+}
 </style>
 <main class="app">
 <header><div><div class="kicker">Acoustic Lab · 01</div><h1>Lokaalatelier</h1></div><div class="headerRight"><strong>8 × 6 × 3 m</strong><span>Proeflokaal voor akoestiek</span></div></header>
 <section class="stage">
-<figure id="stage" aria-label="Proeflokaal met verplaatsbaar scherm">
+<figure id="view-sheet" aria-label="Proeflokaal met verplaatsbaar scherm"><div id="stage">
 <svg class="fallback" id="fallback" viewBox="0 0 800 600" aria-label="Plattegrond; 3D vereist WebGL 2"></svg>
 <canvas id="view" tabindex="0" role="img" aria-label="Plattegrond van het lokaal"></canvas>
-<figcaption><span class="tag" id="state">Plattegrond</span><span class="tag" id="phase" hidden></span><span class="tag" id="wave-clock" hidden></span></figcaption>
+<div class="scene-caption"><span class="tag" id="state">Plattegrond</span><span class="tag" id="phase" hidden></span><span class="tag" id="wave-clock" hidden></span></div>
 <div id="plan-marks" aria-hidden="true" hidden>
 <span class="plan-mark" id="mark-source"><i></i>Bron</span><span class="plan-mark" id="mark-receiver"><i></i>Meetpunt</span>
 <span class="plan-mark measure" id="mark-width"></span><span class="plan-mark measure" id="mark-depth"></span></div>
 <span class="scale" id="scale">8 × 6 m · bovenaanzicht</span>
 <div id="compare-labels" aria-hidden="true" hidden><span class="tag" id="label-a">A · Midden</span><span class="tag" id="label-b">B · Opzij</span></div>
 <div id="camera" class="views" aria-label="Kijkhoek" hidden><button id="angle" aria-pressed="true" disabled>Overzicht</button><button id="eye" aria-pressed="false" disabled>Ooghoogte</button></div>
+<button id="probe-toggle" aria-expanded="false" aria-controls="receiver-panel" hidden>Meetpunt</button>
+</div>
+<section id="receiver-panel" aria-label="Berekende druk op het meetpunt" hidden>
+<div class="probe-top"><strong>Op het meetpunt</strong><span>Relatieve druk · berekend</span></div>
+<svg id="receiver-plot" viewBox="0 0 360 70" preserveAspectRatio="none" aria-hidden="true">
+<line class="plot-axis" x1="0" x2="360" y1="35" y2="35"/>
+<line class="plot-ref" id="threshold-top" x1="0" x2="360"/>
+<line class="plot-ref" id="threshold-bottom" x1="0" x2="360"/>
+<line class="plot-ref" x1="90" x2="90" y1="0" y2="70"/>
+<line class="plot-ref" x1="180" x2="180" y1="0" y2="70"/>
+<line class="plot-ref" x1="270" x2="270" y1="0" y2="70"/>
+<path id="trace-a" class="plot-a"/><path id="trace-b" class="plot-b"/>
+<line id="trace-clock" class="plot-clock" y1="0" y2="70"/>
+<circle id="probe-a" r="2.8" class="plot-a"/><circle id="probe-b" r="2.8" class="plot-b"/>
+</svg>
+<div class="probe-times" aria-hidden="true"><span>0</span><span>10</span><span>20</span><span>30</span><span>40 ms</span></div>
+<div class="probe-key"><span id="probe-mark-a">A</span><span id="probe-mark-b">B</span><small title="Eerste signaal boven acht procent van de vroege piek van B">Eerste boven drempel</small></div>
+<output class="sr" id="probe-pressure" for="time"></output>
+</section>
 </figure>
 <aside aria-label="Bedienpaneel">
 <div class="railhead"><div><div class="sectionLabel">Werkbank</div><h2 id="panel-title">Scherm verplaatsen</h2></div><button id="model" type="button" aria-label="Model" title="Uitleg van het model">Info</button></div>
@@ -139,7 +182,7 @@ aside{padding:4px 6px}input[type=range]{min-height:23px}
 <footer><div class="master"><button class="primary" id="toggle">Bekijk in 3D</button><small id="context" aria-live="polite"></small></div>
 <nav class="modes" aria-label="Werkbank"><button id="room-tab" type="button" aria-controls="room-panel" aria-pressed="true">Ruimte</button><button id="listen-tab" type="button" aria-controls="listen-panel" aria-pressed="false">Luisteren</button><button id="sound" type="button" aria-controls="wavebar" aria-pressed="false" aria-describedby="context" disabled>Geluidsgolven</button></nav></footer>
 </main>
-<dialog id="model-dialog" aria-labelledby="model-title"><h2 id="model-title">Over dit model</h2><p>De inrichting komt uit één maatplan. Licht en afwerking zijn voor het beeld. Voor de berekening zijn de oppervlakken star. Het 3D-drukveld is vooraf berekend voor A en B, niet gemeten. De golfoppervlakken volgen vaste drukwaarden: ±0,36 op een relatieve schaal, getekend op een raster van 20 cm. Doorsneden gebruiken het fijnere raster van 10 cm. Voor een eigen schermstand berekent de browser het directe geluid, de eerste reflecties en diffractie opnieuw. Je hoort korte testtikjes op dezelfde afspeelschaal. Geen late nagalm, meting of absolute dB.</p><details><summary>Softwarelicenties</summary><pre style="max-height:130px;overflow:auto;white-space:pre-wrap">__NOTICES__</pre></details><form method="dialog"><button class="primary">Sluiten</button></form></dialog>
+<dialog id="model-dialog" aria-labelledby="model-title"><h2 id="model-title">Over dit model</h2><p>De inrichting komt uit één maatplan. Licht en afwerking zijn voor het beeld. Voor de berekening zijn de oppervlakken star. Het 3D-drukveld is vooraf berekend voor A en B, niet gemeten. De golfoppervlakken volgen vaste drukwaarden: ±0,36 op een relatieve schaal, getekend op een raster van 20 cm. Doorsneden gebruiken het fijnere raster van 10 cm. Voor een eigen schermstand berekent de browser het directe geluid, de eerste reflecties en diffractie opnieuw. Je hoort korte testtikjes op dezelfde afspeelschaal. Bij Meetpunt toont de grafiek de druk uit dezelfde 3D-berekening, met een stap van 0,4 ms. De stippellijnen zijn een vaste drempel voor de vergelijking: 8% van de vroege piek in stand B (eerste 18 ms). Het tijdstip betekent eerste overschrijding in dit model, geen meting van de eerste hoorbare aankomst. Geen late nagalm, meting of absolute dB.</p><details><summary>Softwarelicenties</summary><pre style="max-height:130px;overflow:auto;white-space:pre-wrap">__NOTICES__</pre></details><form method="dialog"><button class="primary">Sluiten</button></form></dialog>
 <script type="application/json" id="meta">__SCENE__</script>
 <script type="text/plain" id="data">__WAVE__</script>
 <script type="text/plain" id="wasm">__WASM__</script>

@@ -28,7 +28,6 @@ assert report["size_m"]==plan["dimensions"]
 assert report["source_m"]==plan["source"] and report["receiver_m"]==plan["receiver"]
 parts=[at(plan,False),at(plan,True)]
 assert [a["id"] for a,b in zip(*parts) if a!=b]==["panel"]
-from xml.etree import ElementTree as ET
 shapes=[]
 for case,run in zip(report["cases"],report["runs"]):
     f=args.volume/(case+".volume.f32")
@@ -38,13 +37,33 @@ for case,run in zip(report["cases"],report["runs"]):
     v=np.memmap(f,dtype="<f4",mode="r",shape=(run["frames"],*(n//s for n in run["grid_xyz"][::-1])))
     series=v[::2,::2,::2,::2]
     shapes.append(np.clip(np.rint(series/1.35*127),-127,127).astype(np.int16))
+# The displayed point trace and the room field come from the same verified run.
+assert report["cases"]==["A","B"]
+assert report["probe_positions_m"][0]==plan["receiver"]
+reference_report=json.loads((HERE.parent/"wave3d"/"report.json").read_text())
+assert report["cases"]==reference_report["cases"]
+assert [r["volume_sha256"] for r in report["runs"]]==[r["volume_sha256"] for r in reference_report["runs"]]
+point_traces=[]
+for case,run in zip(report["cases"],report["runs"]):
+    f=args.volume/(case+"-receiver.csv")
+    raw=f.read_bytes()
+    reference=(HERE.parent/"wave3d"/f.name).read_bytes()
+    assert hashlib.sha256(raw).digest()==hashlib.sha256(reference).digest(), f"wrong trace: {case}"
+    table=np.loadtxt(f,delimiter=",",skiprows=1)
+    assert table.shape==(run["frames"],6) and np.isfinite(table).all()
+    assert np.allclose(table[:,0],np.arange(len(table))*report["frame_dt_s"],rtol=0,atol=1e-10)
+    point_traces.append({"case":case,"pressure":table[:,1].tolist(),"sha256":hashlib.sha256(raw).hexdigest()})
+level=.08*max(abs(v) for v in point_traces[1]["pressure"][:45])
+first=[next(i for i,v in enumerate(t["pressure"]) if abs(v)>level) for t in point_traces]
+assert np.allclose(np.array(first)*report["frame_dt_s"]*1000,report["arrival_threshold_ms_A_B"],rtol=0,atol=1e-9)
+receiver={"traces":point_traces,"sample_ms":report["frame_dt_s"]*1000,"threshold":level,"arrival_indices":first}
 packed=b"".join((a+127).astype(np.uint8).tobytes() for a in shapes)
 base_solver=solver(parts[0],plan)
 panel_triangles=[i for i,p in enumerate([p["id"] for p in parts[0] for _ in p["triangles"]]) if p=="panel"]
 assert len(panel_triangles)==12
 metadata={"plan":plan,"parts":parts,"listening":{"solver":base_solver,"panelTriangles":panel_triangles},"wave":{"shape":list(shapes[0].shape),"spacing_m":s*dx*2,
        "origin_m":dx*(s//2+.5),"frame_ms":2000*report["frame_dt_s"],
-       "encoded_sha256":hashlib.sha256(packed).hexdigest(),
+       "encoded_sha256":hashlib.sha256(packed).hexdigest(),"receiver":receiver,
        "val_max":1.35,"arrival_ms":report["arrival_threshold_ms_A_B"]}}
 template=(HERE/"index.html.in").read_text()
 result=template.replace("__SCENE__",json.dumps(metadata,separators=(",",":"))).replace("__WAVE__",

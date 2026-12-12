@@ -89,6 +89,33 @@ try{
       footer:document.querySelector("footer").getBoundingClientRect().bottom,
       vis:document.querySelector("canvas").getBoundingClientRect().height}));
     assert.equal(layout.h,layout.full);assert.ok(layout.footer<=h,JSON.stringify(layout));assert.ok(layout.vis>=120,JSON.stringify(layout));
+    const probe=p.getByRole("button",{name:"Meetpunt",exact:true});
+    await probe.click();
+    assert.ok(await p.locator("#receiver-panel").isVisible());
+    assert.match(await p.locator("#probe-mark-a").textContent(),/14,8 ms/);
+    assert.match(await p.locator("#probe-mark-b").textContent(),/13,2 ms/);
+    await slider.fill("19");
+    assert.equal(await canvas.getAttribute("data-wave-frame"),"19");
+    assert.equal(await p.locator("#receiver-plot").getAttribute("data-index"),"38");
+    assert.equal(await p.locator("#trace-clock").getAttribute("x1"),"136.8");
+    const chosen=await p.evaluate(()=>{
+      const point=JSON.parse(document.getElementById("meta").textContent).wave.receiver;
+      const max=Math.max(...point.traces.flatMap(x=>x.pressure.map(Math.abs)));
+      return point.traces.map(x=>35-x.pressure[38]/max*29);
+    });
+    for(const [i,key] of ["a","b"].entries())
+      assert.ok(Math.abs(+(await p.locator("#probe-"+key).getAttribute("cy"))-chosen[i])<1e-10);
+    await cmp.click();assert.equal(await p.locator("#receiver-plot").getAttribute("data-index"),"38");
+    const plot=await p.locator("#receiver-plot").boundingBox();
+    await p.mouse.click(plot.x+plot.width/2,plot.y+plot.height/2);
+    assert.equal(await p.locator("#ms").textContent(),"20,0 ms");
+    assert.equal(await p.locator("#receiver-plot").getAttribute("data-index"),"50");
+    await cmp.click();
+    if(w===390)await p.screenshot({path:cwd+"/06-meetpunt.png"});
+    const plotLayout=await canvas.boundingBox();
+    assert.ok(plotLayout.height>=95,JSON.stringify(plotLayout));
+    assert.equal(await p.evaluate(()=>document.documentElement.scrollHeight),h);
+    await probe.click();
     await p.getByRole("button",{name:"Terug naar 2D"}).click();
     assert.equal(await canvas.getAttribute("data-mode"),"plan");
     assert.equal(await p.locator("#b").getAttribute("aria-pressed"),"true");
