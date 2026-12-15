@@ -9,7 +9,7 @@ const server=createServer(async(req,res)=>{try{let path=resolve(root,'.'+new URL
 await new Promise(r=>server.listen(0,'127.0.0.1',r));const base='http://127.0.0.1:'+server.address().port+'/';
 let browser;
 try{
- browser=await chromium.launch();await mkdir('artifacts',{recursive:true});
+ browser=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});await mkdir('artifacts',{recursive:true});
  for(const viewport of [{width:1440,height:1000},{width:390,height:844}]){
   const context=await browser.newContext({viewport,acceptDownloads:true});const outside=[],errors=[];await context.route('**/*',r=>{const u=r.request().url();if(u.startsWith(base)||u.startsWith('blob:')||u.startsWith('data:'))return r.continue();outside.push(u);return r.abort();});
   const page=await context.newPage();page.on('pageerror',e=>errors.push(String(e)));page.on('dialog',d=>d.accept());
@@ -28,7 +28,7 @@ try{
   await page.locator('#photo-confirm').check();await page.locator('#photo-object-list').getByRole('button',{name:'Verwijder O2'}).click();assert.equal(await page.locator('#photo-confirm').isChecked(),false);await points([[50,50],[55,50],[55,60]]);await page.locator('#photo-add-object').click();
   const download=page.waitForEvent('download');await page.locator('#photo-report').click();assert.equal((await download).suggestedFilename(),'acoustic-photo-geometrie.json');await page.screenshot({path:'artifacts/photo-room-'+viewport.width+'.png'});
   await page.locator('#photo-confirm').check();await page.locator('#photo-apply').click();await page.locator('#photo-dialog').waitFor({state:'hidden'});await pane(page,'scene');
-  const p=await page.evaluate(()=>JSON.parse(localStorage.getItem('eai.acoustic-lab.room.v1')));assert.equal(p.scene.layout.length,2);assert.equal(p.baseline,null);assert.equal(p.scene.layout[0].type,'desk');assert.ok(Math.abs(p.scene.layout[0].w-1)<1e-7);assert.equal(p.scene.layout[1].type,'cabinet');
+  const p=await page.evaluate(()=>JSON.parse(localStorage.getItem('eai.acoustic-lab.room.v1')));assert.equal(p.scene.layout.length,2);assert.equal(p.baseline,null);assert.equal(p.scene.layout[0].type,'desk');assert.ok(Math.abs(p.scene.layout[0].w-1)<1e-7);assert.equal(p.scene.layout[1].type,'cabinet');assert.equal(await page.locator('[data-layout-object]').count(),2);await page.waitForFunction(()=>document.getElementById('layout-render').dataset.renderer==='webgl2');assert.equal(await page.locator('#layout-render').getAttribute('data-objects'),'2');assert.equal(await page.locator('#layout-render').getAttribute('data-gl-error'),'0');assert.ok(await page.locator('#layout-render').isVisible());
   await page.locator('#layout-3d').click();assert.equal(await page.locator('#layout-3d').getAttribute('aria-pressed'),'true');await assertFrame(page);await page.reload();await page.locator('#work-area').waitFor();assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('eai.acoustic-lab.room.v1')).scene.layout.length),2);assert.deepEqual(outside,[]);assert.deepEqual(errors,[]);await context.close();console.log('Photo-room workflow passed:',viewport.width,viewport.height);
  }
 }finally{await browser?.close();await new Promise(r=>server.close(r));}

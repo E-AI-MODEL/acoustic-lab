@@ -66,3 +66,83 @@ body.app-frame{height:100vh;height:100dvh;display:grid;grid-template-rows:auto m
 @media(max-height:500px){.app-frame .intro p,.app-frame .intro .status-chip,.app-frame .intro .eyebrow{display:none}.app-frame .top{padding:4px 10px}.app-frame .brand span{display:none}.app-frame .shell{padding:4px 8px}.app-footer a{min-height:39px;flex-direction:row;gap:6px}.app-footer a svg{width:18px;height:18px}.app-frame .tabs button{min-height:32px}.app-frame .pane-nav button{min-height:32px}}
 
 .app-footer nav{width:100%}.layout-selection-summary{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 10px;color:var(--muted);font-size:12px}.layout-selection-summary button{min-height:36px;font-size:12px;padding:4px 9px}.layout-selection-summary button{display:none}@media(max-width:920px){.layout-selection-summary button{display:inline-flex}}
+
+/* Compact identity and progressive disclosure. The page itself never scrolls. */
+.frame-identity{display:flex;align-items:center;gap:12px;min-width:0}
+.frame-back{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:44px;padding:5px 8px;white-space:nowrap;color:var(--text);border:1px solid var(--edge);border-radius:8px;text-decoration:none;font-size:13px;font-weight:650;flex:none}
+.frame-back svg{width:20px;height:20px}.frame-back:hover{background:#173747}
+.app-frame .intro .eyebrow{display:none}.app-frame .intro h1{font-size:clamp(20px,2.1vw,27px);margin:0}.app-frame .intro p{margin:2px 0 0}
+.frame-tabbar{display:flex;align-items:stretch;min-width:0;gap:6px;flex:none}.frame-tabbar .tabs{flex:1;min-width:0;margin:0}
+.frame-tabbar:not(.extras-open) [data-extra-tab][aria-selected=false]{display:none}
+.frame-tabbar .frame-more{min-height:39px;padding:5px 10px;font-size:12px;flex:none;align-self:start;color:var(--accent)}
+.frame-tabbar.extras-open .tabs{overflow-x:auto}.frame-tabbar.extras-open .tabs button{flex:0 0 auto;white-space:nowrap}
+.app-frame .layout-stage{overflow:hidden}.layout-views{flex:1;min-height:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;padding:4px 8px}
+.layout-views[data-view=plan],.layout-views[data-view="3d"]{grid-template-columns:minmax(0,1fr)}
+.layout-viewport{display:flex;flex-direction:column;min-width:0;min-height:0;overflow:hidden;border:1px solid #2b4354;border-radius:6px;background:#091a28}
+.layout-view-label{font-size:11px;font-weight:600;color:var(--muted);padding:4px 7px;flex:none}
+.app-frame .layout-stage .layout-viewport svg{display:block;width:100%;height:100%;flex:1;min-height:0;max-height:none;object-fit:contain}
+.layout-viewport #layout-preview-map{touch-action:manipulation}.layout-viewport [data-preview-object]{cursor:pointer}
+.app-frame .layout-stage #layout-yaw-label{flex:none;padding:1px 9px;min-height:25px}.app-frame .layout-stage #layout-yaw{min-height:22px;margin:0}
+.layout-detail{border-bottom:1px solid var(--edge);padding:8px 0}.layout-detail summary{cursor:pointer;color:var(--accent);font-weight:600}.layout-detail fieldset{margin-top:5px;border:0}
+.visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.app-frame .layout-stage .view-switch{flex:none;gap:3px}.app-frame .layout-stage .view-switch button{min-height:34px;padding:4px 7px;font-size:12px}
+@media(max-width:920px){.app-frame .fixed-workspace .layout-stage[data-pane=scene]{overflow:hidden}.layout-views{grid-template-columns:minmax(0,1fr);grid-template-rows:repeat(2,minmax(0,1fr))}.layout-views[data-view=plan],.layout-views[data-view="3d"]{grid-template-rows:minmax(0,1fr)}}
+@media(max-width:920px) and (orientation:landscape){.layout-views{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:minmax(0,1fr)}.layout-views[data-view=plan],.layout-views[data-view="3d"]{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){.frame-identity{gap:6px}.frame-identity .brand svg,.frame-identity .brand span{display:none}.frame-back{width:44px;padding:5px}.frame-back span{display:none}.frame-actions{gap:4px}.frame-more{min-height:38px!important}.app-frame .frame-tabbar .tabs button{font-size:12px}.app-frame .layout-stage .panel-top{padding:5px 8px}.app-frame .layout-stage .panel-top h2{font-size:14px}.app-frame .layout-stage .panel-top .eyebrow{display:none}.app-frame .layout-stage .layout-note{font-size:10px;padding:3px 8px}.layout-views{gap:4px;padding:3px 5px}.layout-view-label{font-size:11px;padding:2px 5px}.app-frame .layout-stage .layout-selection-summary{padding:2px 8px;font-size:11px}.app-frame .layout-stage .layout-selection-summary button{min-height:30px}}
+@media(max-height:500px){.app-frame .layout-stage .panel-top .eyebrow,.app-frame .layout-stage .layout-note{display:none}.app-frame .layout-stage #layout-yaw-label{min-height:20px}.app-frame .layout-stage .layout-selection-summary{padding:1px 6px}.app-frame .layout-stage .panel-top{padding:3px 6px}.app-frame .layout-stage .panel-top h2{font-size:13px}.app-frame .layout-toolbar button{min-height:30px}.app-frame .frame-tabbar .frame-more{min-height:32px}.layout-view-label{font-size:10px;padding:1px 4px}}
+
+/* Mobile dual view is a rendering workspace, not a strip of clipped thumbnails. */
+.compact-label{display:none}
+.app-frame .layout-stage .layout-viewport #layout-map,.app-frame .layout-stage .layout-viewport #layout-preview-map{flex:1 1 0;min-height:0;height:0;width:100%;max-height:none}
+@media(min-width:921px){.app-frame .layout-workspace{grid-template-columns:minmax(0,1fr) minmax(280px,345px)}}
+@media(max-width:560px),(max-height:500px){
+ .app-frame:has(#panel-layout:not([hidden])) .intro{display:none}
+ .app-frame .layout-toolbar{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:4px;align-items:center}
+ .app-frame .layout-preset{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px;min-width:0}
+ .app-frame .layout-preset label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;display:block}
+ .app-frame .layout-preset select{min-width:0;width:100%;max-width:100%;padding:4px;font-size:12px}
+ .app-frame .layout-toolbar button{min-height:36px;padding:4px 8px;font-size:12px}
+ .app-frame #layout-undo{width:36px;padding:4px;font-size:17px}
+ .app-frame #photo-open{min-width:54px}
+ .app-frame .layout-toolbar .wide-label,.app-frame .layout-note .wide-label{display:none}
+ .app-frame .layout-toolbar .compact-label,.app-frame .layout-note .compact-label{display:inline}
+ .app-frame .layout-stage .panel-top h2{display:none}
+ .app-frame .layout-stage .panel-top{justify-content:flex-end;min-height:0;padding:3px 6px}
+ .app-frame .layout-stage .view-switch{flex:1;justify-content:space-between}
+ .app-frame .layout-stage .view-switch button{flex:1;min-height:32px}
+ .app-frame .layout-stage .layout-selection-summary{display:none}
+ .app-frame .layout-stage .layout-note{display:block;font-size:11px;padding:2px 6px}
+ .app-frame .layout-stage #layout-yaw-label{font-size:11px;min-height:22px}
+ .app-frame .layout-stage #layout-yaw{min-height:20px;margin:0}
+ .layout-view-label{padding:1px 5px}
+}
+@media(max-height:500px) and (orientation:landscape){
+ .app-frame .layout-toolbar{grid-template-columns:minmax(0,1fr) auto auto;max-width:580px}
+ .app-frame .layout-stage .panel-top{position:relative;min-height:26px;padding:2px 5px}
+ .app-frame .layout-stage .view-switch button{min-height:26px;padding:2px 6px}
+ .app-frame .layout-stage .layout-note{padding:1px 6px;font-size:10px}
+ .app-frame .layout-stage #layout-yaw-label{min-height:18px}
+ .app-frame .layout-stage #layout-yaw{min-height:18px}
+}
+
+/* Short landscape screens: reserve a side rail so both projections use the height. */
+@media(min-width:561px) and (max-width:920px) and (max-height:500px) and (orientation:landscape){
+ .app-frame #panel-layout:not([hidden]){display:grid;grid-template-columns:clamp(150px,23vw,205px) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:5px}
+ .app-frame #panel-layout>.layout-toolbar{grid-column:1;grid-row:1;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start;max-width:none;gap:4px;padding:4px;border:1px solid var(--edge);border-radius:7px}
+ .app-frame #panel-layout .layout-preset{grid-column:1/-1;grid-template-columns:minmax(0,1fr);gap:4px}
+ .app-frame #panel-layout #layout-preset{font-size:12px;min-height:32px}
+ .app-frame #panel-layout #layout-preset-apply{min-height:32px}
+ .app-frame #panel-layout #layout-undo,.app-frame #panel-layout #photo-open{width:100%;min-height:32px}
+ .app-frame #panel-layout>.pane-nav{grid-column:1;grid-row:2;flex-direction:column;align-self:start;min-height:0}
+ .app-frame #panel-layout>.pane-nav button{flex:none;min-height:32px}
+ .app-frame #panel-layout>.layout-workspace{grid-column:2;grid-row:1/-1;min-height:0}
+ .app-frame #panel-layout .layout-stage .view-switch{max-width:300px}
+ .app-frame #panel-layout .layout-stage .panel-top{justify-content:flex-end}
+ .app-frame #panel-layout .layout-views{padding:3px;gap:4px}
+ .app-frame #panel-layout .layout-view-label{font-size:11px}
+}
+
+.app-frame .layout-stage .layout-viewport canvas#layout-render{display:block;width:100%;height:0;min-height:0;flex:1 1 0;background:#e6dfd1;touch-action:none;cursor:grab}
+.app-frame .layout-stage .layout-viewport canvas#layout-render:active{cursor:grabbing}
+.app-frame .layout-viewport:has(#layout-render:not([hidden])){background:#e6dfd1}.app-frame .layout-viewport:has(#layout-render:not([hidden])) .layout-view-label{color:#262d32;background:#f5f0e7}
+@media(max-width:560px){.atelier-jump{width:37px;min-height:37px;padding:6px}.atelier-jump svg{width:19px;height:19px}}
