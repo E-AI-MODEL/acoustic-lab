@@ -28,3 +28,7 @@ Open example, edit room size, choose one of six surfaces, inspect material prove
 
 ## Fixed Workbench (owner requirement)
 The former document-scroll layout is prohibited. Every destination uses a fixed viewport with persistent bottom navigation, separate settings and camera entry. Desktop shows bounded panes; mobile switches them using explicit pane controls. Only local pane/document/table/dialog overflow is allowed. The physical arrangement is the room entry tab; reuse existing calculation and provenance tabs. See [fixed-workbench.md](fixed-workbench.md).
+
+## Foto naar ruimte
+
+Opstelling bevat een begrensde werkruimte voor lokale foto's, expliciete gemeten referenties, controlepunten, plattegrond en bevestigde overgang naar de 2D/3D-editor. De foto is geen automatische reconstructie; een controleverslag is afzonderlijk exporteerbaar. Zie [fotoreconstructie](photo-reconstruction.md).

@@ -30,3 +30,7 @@ F04 (`room.mjs`) is a separate statistical solver with a rectangular metric scen
 
 ## Physical layout data and application frame
 Room project schema v1 accepts optional layout (missing becomes empty). The normalized layout is a validated list of at most 100 geometric objects, each a metric point or rotated rectangular box, confined to room bounds. Room dimension and surface changes preserve this geometry. The statistical solver intentionally ignores layout: furniture and obstacle acoustics remain unsupported. Shared frame controls viewport, settings, panes and navigation, not physics. Camera capture file input reuses existing local document import. See [fixed-workbench.md](fixed-workbench.md).
+
+## Fotogeometrie kandidaat
+
+De aparte photo-geometry-kern gebruikt een homografie voor bevestigde coplanaire punten en valideert objecten via de bestaande layout-contracten. Een klassieke hoekdetector draait in een worker. Zie [fotoreconstructie](photo-reconstruction.md).

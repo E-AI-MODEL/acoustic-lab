@@ -16,3 +16,7 @@ See [Spatial Lab](spatial-lab.md) for scope, equations, numerical fixtures and w
 
 ## F04 statistical room decay
 Analytic tests and a uniform-coefficient comparison with Pyroomacoustics theory (CI-only). This tests formula implementation, not actual room decay or material validity. See [room-acoustics.md](room-acoustics.md).
+
+## Fotogeometrie kandidaat
+
+Zie [fotoreconstructie](photo-reconstruction.md) voor analytische perspectiefcases, klassieke hoekkandidaten en browserroute. Echte foto- en apparaatmetingen blijven noodzakelijk.

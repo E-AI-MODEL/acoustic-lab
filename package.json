@@ -12,7 +12,8 @@
     "test:browser": "node tests/browser.mjs",
     "test:import": "node tests/import-browser.mjs",
     "test:room": "node tests/room-browser.mjs",
-    "test:frame": "node tests/frame-browser.mjs"
+    "test:frame": "node tests/frame-browser.mjs",
+    "test:photo": "node tests/photo-browser.mjs"
   },
   "devDependencies": {
     "@tesseract.js-data/eng": "1.0.0",

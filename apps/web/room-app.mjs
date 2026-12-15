@@ -1,3 +1,4 @@
+import {mountPhotoRoom} from './photo-room.mjs';
 import {mountLayout} from './layout-app.mjs';
 import {BANDS,LIBRARY_KEY,parseLibrary,validateRecord} from './lib/materials.mjs';
 import {FACES,LABELS,ROOM_KEY,defaultScene,makeProject,validateProject,parseProject,eligible,setSurface,evaluateScene,capture,compare,roomGeometry} from './lib/room.mjs';
@@ -72,6 +73,7 @@ function renderCompare(){const c=compare(project),base=project.baseline,key=$('c
 }
 const renderLayout=mountLayout({getProject:()=>project,commit:p=>commit(p),undo:()=>{if(previous){const p=previous;previous=null;commit(p,false);}},hasUndo:()=>!!previous,notify});
 function render(){const s=project.scene;for(const k of ['length','width','height'])$(k).value=s.dimensions[k];$('undo').disabled=!previous;$('clear-baseline').disabled=!project.baseline;$('capture').textContent=project.baseline?'Vervang referentie':'Leg vast als referentie';renderSurfaces();renderEditor();draw();renderResults();renderCompare();renderLayout();}
+mountPhotoRoom({getProject:()=>project,onApply:({dimensions,layout})=>{commit({...project,scene:{...project.scene,dimensions,layout},baseline:null});tab('tab-layout',true);notify('Fotogeometrie geplaatst. Bestaande oppervlaktematerialen behouden; objecten zijn niet doorgerekend.');}});
 function activate(){render();$('work-area').hidden=false;$('export').disabled=false;$('load-status').hidden=true;}
 $('open').onclick=()=>$('file').click();$('file').onchange=async e=>{try{const file=e.target.files?.[0];if(!file)return;if(file.size>1000000)throw Error('Projectbestand te groot.');commit(parseProject(await file.text()));activate();tab('tab-lab');notify('Project geïmporteerd. De materiaalgegevens zitten in het project.');}catch(err){notify('Import niet gelukt: '+err.message);}finally{e.target.value='';}};
 $('export').onclick=()=>{if(!project)return;const url=URL.createObjectURL(new Blob([JSON.stringify(project,null,2)],{type:'application/json'})),a=node('a',undefined,{href:url,download:'acoustic-lab-room.json'});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);notify('Projectbestand aangeboden om te downloaden.');};

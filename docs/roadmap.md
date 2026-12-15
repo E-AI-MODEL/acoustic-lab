@@ -13,3 +13,5 @@
 | 6 Release | Website-integratie, toegankelijkheid, prestaties | Gecontroleerde release en site-CI | Open |
 
 Per fase gelijkwaardige beoordeling van natuurkunde, data, functionele gebruikershandelingen, UI, UX, UCX, performance, privacy en release. Geen percentage voltooid zonder expliciete teller/noemer en bewijs. Geen empirische nauwkeurigheidsclaim op basis van alleen unit-tests. Roadmap wordt pas bijgewerkt nadat bewijs beschikbaar is.
+
+Foto-naar-ruimte kandidaat: bevestigde vlakke perspectiefcorrectie en objectinvoer via foto's, onafhankelijk van autonome reconstructie. Zie [scope en testplan](photo-reconstruction.md). CI-resultaat en praktijktests nog te verifiëren.

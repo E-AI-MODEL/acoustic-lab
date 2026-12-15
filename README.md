@@ -53,3 +53,7 @@ Open `room.html`. Rechthoekige ruimte met zes instelbare vlakken en echte, trace
 
 ## Fixed Workbench kandidaat 0.6
 Vaste viewport op alle bestaande pagina's: footer Ruimte/Buiten/Proeven/Data, afzonderlijke instellingen en camera/OCR. Opstelling is het starttabblad van de kamer. Bewerkbare 2D/3D-geometrie, vier opstellingsvoorbeelden, acht objecttypes, verplaats/draai/verklein/dupliceer/verwijder, ruimteafmetingen, rasterstap en lokale projectopslag. Geometrie-objecten worden niet akoestisch doorgerekend; oppervlakteabsorptie via F04 blijft actief. Zie [UX-contract](docs/fixed-workbench.md). Extra browsercontrole: `npm run test:frame`.
+
+## Foto naar ruimte kandidaat
+
+Open Ruimte → Opstelling → Van foto naar ruimte. Meet de ruimte, kalibreer per foto een gemeten vlak, controleer hoekkandidaten en projecteer gekozen vloerpunten naar bewerkbare objecten. Geen automatische semantische herkenning, fotogrammetrie of objectakoestiek. Zie [fotoreconstructie](docs/photo-reconstruction.md).

@@ -23,6 +23,7 @@ jobs:
       - run: npm run test:import
       - run: npm run test:room
       - run: npm run test:frame
+      - run: npm run test:photo
       - name: Record installed dependencies
         if: always()
         run: |

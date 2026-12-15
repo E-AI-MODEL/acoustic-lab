@@ -1,0 +1,14 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {calibrationWithSign,floorPoint,objectFromFootprint,checkDistance,validatePhotoLayout} from '../packages/core/photo-geometry.mjs';
+import {detectCorners} from '../packages/core/photo-features.mjs';
+const dim={length:8,width:6,height:3},ref={x:0,y:0,length:8,width:6};
+const near=(a,b,e=1e-7)=>assert.ok(Math.abs(a-b)<e,a+' != '+b);
+// Forward perspective projection from known metric floor, independent of inverse fit.
+const image=(x,y)=>{const u=x/8,v=y/6,d=1+.2*u+.6*v;return {x:(.1+.75*u+.18*v)/d,y:(.15+.04*u+.9*v)/d};};
+const anchors=[image(0,0),image(8,0),image(8,6),image(0,6)];
+test('perspective reconstruction at unseen interior positions',()=>{const c=calibrationWithSign(anchors,ref,dim);for(const [x,y] of [[2,3],[6,1],[7,5],[.4,5.7]]){const p=floorPoint(c,image(x,y));near(p.x,x);near(p.y,y);}});
+test('offset reference and independent measured distance',()=>{const c=calibrationWithSign([image(1,1),image(5,1),image(5,4),image(1,4)],{x:1,y:1,length:4,width:3},dim);const p=floorPoint(c,image(3,2));near(p.x,3);near(p.y,2);near(checkDistance(c,[image(2,2),image(5,2)],3).errorMeters,0);});
+test('reconstruct rotated metric furniture with no assumed height',()=>{const c=calibrationWithSign(anchors,ref,dim),a=[2,2],b=[3,3],q=[2.5,3.5];const {object:o,adjustmentMeters}=objectFromFootprint({calibration:c,points:[image(...a),image(...b),image(...q)],type:'desk',height:.72,dimensions:dim});near(o.w,Math.sqrt(2));near(o.d,Math.sqrt(.5));near(o.x,2.25);near(o.y,2.75);near(o.rotation,45);near(o.h,.72);near(adjustmentMeters,0);assert.deepEqual(validatePhotoLayout(dim,[o]).layout,[o]);});
+test('reject bad floor anchors, out-of-room reference, missing height and nonrectangular footprint',()=>{assert.throws(()=>calibrationWithSign([anchors[0],anchors[2],anchors[1],anchors[3]],ref,dim));assert.throws(()=>calibrationWithSign(anchors,{...ref,x:1},dim));const c=calibrationWithSign(anchors,ref,dim);const args={calibration:c,points:[image(1,1),image(2,1),image(2,2)],type:'desk',dimensions:dim};assert.throws(()=>objectFromFootprint(args));assert.throws(()=>objectFromFootprint({...args,height:4}));assert.throws(()=>objectFromFootprint({...args,height:1,points:[image(1,1),image(2,1),image(3,1.2)]}));});
+test('Harris detector finds real synthetic rectangle corners and rejects flat image',()=>{const w=120,h=90,rgba=new Uint8ClampedArray(w*h*4);for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=(y*w+x)*4,v=x>=25&&x<=95&&y>=20&&y<=70?230:20;rgba[i]=rgba[i+1]=rgba[i+2]=v;rgba[i+3]=255;}const corners=detectCorners(rgba,w,h);for(const [x,y] of [[25,20],[95,20],[95,70],[25,70]])assert.ok(corners.some(p=>Math.hypot(p.x*(w-1)-x,p.y*(h-1)-y)<5));assert.deepEqual(detectCorners(new Uint8ClampedArray(w*h*4),w,h),[]);});
