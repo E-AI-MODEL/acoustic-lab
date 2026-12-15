@@ -75,3 +75,19 @@
  #acoustic-product #room-panel .adjust button{min-height:32px}
  #acoustic-product .adjust{grid-template-columns:36px minmax(0,1fr) 44px}
 }
+
+/* The readout spans its own row, instead of widening the third slider track. */
+@media(max-width:760px){
+ #acoustic-product .adjust{grid-template-columns:32px minmax(0,1fr) 32px}
+ #acoustic-product .adjust label{grid-column:1/-1;grid-row:1;justify-self:start;max-width:100%}
+ #acoustic-product .adjust output{grid-column:1/-1;grid-row:2;justify-self:start}
+ #acoustic-product .adjust #less{grid-column:1;grid-row:3}
+ #acoustic-product .adjust #offset{grid-column:2;grid-row:3}
+ #acoustic-product .adjust #more{grid-column:3;grid-row:3}
+}
+@media(max-width:360px){
+ #acoustic-product .adjust label{grid-column:1/3;grid-row:1}
+ #acoustic-product .adjust output{grid-column:3;grid-row:1;justify-self:end}
+ #acoustic-product .adjust{grid-template-columns:36px minmax(0,1fr) 48px}
+ #acoustic-product .adjust #less,#acoustic-product .adjust #offset,#acoustic-product .adjust #more{grid-row:2}
+}

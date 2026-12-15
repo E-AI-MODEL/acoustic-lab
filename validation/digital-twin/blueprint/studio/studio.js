@@ -12,6 +12,27 @@ let setup=0,mode="plan",tween=0,growth=0,orient="front",slice=14,frame=14,waveEr
 let playRun=0, compare=false, probeOpen=false;
 let bytes=null,loading=false,wave=false,playing=false,animating=false,eye=false;
 let az=-Math.PI/2,el=Math.PI/2,zoom=1,drag=null;
+const eyeStart=[7.55,.51,1.58],eyeGoal=[2.6,4.2,1.36];
+const eyeDelta=eyeGoal.map((v,i)=>v-eyeStart[i]);
+let eyePosition=[...eyeStart],eyeYaw=Math.atan2(eyeDelta[1],eyeDelta[0]),eyePitch=Math.atan2(eyeDelta[2],Math.hypot(...eyeDelta.slice(0,2)));
+let walkTimer=null,walkDelay=null,walkPointer=null;
+function stopWalk(){clearInterval(walkTimer);clearTimeout(walkDelay);walkTimer=walkDelay=null;walkPointer=null;}
+function walk(dx,dy){
+  if(mode!=="room"||!eye)return;
+  // Camera movement, not an acoustic source/receiver displacement.
+  const forward=[Math.cos(eyeYaw),Math.sin(eyeYaw)],right=[Math.sin(eyeYaw),-Math.cos(eyeYaw)];
+  const movement=[forward[0]*dy+right[0]*dx,forward[1]*dy+right[1]*dx];
+  const margin=.16;
+  const blocked=(x,y)=>Object.entries(plan.items).some(([id,item])=>{
+    const [a,b,z,w,d,h]=item.box,shift=id==="panel"?shiftCM/100:0,r=.07;
+    return eyePosition[2]>=z-r&&eyePosition[2]<=z+h+r&&x>a-r&&x<a+w+r&&y>b-shift-r&&y<b-shift+d+r;
+  });
+  const x=clamp(eyePosition[0]+movement[0],margin,L-margin),y=clamp(eyePosition[1]+movement[1],margin,W-margin);
+  // Separate axes allow sliding along an obstacle at camera height.
+  if(!blocked(x,eyePosition[1]))eyePosition[0]=x;
+  if(!blocked(eyePosition[0],y))eyePosition[1]=y;
+  draw();
+}
 const viewAngle=[-1.11,.63], bg=[.91,.88,.82];
 const [nf,nz,ny,nx]=data.shape;
 const step=data.spacing_m,org=data.origin_m;
@@ -29,6 +50,8 @@ function ackState() {
   $("sound").disabled=loading||setup<0||waveError||typeof DecompressionStream!=="function";$("axis").hidden=!full||!wave;
   $("angle").disabled=!full;$("eye").disabled=!full;
   $("camera").hidden=!full;
+  $("eye-walk").hidden=!full||!eye;
+  if(!full||!eye)stopWalk();
   $("angle").setAttribute("aria-pressed",full&&!eye);$("eye").setAttribute("aria-pressed",full&&eye);
   $("phase").hidden=mode!=="build";
   $("less").disabled=shiftCM<=0;$("more").disabled=shiftCM>=135;
@@ -316,6 +339,9 @@ function draw(){
   gl.disable(gl.SCISSOR_TEST);
   canvas.dataset.shiftCm=shiftCM;canvas.dataset.mode=mode;canvas.dataset.view=eye?"eye":"orbit";
   canvas.dataset.az=az.toFixed(3);
+  canvas.dataset.eyePosition=eyePosition.map(v=>v.toFixed(4)).join(",");
+  canvas.dataset.eyeYaw=eyeYaw.toFixed(4);
+  canvas.dataset.eyePitch=eyePitch.toFixed(4);
 }
 function drawScene(left,bottom,w,h,scene,cm){
   gl.enable(gl.SCISSOR_TEST);gl.scissor(left,bottom,w,h);
@@ -327,8 +353,9 @@ function drawScene(left,bottom,w,h,scene,cm){
   const aspect=w/h;const halfH=Math.max(mode==="plan"?3.61:4.26,(mode==="plan"?4.76:5.64)/aspect)/zoom;
   let sx=halfH*aspect,sy=halfH,dist=17,persp=mode==="plan"?0:smooth(growth)*.64;
   if(eye){
-    const from=[7.55,.51,1.58],goal=[2.6,4.2,1.36];
-    forward=normal(sub(goal,from));right=normal(cross(forward,[0,0,1]));up=cross(right,forward);
+    const from=eyePosition;
+    forward=[Math.cos(eyeYaw)*Math.cos(eyePitch),Math.sin(eyeYaw)*Math.cos(eyePitch),Math.sin(eyePitch)];
+    right=normal(cross(forward,[0,0,1]));up=cross(right,forward);
     dist=2.9;target=add(from,multiply(forward,dist));persp=1;
     sy=1.60;sx=sy*aspect;
   }
@@ -417,7 +444,7 @@ canvas.onpointerdown=e=>{
     }
     return;
   }
-  if(mode!=="room"||eye||animating)return;
+  if(mode!=="room"||animating)return;
   drag=[e.pointerId,e.clientX,e.clientY];canvas.setPointerCapture(e.pointerId);
 };
 canvas.onpointermove=e=>{
@@ -425,17 +452,46 @@ canvas.onpointermove=e=>{
     setShift(screenDrag[2]+(e.clientY-screenDrag[1])*screenDrag[3]);return;
   }
   if(!drag||drag[0]!==e.pointerId)return;
-  az+=(drag[1]-e.clientX)*.009;el=clamp(el+(e.clientY-drag[2])*.007,.23,1.44);
+  if(eye){
+    eyeYaw+=(drag[1]-e.clientX)*.006;
+    eyePitch=clamp(eyePitch+(e.clientY-drag[2])*.006,-1.35,1.35);
+  }else{
+    az+=(drag[1]-e.clientX)*.009;el=clamp(el+(e.clientY-drag[2])*.007,.23,1.44);
+  }
   drag=[e.pointerId,e.clientX,e.clientY];draw();
 };
 canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=()=>{drag=null;screenDrag=null;delete canvas.dataset.grab};
 canvas.onwheel=e=>{if(mode==="room"&&!eye){e.preventDefault();zoom=clamp(zoom*Math.exp(-e.deltaY*.001),.67,1.65);draw();}};
 canvas.onkeydown=e=>{
-  if(mode!=="room"||eye)return;
+  if(mode!=="room")return;
+  if(eye){
+    const key=e.key.toLowerCase(),moves={w:[0,.16],s:[0,-.16],a:[-.16,0],d:[.16,0]};
+    if(moves[key])walk(...moves[key]);
+    else if(key==="arrowleft")eyeYaw+=.14;
+    else if(key==="arrowright")eyeYaw-=.14;
+    else if(key==="arrowup")eyePitch=clamp(eyePitch+.12,-1.35,1.35);
+    else if(key==="arrowdown")eyePitch=clamp(eyePitch-.12,-1.35,1.35);
+    else return;
+    e.preventDefault();draw();return;
+  }
   if(e.key==="ArrowLeft")az-=.15;else if(e.key==="ArrowRight")az+=.15;
   else if(e.key==="ArrowUp")el=clamp(el+.1,.23,1.44);else if(e.key==="ArrowDown")el=clamp(el-.1,.23,1.44);else return;
   e.preventDefault();draw();
 };
+// Touch, pointer and keyboard movement share the same bounded camera step.
+for(const button of $("eye-walk").querySelectorAll("[data-walk]")){
+  const [dx,dy]=button.dataset.walk.split(",").map(Number);
+  const step=()=>walk(dx*.12,dy*.12);
+  button.onpointerdown=e=>{
+    if(e.button!==0||walkPointer!==null||!eye)return;
+    e.preventDefault();walkPointer=e.pointerId;button.setPointerCapture(e.pointerId);
+    step();walkDelay=setTimeout(()=>{if(walkPointer!==null)walkTimer=setInterval(step,65);},200);
+  };
+  button.onpointerup=button.onpointercancel=button.onlostpointercapture=e=>{if(e.pointerId===walkPointer)stopWalk();};
+  button.onclick=e=>{if(e.detail===0)step();};
+}
+window.addEventListener("blur",stopWalk);
+document.addEventListener("visibilitychange",()=>{if(document.hidden)stopWalk();});
 // Marching tetrahedra on every other sample of the same precomputed 3D pressure volume.
 const iso=.36, frontMeshes=[mesh([]),mesh([])], frontCache=new Map();
 const corner=[[0,0,0],[1,0,0],[1,1,0],[0,1,0],[0,0,1],[1,0,1],[1,1,1],[0,1,1]];
