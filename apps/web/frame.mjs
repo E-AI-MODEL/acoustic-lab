@@ -43,3 +43,20 @@ if(location.hash==='#camera'&&$('tab-import')){$('tab-import').click();showPane(
 
 // Physical room is the primary editable workspace. The statistical model remains one tab away.
 if($('tab-layout'))$('tab-layout').click();
+
+// Keep the primary task visible; reveal comparison and method tabs only on request.
+// Selected secondary tabs stay visible, including when reached by keyboard.
+const tabList=document.querySelector('.tabs[role=tablist]');
+if(tabList?.querySelector('[data-extra-tab]')){
+ const bar=document.createElement('div');bar.className='frame-tabbar';
+ tabList.before(bar);bar.append(tabList);tabList.id=tabList.id||'acoustic-tablist';
+ const more=document.createElement('button');more.type='button';more.className='frame-more';more.textContent='Meer';more.setAttribute('aria-expanded','false');more.setAttribute('aria-controls',tabList.id);
+ function expand(on){bar.classList.toggle('extras-open',on);more.setAttribute('aria-expanded',String(on));more.textContent=on?'Minder':'Meer';}
+ more.onclick=()=>expand(more.getAttribute('aria-expanded')!=='true');
+ tabList.addEventListener('click',e=>{if(e.target.closest('[role=tab]'))expand(false);});
+ bar.addEventListener('keydown',e=>{if(e.key==='Escape'){expand(false);more.focus();}});
+ bar.append(more);
+}
+// The website mounts the portable workbench under its public landing route.
+const back=document.querySelector('.frame-back');
+if(back&&location.pathname.includes('/tools/science-observatory/labs/akoestiek/app/'))back.href='../';

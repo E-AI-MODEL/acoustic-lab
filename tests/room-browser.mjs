@@ -1,4 +1,5 @@
 import {pane,settings,assertFrame} from './frame-helpers.mjs';
+import {clickTab,revealTab} from './frame-helpers.mjs';
 import assert from 'node:assert/strict';
 import {chromium} from 'playwright';
 import {createServer} from 'node:http';
@@ -32,7 +33,7 @@ try{
    await page.locator('#confirm-material').check();await page.getByRole('button',{name:'Pas materialen toe'}).click();
    const treated=await page.locator('#rt').textContent();assert.equal(treated,'0,71 s');
    await page.screenshot({path:'artifacts/room-'+viewport.width+'.png',fullPage:true});
-   await page.getByRole('tab',{name:'Vergelijken'}).click();const row=page.locator('#compare-rows tr').filter({hasText:'500 Hz'});assert.match(await row.textContent(),/4,29.*0,71.*-3,59/);
+   await clickTab(page,'Vergelijken');const row=page.locator('#compare-rows tr').filter({hasText:'500 Hz'});assert.match(await row.textContent(),/4,29.*0,71.*-3,59/);
    await page.locator('#compare-model').selectOption('eyring');assert.notEqual(await row.textContent(),'500 Hz————');
    await page.screenshot({path:'artifacts/room-compare-'+viewport.width+'.png',fullPage:true});
    await page.getByRole('button',{name:'Terug naar ruimte'}).click();await pane(page,'results');await page.locator('#frequency').selectOption('1000');assert.equal(await page.locator('#rt').textContent(),'—');assert.ok((await page.locator('#result-warning').textContent()).includes('Ontbrekende'));
@@ -46,10 +47,10 @@ try{
    await page.locator('#file').setInputFiles({name:'invalid.json',mimeType:'application/json',buffer:Buffer.from('{}')});await page.locator('#feedback').getByText(/Import niet gelukt/).waitFor();assert.equal(await page.locator('#rt').textContent(),treated);
    await page.locator('#file').setInputFiles({name:'room.json',mimeType:'application/json',buffer:Buffer.from(data)});await page.locator('#feedback').getByText(/Project geïmporteerd/).waitFor();
    await page.getByRole('tab',{name:'Opstelling'}).click();await page.locator('#layout-preset').selectOption('rows');await page.locator('#layout-preset-apply').click();await pane(page,'scene');
-   assert.equal(await page.locator('[data-layout-object]').count(),14);await assertFrame(page);
+   assert.equal(await page.locator('[data-layout-object]').count(),14);assert.equal(await page.locator('[data-preview-object]').count(),14);assert.ok(await page.locator('#layout-preview-map').isVisible());assert.equal(await page.locator('#layout-both').getAttribute('aria-pressed'),'true');await assertFrame(page);
    await page.screenshot({path:'artifacts/layout-plan-'+viewport.width+'.png',fullPage:true});
    await pane(page,'edit');await page.locator('#layout-selection').selectOption('O1');
-   await page.locator('#layout-x').fill('3');await page.locator('#layout-x').press('Tab');assert.equal(await page.locator('#layout-x').inputValue(),'3');
+   const previewBefore=await page.locator('[data-preview-object="O1"]').innerHTML();await page.locator('#layout-x').fill('3');await page.locator('#layout-x').press('Tab');assert.equal(await page.locator('#layout-x').inputValue(),'3');assert.notEqual(await page.locator('[data-preview-object="O1"]').innerHTML(),previewBefore);
    await page.locator('#layout-turn').click();assert.equal(await page.locator('#layout-rotation').inputValue(),'90');
    await page.locator('#layout-copy').click();assert.equal(await page.locator('#layout-count').textContent(),'15 objecten');
    await page.locator('#layout-remove').click();assert.equal(await page.locator('#layout-count').textContent(),'14 objecten');
@@ -63,7 +64,7 @@ try{
    await page.reload();await page.locator('#work-area').waitFor();await page.getByRole('tab',{name:'Opstelling'}).click();assert.equal(await page.locator('#layout-count').textContent(),'14 objecten');assert.equal(await page.locator('#rt').textContent(),treated);
    await settings(page);assert.equal(await page.locator('#setting-snap').inputValue(),'0.25');await page.getByRole('button',{name:'Herstel weergave-instellingen'}).click();await page.getByRole('button',{name:'Sluit instellingen'}).click();
    await settings(page);const layoutDL=page.waitForEvent('download');await page.getByRole('button',{name:'Bewaar bestand'}).click();const layoutSaved=JSON.parse(await readFile(await (await layoutDL).path(),'utf8'));assert.equal(layoutSaved.scene.layout.length,14);
-   await page.getByRole('tab',{name:'Model & bronnen'}).click();assert.ok((await page.locator('#panel-model').textContent()).includes('geen empirische validatie'));await assertFrame(page);
+   await clickTab(page,'Model & bronnen');assert.ok((await page.locator('#panel-model').textContent()).includes('geen empirische validatie'));await assertFrame(page);
    assert.deepEqual(errors,[]);assert.deepEqual(outside,[]);console.log('Room user route passed:',viewport.width);
   }catch(e){console.log('Room failure',viewport.width,await page.locator('#load-status').textContent().catch(()=>''),errors);await page.screenshot({path:'artifacts/room-error-'+viewport.width+'.png',fullPage:true}).catch(()=>{});throw e;}finally{await ctx.close();}
  }

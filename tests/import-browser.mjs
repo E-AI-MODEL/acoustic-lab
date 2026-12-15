@@ -1,4 +1,5 @@
 import {pane,settings,assertFrame} from './frame-helpers.mjs';
+import {clickTab,revealTab} from './frame-helpers.mjs';
 import assert from 'node:assert/strict';
 import {chromium} from 'playwright';
 import {createServer} from 'node:http';
@@ -66,7 +67,7 @@ try{
    await page.getByRole('button',{name:'Bereken schaal'}).click();assert.ok((await page.locator('#calibration-result').textContent()).includes('0,01 m/px'));
    await page.screenshot({path:'artifacts/data-ocr-'+viewport.width+'.png',fullPage:true});
   }
-  await page.getByRole('tab',{name:'Omgevingsdata'}).click();assert.equal(pdokRequests,0);
+  await clickTab(page,'Omgevingsdata');assert.equal(pdokRequests,0);
   await page.getByRole('button',{name:'Haal actuele collecties op'}).click();await page.locator('#pdok-status').getByText(/3 collecties opgehaald/).waitFor();assert.equal(pdokRequests,1);
   await pane(page,'geo');await page.locator('#geo-file').setInputFiles({name:'fixture.geojson',mimeType:'application/geo+json',buffer:Buffer.from(JSON.stringify(polygon))});await page.locator('#geo-status').getByText(/lokaal gelezen/).waitFor();assert.equal(await page.locator('#geo-preview path').count(),1);
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'geometry overflow');await page.screenshot({path:'artifacts/data-geodata-'+viewport.width+'.png',fullPage:true});
