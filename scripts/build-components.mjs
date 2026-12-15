@@ -13,6 +13,7 @@ export async function buildComponents(root,dist){
    head=head.replace('./photo-room.mjs','./photo-room-component.mjs').replace('./layout-app.mjs','./layout-app-component.mjs');
    body=replace(body,'mountLayout({getProject','mountLayout({scope,getProject');
    body=replace(body,'mountPhotoRoom({getProject','mountPhotoRoom({scope,getProject');
+   body=replace(body,"$(t.getAttribute('aria-controls')).hidden=!on;","$(t.getAttribute('aria-controls')).hidden=options.integrated&&t.id==='tab-layout'?false:!on;");
    body+="\nreturn {getProject:()=>project,tab,refreshMaterials:()=>{loadUsers();if(project)renderEditor();}};\n";
   }
   if(name==='data-app'){
