@@ -178,9 +178,10 @@ nav.modes button,nav.modes #sound:not(:disabled),.app[data-wave=yes] nav.modes #
   aside{gap:3px}.workspace-panel.wavebar{gap:2px}.wavebar .controls button{min-height:29px;font-size:10px;padding:2px 5px}
 }
 @media(max-width:360px){footer nav.modes button,footer nav.modes #sound:not(:disabled),.app[data-wave=yes] footer nav.modes #sound{font-size:11px;gap:4px}footer nav.modes button:last-child,footer nav.modes #sound:not(:disabled),.app[data-wave=yes] footer nav.modes #sound{flex:1.26}}
+.atelier-identity,.atelier-actions{display:flex;align-items:center;gap:12px;min-width:0}.atelier-actions{justify-content:flex-end;flex-wrap:wrap}.atelier-back,.atelier-link{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:5px 9px;border:1px solid #bdb2a4;border-radius:4px;color:var(--ink);font-weight:650;font-size:12px;text-decoration:none;white-space:nowrap}.atelier-link{background:#26333a;color:#fff}.atelier-size{font-size:12px;color:var(--quiet)}.atelier-back:focus-visible,.atelier-link:focus-visible{outline:2px solid #884c36;outline-offset:2px}.atelier-identity h1{font-size:clamp(24px,3vw,40px)}@media(max-width:600px){.atelier-identity,.atelier-actions{gap:6px}.atelier-size{display:none}.atelier-identity .kicker{font-size:9px}.atelier-identity h1{font-size:22px}.atelier-back,.atelier-link{min-height:36px;font-size:11px;padding:3px 6px}}@media(max-height:500px){.atelier-size,.atelier-identity .kicker{display:none}.atelier-identity h1{font-size:20px}.atelier-back,.atelier-link{min-height:32px}.app>header{padding-bottom:3px}}
 </style>
 <main class="app">
-<header><div><div class="kicker">Acoustic Lab · 01</div><h1>Lokaalatelier</h1></div><div class="headerRight"><strong>8 × 6 × 3 m</strong><span>Proeflokaal voor akoestiek</span></div></header>
+<header><div class="atelier-identity"><a class="atelier-back" href="./home.html" aria-label="Terug naar Acoustic Lab">← Terug</a><div><div class="kicker">Acoustic Lab</div><h1>Lokaalatelier</h1></div></div><div class="atelier-actions"><span class="atelier-size">8 × 6 × 3 m · Proeflokaal</span><a class="atelier-link" href="./room.html">Eigen ruimte</a></div></header>
 <section class="stage">
 <figure id="view-sheet" aria-label="Proeflokaal met verplaatsbaar scherm"><div id="stage">
 <svg class="fallback" id="fallback" viewBox="0 0 800 600" aria-label="Plattegrond; 3D vereist WebGL 2"></svg>
@@ -250,5 +251,5 @@ nav.modes button,nav.modes #sound:not(:disabled),.app[data-wave=yes] nav.modes #
 <script type="text/plain" id="data">__WAVE__</script>
 <script type="text/plain" id="wasm">__WASM__</script>
 <script type="text/plain" id="worker">__WORKER__</script>
-<script>document.getElementById("model").onclick=()=>document.getElementById("model-dialog").showModal();</script><script>__ENGINE__</script>
+<script>document.getElementById("model").onclick=()=>document.getElementById("model-dialog").showModal();if(location.pathname.includes("/tools/science-observatory/labs/akoestiek/app/"))document.querySelector(".atelier-back").href="../";</script><script>__ENGINE__</script>
 </html>

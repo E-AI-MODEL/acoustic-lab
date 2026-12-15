@@ -58,6 +58,9 @@ first=[next(i for i,v in enumerate(t["pressure"]) if abs(v)>level) for t in poin
 assert np.allclose(np.array(first)*report["frame_dt_s"]*1000,report["arrival_threshold_ms_A_B"],rtol=0,atol=1e-9)
 receiver={"traces":point_traces,"sample_ms":report["frame_dt_s"]*1000,"threshold":level,"arrival_indices":first}
 packed=b"".join((a+127).astype(np.uint8).tobytes() for a in shapes)
+# The packed pressure field in the previously delivered atelier is an independent
+# historical byte-level reference, not a new rendering or an invented wave layer.
+assert hashlib.sha256(packed).hexdigest()=="5d94fbb2a112e1b814d6449746a3f744ae4e453b82a69ecb96c2d862e05eeb46", "Pressure field differs from delivered atelier"
 base_solver=solver(parts[0],plan)
 panel_triangles=[i for i,p in enumerate([p["id"] for p in parts[0] for _ in p["triangles"]]) if p=="panel"]
 assert len(panel_triangles)==12
