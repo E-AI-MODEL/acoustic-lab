@@ -36,3 +36,42 @@
 @media(max-height:500px){#acoustic-product{gap:4px}.product-header{min-height:34px;padding-bottom:2px}.product-brand h1{font-size:19px}.product-icon{height:34px;min-height:34px;max-height:34px}
 #acoustic-product footer nav.modes button,.quick-actions button{min-height:30px}
 }
+
+/* Prevent intrinsic grid widths from widening the screen. Every control stays
+   in its own cell, including the disabled wave state and the long listen label. */
+#acoustic-product{width:100%;min-width:0;grid-template-columns:minmax(0,1fr)}
+#acoustic-product>header,#acoustic-product>section,#acoustic-product>footer{min-width:0;max-width:100%}
+#acoustic-product footer nav.modes button,
+#acoustic-product footer nav.modes #sound:not(:disabled),
+#acoustic-product[data-wave=yes] footer nav.modes #sound{
+ gap:4px;min-width:0;padding:4px 5px;white-space:normal;
+}
+#acoustic-product nav.modes button span{min-width:0;overflow-wrap:normal}
+@media(max-width:760px){
+ #acoustic-product footer nav.modes button,
+ #acoustic-product footer nav.modes #sound:not(:disabled),
+ #acoustic-product[data-wave=yes] footer nav.modes #sound{
+ flex-direction:column;gap:3px;padding:4px 1px;font-size:11px;min-height:43px;line-height:1.15;
+ }
+ #acoustic-product .product-brand{flex:1}
+ #acoustic-product .product-actions{flex:0 0 auto}
+ #acoustic-product .product-brand h1{font-size:clamp(17px,5vw,21px)}
+ #scene-select{padding:3px 6px}
+ #acoustic-product #room-panel{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:7px}
+ #acoustic-product #presets{min-width:0}
+ #acoustic-product #presets .pills button{white-space:normal;padding:3px 4px;line-height:1.1}
+ #acoustic-product .adjust{grid-template-columns:32px minmax(0,1fr) 32px;min-width:0;gap:3px}
+ #acoustic-product .adjust button{min-width:0;padding:2px}
+ #acoustic-product .adjust label{font-size:11px;white-space:normal;min-width:0}
+ #acoustic-product .adjust output{font-size:11px;min-width:0;white-space:nowrap;justify-self:end}
+ #acoustic-product .adjust input{min-width:0}
+}
+@media(max-width:360px){
+ #acoustic-product .product-brand h1{font-size:18px}
+ #acoustic-product .product-icon{width:32px;min-width:32px;max-width:32px;height:36px;padding:6px}
+ #acoustic-product #scene-select{font-size:11px}
+ #acoustic-product #room-panel{grid-template-columns:minmax(0,1fr);gap:5px}
+ #acoustic-product #room-panel #presets .pills button{min-height:30px}
+ #acoustic-product #room-panel .adjust button{min-height:32px}
+ #acoustic-product .adjust{grid-template-columns:36px minmax(0,1fr) 44px}
+}

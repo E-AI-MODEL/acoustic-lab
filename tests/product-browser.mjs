@@ -22,6 +22,48 @@ try{
   const check=async()=>{
    const q=await p.evaluate(()=>{const a=document.getElementById('acoustic-product'),r=a.querySelector('footer').getBoundingClientRect(),b=document.getElementById('product-back').getBoundingClientRect(),icon=document.querySelector('#product-back svg').getBoundingClientRect();return {w:innerWidth,h:innerHeight,full:document.documentElement.scrollHeight,wide:document.documentElement.scrollWidth,footer:r.bottom,back:b.width,icon:icon.width,visible:[...a.querySelectorAll('#reference-stage,#project-stage')].filter(s=>!s.hidden).length};});
    assert.ok(q.full<=q.h+1&&q.wide<=q.w+1&&q.footer<=q.h+1&&q.back<=40.5&&q.icon<=21.5&&q.visible===1,JSON.stringify(q));
+   // Test actual control and text bounds: hiding document overflow is not sufficient.
+   const violations=await p.evaluate(()=>{
+    const failures=[],rect=e=>e.getBoundingClientRect();
+    const within=(a,b)=>a.left>=b.left-1&&a.right<=b.right+1&&a.top>=b.top-1&&a.bottom<=b.bottom+1;
+    const overlaps=(a,b)=>Math.min(a.right,b.right)-Math.max(a.left,b.left)>1&&Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>1;
+    const visible=e=>e.getClientRects().length>0&&getComputedStyle(e).visibility!=='hidden';
+    const viewport={left:0,top:0,right:innerWidth,bottom:innerHeight};
+    const checkGroup=(elements,bounds)=>{
+     const items=[...elements].filter(visible);
+     for(const e of items){
+      const box=rect(e);
+      if(!within(box,bounds))failures.push((e.id||e.textContent)+' outside group: '+JSON.stringify(box.toJSON()));
+      for(const node of e.querySelectorAll('span,svg')){
+       if(!visible(node))continue;
+       if(!within(rect(node),box))failures.push((e.id||e.textContent)+' clipped child');
+      }
+      const walker=document.createTreeWalker(e,NodeFilter.SHOW_TEXT);
+      for(let node=walker.nextNode();node;node=walker.nextNode()){
+       if(!node.textContent.trim()||!visible(node.parentElement))continue;
+       const range=document.createRange();range.selectNodeContents(node);
+       for(const r of range.getClientRects())if(!within(r,box))failures.push((e.id||e.textContent)+' clipped text: '+node.textContent);
+      }
+     }
+     for(let i=0;i<items.length;i++)for(let j=i+1;j<items.length;j++)if(overlaps(rect(items[i]),rect(items[j])))failures.push((items[i].id||items[i].textContent)+' overlaps '+(items[j].id||items[j].textContent));
+    };
+    checkGroup(document.querySelectorAll('.product-header h1,.product-header button,#product-back'),viewport);
+    const footer=document.querySelector('#acoustic-product footer');
+    checkGroup(footer.querySelectorAll('button'),rect(footer));
+    const roomPanel=document.getElementById('room-panel');
+    if(visible(roomPanel)){
+     checkGroup(roomPanel.querySelectorAll('#a,#b,#less,#more,#offset,#offset-m,.adjust label'),rect(roomPanel));
+    }
+    const host=document.querySelector('[data-kind=room]');
+    if(visible(host)){
+     const root=host.shadowRoot;
+     for(const selector of ['.layout-toolbar','.layout-stage .view-switch','.pane-nav']){
+      for(const group of root.querySelectorAll(selector))if(visible(group))checkGroup(group.querySelectorAll('button,select'),rect(host));
+     }
+    }
+    return failures;
+   });
+   assert.deepEqual(violations,[],'Visible controls must fit without overlapping');
    assert.equal(p.url(),base+'product.html');
   };
   await check();

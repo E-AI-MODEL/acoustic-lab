@@ -48,3 +48,12 @@ input:not([type=checkbox]):not([type=radio]),select,textarea,.settings-field sel
 :host([data-kind=room]) .app-frame .layout-stage .panel-top h2{display:none}
 :host([data-kind=room]) .app-frame .layout-stage .layout-note{margin:0;padding:2px 6px;font-size:10px}
 :host([data-kind=room]) .app-frame .layout-toolbar{justify-content:space-between}
+
+/* Keep the chosen view legible in the shared atelier palette. */
+:host([data-kind=room]) .app-frame .layout-stage .view-switch button[aria-pressed=true]{background:#dfece4;border-color:#789583;color:#244a3a}
+:host([data-kind=room]) .app-frame .layout-toolbar{min-width:0;max-width:100%}
+@media(max-width:560px){
+ :host([data-kind=room]) .app-frame .layout-toolbar{grid-template-columns:minmax(0,1fr) 36px}
+ :host([data-kind=room]) .app-frame .layout-preset{min-width:0}
+ :host([data-kind=room]) .app-frame .layout-preset select{min-width:0;width:100%}
+}
