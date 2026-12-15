@@ -12,11 +12,15 @@ export function mountPhotoRoom({getProject,onApply}){
  const current=()=>photos[index];
  const say=s=>$('photo-status').textContent=s;
  const safe=fn=>{try{fn();}catch(e){say(e.message);}render();};
+ const invalidate=()=>{$('photo-confirm').checked=false;};
+ const isReady=()=>!!dim&&photos.some(p=>p.calibration)&&objects.every(e=>e.photo.calibration&&e.photo.check)&&photos.filter(p=>p.calibration).every(p=>p.check);
+ function jump(id){$(id).scrollIntoView({block:'start',behavior:'instant'});}
+ for(const b of dialog.querySelectorAll('[data-photo-jump]'))b.onclick=()=>jump(b.dataset.photoJump);
  function clearPhotos(){serial++;worker?.terminate();worker=null;busy=false;photos=[];index=-1;objects=[];pending=[];mode='anchors';$('photo-confirm').checked=false;}
  function saveDim(){
   const next=validatePhotoLayout(dimensions(),[]).dimensions;
   if(dim&&JSON.stringify(dim)!==JSON.stringify(next)&&(photos.length||objects.length)){if(!confirm('Ruimtematen wijzigen? De fotokalibraties en conceptobjecten worden gewist.'))return;clearPhotos();}
-  dim=next;say('Ruimtematen vastgelegd. Open een foto met zichtbare vloerpunten.');
+  dim=next;invalidate();say('Ruimtematen vastgelegd. Open een foto met zichtbare vloerpunten.');
  }
  function setMode(m){mode=m;pending=[];$('photo-mode').value=m;}
  function selectPhoto(i){
@@ -40,7 +44,7 @@ export function mountPhotoRoom({getProject,onApply}){
     }finally{bitmap.close();}
    }catch(e){errors.push(file.name+': '+e.message);}
   }
-  if(job!==serial)return;busy=false;if(added)selectPhoto(photos.length-added);say(added+' foto(s) toegevoegd. '+errors.join(' '));render();
+  if(job!==serial)return;busy=false;if(added){invalidate();selectPhoto(photos.length-added);}say(added+' foto(s) toegevoegd. '+errors.join(' '));render();
  }
  function draw(){
   const p=current();if(!p){canvas.width=640;canvas.height=300;ctx.fillStyle='#081421';ctx.fillRect(0,0,640,300);ctx.fillStyle='#a9bfce';ctx.font='16px system-ui';ctx.fillText('Open een foto van de vloer',20,35);return;}
@@ -69,8 +73,10 @@ export function mountPhotoRoom({getProject,onApply}){
   $('photo-point-label').textContent=!p?'Geen foto':mode==='anchors'?'Vloerpunten '+p.anchors.length+'/4 · A, B, C, D':mode==='object'?'Voetafdruk '+pending.length+'/3 · A, B, C':'Controlepunten '+pending.length+'/2';
   $('photo-count').textContent=photos.length+'/8 foto’s · '+photos.filter(x=>x.calibration).length+' gekalibreerd';
   $('photo-check-result').textContent=p?.check?'Controle: '+fmt(p.check.estimated)+' m uit foto; gemeten '+fmt(p.check.known)+' m; verschil '+fmt(p.check.errorMeters)+' m.':'Nog geen onafhankelijke controlemaat.';
-  $('photo-object-list').replaceChildren(...objects.map(entry=>{const o=entry.object,li=label('li',o.id+' · '+TYPES[o.type].label+' · '+fmt(o.w)+' × '+fmt(o.d)+' × '+fmt(o.h)+' m'),b=label('button','Verwijder');b.type='button';b.setAttribute('aria-label','Verwijder '+o.id);b.onclick=()=>safe(()=>{objects=objects.filter(e=>e!==entry);say('Object verwijderd.');});li.append(b);return li;}));
-  $('photo-apply').disabled=busy||!dim||!photos.some(x=>x.calibration)||!$('photo-confirm').checked;
+  $('photo-object-list').replaceChildren(...objects.map(entry=>{const o=entry.object,li=label('li',o.id+' · '+TYPES[o.type].label+' · '+fmt(o.w)+' × '+fmt(o.d)+' × '+fmt(o.h)+' m'),b=label('button','Verwijder');b.type='button';b.setAttribute('aria-label','Verwijder '+o.id);b.onclick=()=>safe(()=>{objects=objects.filter(e=>e!==entry);invalidate();say('Object verwijderd.');});li.append(b);return li;}));
+  $('photo-apply').disabled=busy||!isReady()||!$('photo-confirm').checked;
+  $('photo-ready').textContent=isReady()?'Elke gekalibreerde foto heeft een controleafstand. Beoordeel de afwijkingen zelf.':'Controleer eerst een onafhankelijke vloerafstand per gekalibreerde foto.';
+  $('photo-clear').disabled=!photos.length&&!busy;
   $('photo-report').disabled=!dim||!photos.some(x=>x.calibration);
   draw();drawPlan();
  }
@@ -95,12 +101,13 @@ export function mountPhotoRoom({getProject,onApply}){
  $('photo-add-point').onclick=()=>safe(()=>addPoint({x:finiteInput('photo-px')/100,y:finiteInput('photo-py')/100}));
  $('photo-undo-point').onclick=()=>safe(()=>{if(mode==='anchors')current().anchors.pop();else pending.pop();say('Laatste punt verwijderd.');});
  $('photo-mode').onchange=e=>safe(()=>setMode(e.target.value));
- $('photo-calibrate').onclick=()=>safe(()=>{const p=current(),ref=reference(),cal=calibrationWithSign(p.anchors,ref,dim);p.calibration=cal;p.ref=ref;setMode('object');say('Perspectiefcorrectie berekend. Controleer een onafhankelijke vloerafstand voordat je de maten vertrouwt.');});
- $('photo-reset-cal').onclick=()=>safe(()=>{const p=current();if(objects.some(e=>e.photo===p)&&!confirm('Ook de conceptobjecten van deze foto verwijderen?'))return;objects=objects.filter(e=>e.photo!==p);p.anchors=[];p.calibration=null;p.check=null;setMode('anchors');say('Kalibratie en bijbehorende conceptobjecten gewist.');});
- $('photo-add-object').onclick=()=>safe(()=>{const p=current(),result=objectFromFootprint({calibration:p.calibration,points:pending,type:$('photo-type').value,height:finiteInput('photo-object-height'),dimensions:dim,layout:objects.map(e=>e.object)});objects.push({...result,photo:p,points:pending.map(x=>({...x})),calibration:p.calibration,anchors:p.anchors.map(x=>({...x}))});pending=[];say('Object toegevoegd. Rechthoekcorrectie: '+fmt(result.adjustmentMeters)+' m. Controleer de plattegrond.');});
- $('photo-check-distance').onclick=()=>safe(()=>{const p=current();p.check={...checkDistance(p.calibration,pending,finiteInput('photo-known')),points:pending.map(x=>({...x}))};pending=[];say('Onafhankelijke afstandscontrole berekend.');});
+ $('photo-calibrate').onclick=()=>safe(()=>{const p=current(),ref=reference(),cal=calibrationWithSign(p.anchors,ref,dim);p.calibration=cal;p.ref=ref;invalidate();setMode('check');say('Perspectiefcorrectie berekend. Controleer een onafhankelijke vloerafstand voordat je de maten vertrouwt.');});
+ $('photo-reset-cal').onclick=()=>safe(()=>{const p=current();if(objects.some(e=>e.photo===p)&&!confirm('Ook de conceptobjecten van deze foto verwijderen?'))return;objects=objects.filter(e=>e.photo!==p);p.anchors=[];p.calibration=null;p.check=null;invalidate();setMode('anchors');say('Kalibratie en bijbehorende conceptobjecten gewist.');});
+ $('photo-add-object').onclick=()=>safe(()=>{if(objects.length>=100)throw Error('Maximaal 100 objecten.');const p=current(),result=objectFromFootprint({calibration:p.calibration,points:pending,type:$('photo-type').value,height:finiteInput('photo-object-height'),dimensions:dim,layout:objects.map(e=>e.object)});objects.push({...result,photo:p,points:pending.map(x=>({...x})),calibration:p.calibration,anchors:p.anchors.map(x=>({...x}))});pending=[];invalidate();say('Object toegevoegd. Rechthoekcorrectie: '+fmt(result.adjustmentMeters)+' m. Controleer de plattegrond.');});
+ $('photo-check-distance').onclick=()=>safe(()=>{const p=current();p.check={...checkDistance(p.calibration,pending,finiteInput('photo-known')),points:pending.map(x=>({...x}))};pending=[];invalidate();say('Onafhankelijke afstandscontrole berekend. Beoordeel de afwijking vóór je verdergaat.');});
  $('photo-confirm').onchange=render;
- $('photo-apply').onclick=()=>safe(()=>{const data=validatePhotoLayout(dim,objects.map(e=>e.object));if(!photos.some(p=>p.calibration)||!$('photo-confirm').checked)throw Error('Kalibreer een foto en bevestig het gebruik van de bestaande materialen.');if(!confirm('Vervang de huidige afmetingen en objecten? De referentie wordt gewist; de huidige oppervlaktematerialen blijven behouden.'))return;onApply(data);dialog.close();say('Geometrie geplaatst in de 2D/3D-editor.');});
+ $('photo-clear').onclick=()=>safe(()=>{if(!confirm('Alle foto’s en niet-toegepaste conceptobjecten wissen?'))return;clearPhotos();say('Foto’s en conceptobjecten gewist.');});
+ $('photo-apply').onclick=()=>safe(()=>{const data=validatePhotoLayout(dim,objects.map(e=>e.object));if(!isReady()||!$('photo-confirm').checked)throw Error('Controleer elke gekalibreerde foto en bevestig de geometrie en materialen opnieuw.');if(!confirm('Vervang de huidige afmetingen en objecten? De referentie wordt gewist; de huidige oppervlaktematerialen blijven behouden.'))return;onApply(data);clearPhotos();dialog.close();say('Geometrie geplaatst in de 2D/3D-editor.');});
  $('photo-report').onclick=()=>safe(()=>{const report={schemaVersion:1,method:'confirmed-planar-homography@1',dimensions:dim,photos:photos.map((p,i)=>({index:i+1,name:p.name,anchors:p.anchors,reference:p.ref,calibration:p.calibration,check:p.check})),objects:objects.map(e=>({object:e.object,photo:photos.indexOf(e.photo)+1,points:e.points,anchors:e.anchors,calibration:e.calibration,angle:e.angle,adjustmentMeters:e.adjustmentMeters})),limitations:['User-measured room and object heights','Only points on the same flat floor; no automatic semantic recognition','No empirical accuracy claim','No object acoustics in statistical room model']};const url=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download='acoustic-photo-geometrie.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);say('Controleverslag aangeboden als JSON.');});
  render();
 }
