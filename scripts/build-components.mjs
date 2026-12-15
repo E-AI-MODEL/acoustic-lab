@@ -21,6 +21,7 @@ export async function buildComponents(root,dist){
    body=replace(body,"$('doc-status').textContent='Afbeelding lokaal geopend. Gebruik OCR of ijk een maatlijn.';","$('doc-status').textContent='Afbeelding lokaal geopend. Gebruik OCR of ijk een maatlijn.';if(options.autoOCR)await recognize();");
    body=replace(body,"$('ocr').onclick=()=>task(async()=>{","async function recognize(){");
    body=replace(body,"Controleer het origineel.';});","Controleer het origineel.';if(options.autoOCR){$('scan-text').onclick();scope.dispatchEvent(new CustomEvent('acoustic:show-pane',{detail:{panel:'panel-import',pane:'review'}}));}}\n$('ocr').onclick=()=>task(recognize);");
+   body=replace(body,"$('doc-status').textContent='Tekstbestand geopend.';","$('doc-status').textContent='Tekstbestand geopend.';if(options.autoOCR){$('scan-text').onclick();scope.dispatchEvent(new CustomEvent('acoustic:show-pane',{detail:{panel:'panel-import',pane:'review'}}));}");
    body+="\nreturn {tab};\n";
   }
   if(name==='frame')body=replace(body,"document.documentElement.classList.toggle('large-controls',prefs.large)","(scope.querySelector('.app-frame')||document.documentElement).classList.toggle('large-controls',prefs.large)");

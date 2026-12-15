@@ -4,7 +4,7 @@ import {createServer} from 'node:http';
 import {readFile,mkdir} from 'node:fs/promises';
 import {resolve,extname,sep} from 'node:path';
 const root=resolve('dist'),types={'.html':'text/html; charset=utf-8','.css':'text/css','.mjs':'text/javascript','.json':'application/json','.js':'text/javascript','.wasm':'application/wasm'};
-const server=createServer(async(req,res)=>{try{const path=resolve(root,'.'+new URL(req.url,'http://localhost').pathname);if(!path.startsWith(root+sep))throw Error('invalid path');res.writeHead(200,{'Content-Type':types[extname(path)]||'application/octet-stream'});res.end(await readFile(path));}catch{res.end();}});
+const server=createServer(async(req,res)=>{try{const path=resolve(root,'.'+new URL(req.url,'http://localhost').pathname);if(!path.startsWith(root+sep))throw Error('invalid path');const bytes=await readFile(path);res.writeHead(200,{'Content-Type':types[extname(path)]||'application/octet-stream'});res.end(bytes);}catch{res.writeHead(404);res.end('Not found');}});
 await new Promise(r=>server.listen(0,'127.0.0.1',r));const base='http://127.0.0.1:'+server.address().port+'/';
 let browser;
 try{
@@ -35,6 +35,16 @@ try{
   await p.locator('#product-materials').click();await p.locator('#integrated-material-dialog').waitFor({state:'visible'});assert.ok(await p.locator('#base-material').count());await p.locator('#integrated-material-dialog form button').click();
   const chooser=p.waitForEvent('filechooser');await p.locator('#product-ocr').click();const fc=await chooser;await fc.setFiles({name:'material.txt',mimeType:'text/plain',buffer:Buffer.from('125 Hz 0,25\n250 Hz 0,50')});
   await p.waitForFunction(()=>document.querySelector('[data-kind=data]').shadowRoot.getElementById('raw-text').value.includes('125 Hz'));
+  await p.waitForFunction(()=>document.querySelector('[data-kind=data]').shadowRoot.getElementById('alpha-125').value==='0,25');
+  if(viewport.width===1440){
+   const png=await p.evaluate(()=>{const c=document.createElement('canvas');c.width=1400;c.height=500;const g=c.getContext('2d');g.fillStyle='white';g.fillRect(0,0,c.width,c.height);g.fillStyle='black';g.font='72px Arial';g.fillText('125 Hz 0.25',90,150);g.fillText('250 Hz 0.50',90,275);return c.toDataURL('image/png').split(',')[1];});
+   await p.evaluate(()=>document.querySelector('[data-kind=data]').shadowRoot.getElementById('ocr-language').value='eng');
+   const imageChooser=p.waitForEvent('filechooser');await p.locator('#product-data-dialog>div form button').click();await p.locator('#product-ocr').click();await (await imageChooser).setFiles({name:'fixture.png',mimeType:'image/png',buffer:Buffer.from(png,'base64')});
+   await p.locator('#doc-status').getByText(/OCR voltooid/).waitFor({timeout:120000,state:'attached'});
+   assert.match(await p.locator('#raw-text').inputValue(),/125\s+Hz\s+0[.,]25/i);
+   assert.equal(await p.locator('#alpha-125').inputValue(),'0,25');
+   assert.match(await p.locator('#material-method').inputValue(),/OEM 0/);
+  }
   await p.locator('#product-data-dialog>div form button').click();
   await p.locator('#scene-select').click();await p.locator('#scene-reference').click();await check();
   assert.ok(await p.locator('#listen-tab').isEnabled());assert.deepEqual(errors,[]);assert.deepEqual(external,[]);

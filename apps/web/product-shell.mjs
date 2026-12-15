@@ -82,9 +82,9 @@ $('product-model').onclick=()=>{close('product-tools-dialog');if(active==='refer
 $('product-project-settings').onclick=()=>{close('product-tools-dialog');if(!room)return;select('project');room.root.getElementById('settings-dialog').showModal();};
 $('product-library').onclick=guarded(async()=>{close('product-tools-dialog');await openData('tab-materials');});
 $('product-ocr').onclick=directOCR;
-$('product-photo').onclick=()=>{if(!room)return;select('project');room.root.getElementById('photo-open').click();};
+$('product-photo').onclick=()=>{if(!room)return;select('project');room.root.getElementById('photo-current-dim').click();room.root.getElementById('photo-open').click();};
 $('product-materials').onclick=()=>{if(!room)return;if(active==='reference'){select('project');msg('Mijn ruimte · het proeflokaal blijft bewaard.');}room.api.refreshMaterials();room.api.tab('tab-lab');room.dialog.showModal();};
-$('room-tab').addEventListener('click',()=>{if(active==='project'){room?.api.tab('tab-layout');syncMode();}});
+$('room-tab').addEventListener('click',e=>{if(active==='project'){e.stopImmediatePropagation();room?.api.tab('tab-layout');syncMode();}},true);
 $('product-data-dialog').addEventListener('close',()=>room?.api.refreshMaterials());
 async function proof(kind){
  let p=proofs.get(kind);
