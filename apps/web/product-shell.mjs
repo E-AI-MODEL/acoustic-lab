@@ -39,6 +39,7 @@ async function mount(host,kind){
   root.querySelector('a[href="./data.html"]').onclick=e=>{e.preventDefault();openData('tab-materials');};
   // Every surface edit and photo import still writes the same original project.
   root.getElementById('layout-3d').click();
+  root.getElementById('photo-current-dim').click();
  }
  return {root,holder,api,dialog};
 }
@@ -82,7 +83,7 @@ $('product-project-settings').onclick=()=>{close('product-tools-dialog');if(!roo
 $('product-library').onclick=guarded(async()=>{close('product-tools-dialog');await openData('tab-materials');});
 $('product-ocr').onclick=directOCR;
 $('product-photo').onclick=()=>{if(!room)return;select('project');room.root.getElementById('photo-open').click();};
-$('product-materials').onclick=()=>{if(!room)return;if(active==='reference'){show('product-scene-dialog');msg('Kies Mijn ruimte om materialen te wijzigen. Het doorgerekende proeflokaal blijft behouden.');return;}room.api.refreshMaterials();room.api.tab('tab-lab');room.dialog.showModal();};
+$('product-materials').onclick=()=>{if(!room)return;if(active==='reference'){select('project');msg('Mijn ruimte · het proeflokaal blijft bewaard.');}room.api.refreshMaterials();room.api.tab('tab-lab');room.dialog.showModal();};
 $('room-tab').addEventListener('click',()=>{if(active==='project'){room?.api.tab('tab-layout');syncMode();}});
 $('product-data-dialog').addEventListener('close',()=>room?.api.refreshMaterials());
 async function proof(kind){

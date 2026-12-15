@@ -17,10 +17,10 @@ export async function buildComponents(root,dist){
    body+="\nreturn {getProject:()=>project,tab,refreshMaterials:()=>{loadUsers();if(project)renderEditor();}};\n";
   }
   if(name==='data-app'){
-   body=replace(body,"await readPage();}\n else if","await readPage();if(options.autoOCR&&!$('raw-text').value.trim()){await renderPage();await recognize();}}\n else if");
+   body=replace(body,"await readPage();}\n else if","await readPage();if(options.autoOCR){if(!$('raw-text').value.trim()){await renderPage();await recognize();}else{$('scan-text').onclick();scope.dispatchEvent(new CustomEvent('acoustic:show-pane',{detail:{panel:'panel-import',pane:'review'}}));}}}\n else if");
    body=replace(body,"$('doc-status').textContent='Afbeelding lokaal geopend. Gebruik OCR of ijk een maatlijn.';","$('doc-status').textContent='Afbeelding lokaal geopend. Gebruik OCR of ijk een maatlijn.';if(options.autoOCR)await recognize();");
    body=replace(body,"$('ocr').onclick=()=>task(async()=>{","async function recognize(){");
-   body=replace(body,"Controleer het origineel.';});","Controleer het origineel.';if(options.autoOCR)scope.dispatchEvent(new CustomEvent('acoustic:show-pane',{detail:{panel:'panel-import',pane:'review'}}));}\n$('ocr').onclick=()=>task(recognize);");
+   body=replace(body,"Controleer het origineel.';});","Controleer het origineel.';if(options.autoOCR){$('scan-text').onclick();scope.dispatchEvent(new CustomEvent('acoustic:show-pane',{detail:{panel:'panel-import',pane:'review'}}));}}\n$('ocr').onclick=()=>task(recognize);");
    body+="\nreturn {tab};\n";
   }
   if(name==='frame')body=replace(body,"document.documentElement.classList.toggle('large-controls',prefs.large)","(scope.querySelector('.app-frame')||document.documentElement).classList.toggle('large-controls',prefs.large)");
