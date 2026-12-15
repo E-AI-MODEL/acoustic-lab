@@ -90,3 +90,37 @@ body.app-frame{height:100vh;height:100dvh;display:grid;grid-template-rows:auto m
 @media(max-width:920px) and (orientation:landscape){.layout-views{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:minmax(0,1fr)}.layout-views[data-view=plan],.layout-views[data-view="3d"]{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:560px){.frame-identity{gap:6px}.frame-identity .brand svg,.frame-identity .brand span{display:none}.frame-back{width:44px;padding:5px}.frame-back span{display:none}.frame-actions{gap:4px}.frame-more{min-height:38px!important}.app-frame .frame-tabbar .tabs button{font-size:12px}.app-frame .layout-stage .panel-top{padding:5px 8px}.app-frame .layout-stage .panel-top h2{font-size:14px}.app-frame .layout-stage .panel-top .eyebrow{display:none}.app-frame .layout-stage .layout-note{font-size:10px;padding:3px 8px}.layout-views{gap:4px;padding:3px 5px}.layout-view-label{font-size:11px;padding:2px 5px}.app-frame .layout-stage .layout-selection-summary{padding:2px 8px;font-size:11px}.app-frame .layout-stage .layout-selection-summary button{min-height:30px}}
 @media(max-height:500px){.app-frame .layout-stage .panel-top .eyebrow,.app-frame .layout-stage .layout-note{display:none}.app-frame .layout-stage #layout-yaw-label{min-height:20px}.app-frame .layout-stage .layout-selection-summary{padding:1px 6px}.app-frame .layout-stage .panel-top{padding:3px 6px}.app-frame .layout-stage .panel-top h2{font-size:13px}.app-frame .layout-toolbar button{min-height:30px}.app-frame .frame-tabbar .frame-more{min-height:32px}.layout-view-label{font-size:10px;padding:1px 4px}}
+
+/* Mobile dual view is a rendering workspace, not a strip of clipped thumbnails. */
+.compact-label{display:none}
+.app-frame .layout-stage .layout-viewport #layout-map,.app-frame .layout-stage .layout-viewport #layout-preview-map{flex:1 1 0;min-height:0;height:0;width:100%;max-height:none}
+@media(min-width:921px){.app-frame .layout-workspace{grid-template-columns:minmax(0,1fr) minmax(280px,345px)}}
+@media(max-width:560px),(max-height:500px){
+ .app-frame:has(#panel-layout:not([hidden])) .intro{display:none}
+ .app-frame .layout-toolbar{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:4px;align-items:center}
+ .app-frame .layout-preset{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px;min-width:0}
+ .app-frame .layout-preset label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;display:block}
+ .app-frame .layout-preset select{min-width:0;width:100%;max-width:100%;padding:4px;font-size:12px}
+ .app-frame .layout-toolbar button{min-height:36px;padding:4px 8px;font-size:12px}
+ .app-frame #layout-undo{width:36px;padding:4px;font-size:17px}
+ .app-frame #photo-open{min-width:54px}
+ .app-frame .layout-toolbar .wide-label,.app-frame .layout-note .wide-label{display:none}
+ .app-frame .layout-toolbar .compact-label,.app-frame .layout-note .compact-label{display:inline}
+ .app-frame .layout-stage .panel-top h2{display:none}
+ .app-frame .layout-stage .panel-top{justify-content:flex-end;min-height:0;padding:3px 6px}
+ .app-frame .layout-stage .view-switch{flex:1;justify-content:space-between}
+ .app-frame .layout-stage .view-switch button{flex:1;min-height:32px}
+ .app-frame .layout-stage .layout-selection-summary{display:none}
+ .app-frame .layout-stage .layout-note{display:block;font-size:11px;padding:2px 6px}
+ .app-frame .layout-stage #layout-yaw-label{font-size:11px;min-height:22px}
+ .app-frame .layout-stage #layout-yaw{min-height:20px;margin:0}
+ .layout-view-label{padding:1px 5px}
+}
+@media(max-height:500px) and (orientation:landscape){
+ .app-frame .layout-toolbar{grid-template-columns:minmax(0,1fr) auto auto;max-width:580px}
+ .app-frame .layout-stage .panel-top{position:relative;min-height:26px;padding:2px 5px}
+ .app-frame .layout-stage .view-switch button{min-height:26px;padding:2px 6px}
+ .app-frame .layout-stage .layout-note{padding:1px 6px;font-size:10px}
+ .app-frame .layout-stage #layout-yaw-label{min-height:18px}
+ .app-frame .layout-stage #layout-yaw{min-height:18px}
+}

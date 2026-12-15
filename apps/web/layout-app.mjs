@@ -49,12 +49,13 @@ export function mountLayout({getProject,commit,undo,hasUndo,notify}){
   for(let y=step;y<d.width;y+=step)drawing.append(line(q(0,y),q(d.length,y),'#2d4d60',.7));
   if(kind==='3d'){for(const [x,y] of [[0,0],[d.length,0],[d.length,d.width],[0,d.width]])drawing.append(line(q(x,y),q(x,y,d.height),'#627b8a',1,'4 4'));drawing.append(polygon([q(0,0,d.height),q(d.length,0,d.height),q(d.length,d.width,d.height),q(0,d.width,d.height)],'none','#627b8a',0));}
   const objects=s.layout.map(o=>preview?.id===o.id?preview:o);
+  if(kind==='3d'){const a=Number($('layout-yaw').value)*Math.PI/180;const depth=o=>o.x*Math.sin(a)+o.y*Math.cos(a)-o.z*.6;objects.sort((a,b)=>depth(b)-depth(a));}
   for(const o of objects){
    const t=TYPES[o.type],active=o.id===selected,c=colors[o.type],stroke=active?'#ffe6b4':'#9cb9ca',g=el('g',{[interactive?'data-layout-object':'data-preview-object']:o.id,class:'layout-object'+(active?' selected':'')});
    if(t.point){const a=p(o);if(kind==='3d')g.append(line(q(o.x,o.y),a,c,1,'4 3'));g.append(el('circle',{cx:a[0],cy:a[1],r:12,fill:c,'fill-opacity':.25}),el('circle',{cx:a[0],cy:a[1],r:6,fill:c,stroke:active?'#fff':c,'stroke-width':2}));g.append(label([a[0]+10,a[1]-8],o.id,c));}
    else {const pts=corners(o),bottom=pts.map(a=>p({...a,z:o.z})),top=pts.map(a=>p({...a,z:o.z+o.h}));
     if(kind==='plan')g.append(polygon(bottom,c,stroke,.88,active?2.5:1));
-    else {for(let i=0;i<4;i++){const j=(i+1)%4;g.append(polygon([bottom[i],bottom[j],top[j],top[i]],c,stroke,.44,active?1.8:1));}g.append(polygon(top,c,stroke,.92,active?2.5:1));}
+    else {for(let i=0;i<4;i++){const j=(i+1)%4;const a=bottom[i],b=bottom[j],c0=top[j];const cross=(b[0]-a[0])*(c0[1]-a[1])-(b[1]-a[1])*(c0[0]-a[0]);if(cross<0){const shade=i%2===0?.73:.51;const rgb=c.slice(1).match(/../g).map(v=>Math.round(parseInt(v,16)*shade).toString(16).padStart(2,'0')).join('');g.append(polygon([a,b,c0,top[i]],'#'+rgb,stroke,1,active?1.8:1));}}g.append(polygon(top,c,stroke,1,active?2.5:1));}
     const a=p({...o,z:kind==='plan'?o.z:o.z+o.h});g.append(label([a[0]-9,a[1]+4],o.id,'#f1f7fa',11));}
    drawing.append(g);
   }
