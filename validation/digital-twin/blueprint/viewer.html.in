@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; media-src data:;">
+<title>Lokaal 01 · Acoustic Lab</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#f1f6fc;background:#101b2a;font:16px/1.35 system-ui,sans-serif}
+main{width:min(100%,1080px);margin:auto;height:100dvh;padding:14px max(16px,env(safe-area-inset-left)) max(12px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:8px}header{display:flex;align-items:end;justify-content:space-between;gap:10px}h1{font-size:clamp(23px,5vw,39px);line-height:1;margin:0}header span{font-size:12px;letter-spacing:.07em;color:#bed3e7}figure{display:grid;grid-template-rows:minmax(0,1fr) auto;justify-items:center;min-height:0;margin:0;gap:2px}img{width:100%;height:100%;min-height:0;object-fit:contain;display:block}figcaption{text-align:center;color:#bed3e7;font-size:13px}footer{display:grid;gap:6px;min-width:0}nav,section{display:flex;align-items:center;justify-content:center;gap:7px;flex-wrap:wrap}button{border:1px solid #536a85;border-radius:9px;background:#1f334a;color:#f1f6fc;font-weight:650;font-size:14px;padding:8px 11px;min-height:40px;cursor:pointer}button:focus-visible{outline:2px solid #fff;outline-offset:2px}button[aria-pressed=true]{background:#ffd1ae;color:#182738;border-color:#ffd1ae}button:disabled{opacity:.5;cursor:default}#status{font-size:13px;color:#bed3e7}small{text-align:center;color:#9eb4c9;font-size:12px}
+@media (max-height:430px){main{gap:4px;padding-top:7px;padding-bottom:7px}footer{gap:3px}button{min-height:32px;padding:4px 8px}small{font-size:10px}}
+</style>
+</head>
+<body><main>
+<header><h1>Lokaal 01</h1><span>ACOUSTIC LAB / MODELPROEF</span></header>
+<figure><img id="scene" alt=""><figcaption id="caption"></figcaption></figure>
+<footer><nav aria-label="Opstelling"><button data-mode="plan" aria-pressed="false">Plattegrond</button><button data-mode="a" aria-pressed="true">A · Ertussen</button><button data-mode="b" aria-pressed="false">B · Opzij</button></nav>
+<section><button id="listen">Luister naar A</button><span id="status" role="status"></span></section>
+<small>Fictief lokaal. Modelgeluid, geen echte opname of betrouwbare nagalmwaarde.</small></footer>
+</main><script>
+const media=/*DATA*/;
+const img=document.querySelector('#scene'),caption=document.querySelector('#caption'),button=document.querySelector('#listen'),status=document.querySelector('#status');
+const audio=new Audio();let mode='a',ticket=0;
+const captions={plan:'Plattegrond · 8 × 6 × 3 m. De deur en het raam zijn gesloten.',
+a:'A · Scherm tussen bron en meetpunt. Geen directe aankomst in het model.',
+b:'B · Scherm 1,35 m opzij. Directe aankomst in het model: 11,66 ms.'};
+function select(next){
+  mode=next;ticket++;audio.pause();audio.removeAttribute('src');audio.load();
+  img.src=media[mode];img.alt=captions[mode];caption.textContent=captions[mode];
+  for(const key of document.querySelectorAll('[data-mode]'))key.setAttribute('aria-pressed',String(key.dataset.mode===mode));
+  button.disabled=mode==='plan';button.textContent=mode==='plan'?'Kies A of B':'Luister naar '+mode.toUpperCase();status.textContent='';
+}
+document.querySelectorAll('[data-mode]').forEach(key=>key.addEventListener('click',()=>select(key.dataset.mode)));
+button.addEventListener('click',async()=>{
+  if(!audio.paused){audio.pause();status.textContent='Gestopt';button.textContent='Luister naar '+mode.toUpperCase();return}
+  const played=++ticket;
+  audio.src=media[mode==='a'?'soundA':'soundB'];
+  try{await audio.play();if(played===ticket){status.textContent='Speelt '+mode.toUpperCase();button.textContent='Stop';}}
+  catch{if(played===ticket)status.textContent='Kan geluid niet afspelen.'}
+});
+audio.addEventListener('ended',()=>{status.textContent='Klaar';button.textContent='Luister naar '+mode.toUpperCase()});
+select('a');
+</script></body></html>

@@ -1,0 +1,13 @@
+diff --git a/ism/mesh_solver.go b/ism/mesh_solver.go
+index b242ef7..a555f06 100644
+--- a/ism/mesh_solver.go
++++ b/ism/mesh_solver.go
+@@ -40,7 +40,7 @@ func solveMesh(sc *scene.Scene, cfg ISMConfig) ([]ir.Event, error) {
+ 
+ 	for _, source := range sc.Sources {
+ 		direct, ok := directEvent(source, receiver, bandSpec, speedOfSound)
+-		if ok {
++		if ok && geometry.SegmentVisible(sc.Room.Mesh, source.Position, receiver.Position) {
+ 			events = append(events, direct)
+ 		}
+ 

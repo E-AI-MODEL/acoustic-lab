@@ -1,0 +1,76 @@
+name: Digital twin solver feasibility
+on:
+  push:
+    branches: ['solver/**']
+  pull_request:
+    paths:
+      - 'validation/digital-twin/**'
+      - '.github/workflows/digital-twin-probe.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  mesh-solver-probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/checkout@v4
+        with:
+          repository: CWBudde/algo-acoustics
+          ref: 4c4e5f82b97677b2eb14e56c5bb9606a3c7f74cf
+          path: _solver
+          persist-credentials: false
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.25.5'
+          cache: false
+      - run: node validation/digital-twin/fixtures.mjs artifacts/twin-fixtures
+      - name: Record regression and test the opaque-screen correction
+        env:
+          GOTOOLCHAIN: local
+          GOWORK: 'off'
+          GOFLAGS: '-mod=readonly'
+        run: |
+          mkdir -p _solver/cmd/eai-probe
+          cp validation/digital-twin/probe.go.txt _solver/cmd/eai-probe/main.go
+          cd _solver
+          fixtures="$GITHUB_WORKSPACE/artifacts/twin-fixtures"
+          status=0
+          go run ./cmd/eai-probe "$fixtures" || status=$?
+          test "$status" -eq 1
+          mv "$fixtures/solver-report.json" "$fixtures/solver-report-unmodified.json"
+          node --input-type=module -e '
+            const {readFile} = await import("node:fs/promises");
+            const r = JSON.parse(await readFile(process.argv[1], "utf8"));
+            if (r.basicFeasibilityPassed !== false ||
+                JSON.stringify(r.failures) !== JSON.stringify(["blocked direct arrivals: 1, want 0"]) ||
+                r.results.some(x => x.error)) process.exit(1);' "$fixtures/solver-report-unmodified.json"
+          patch="$GITHUB_WORKSPACE/validation/digital-twin/opaque-screen-probe.patch"
+          git apply --check "$patch"
+          git apply "$patch"
+          export EAI_TEST_PATCH_SHA256="$(sha256sum "$patch" | cut -d" " -f1)"
+          go run ./cmd/eai-probe "$fixtures"
+      - name: Compile the same engine for WASM (not a browser runtime test)
+        if: always()
+        working-directory: _solver
+        env:
+          GOTOOLCHAIN: local
+          GOWORK: 'off'
+          GOFLAGS: '-mod=readonly'
+          GOOS: js
+          GOARCH: wasm
+        run: |
+          go build -trimpath -o /tmp/eai-probe.wasm ./cmd/eai-probe
+          ls -l /tmp/eai-probe.wasm
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: digital-twin-probe
+          path: artifacts/twin-fixtures/
+          if-no-files-found: warn

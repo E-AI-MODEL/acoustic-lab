@@ -1,0 +1,17 @@
+{
+  "model": "acoustic-2d-rigid-fdtd-v1",
+  "height_m": 1.45,
+  "dx_m": 0.02,
+  "frame_dt_s": 0.00025,
+  "input_svg_sha256": "e65892198607578a5d091d276b9ba8dc0cc12d853b0db4f96b25837878f053c6",
+  "render_signed_u8_sha256": "d6409bae3077690dc82c4571ebc1d110533375e8708dd0e3f22ffc9382fb00fc",
+  "threshold_relative_pressure": 0.19829524993896486,
+  "first_sample_above_threshold_ms": [
+    15.25,
+    13.25
+  ],
+  "color_limits_relative_pressure": [
+    -5.609417343139649,
+    5.609417343139649
+  ]
+}

@@ -1,0 +1,324 @@
+{
+  "schemaVersion": 1,
+  "records": [
+    {
+      "schemaVersion": 1,
+      "id": "pra-hard_surface",
+      "name": "Harde oppervlakken (gemiddelde)",
+      "configuration": "Gemiddelde van harde wanden/vloeren; geen specifieke montage",
+      "quantity": "absorption-coefficient",
+      "bandType": "octave",
+      "basis": "simulation-reference",
+      "status": "published-reference",
+      "bands": [
+        {
+          "hz": 125,
+          "value": 0.02,
+          "evidence": "Pyroomacoustics tabel, hard_surface"
+        },
+        {
+          "hz": 250,
+          "value": 0.02,
+          "evidence": "Pyroomacoustics tabel, hard_surface"
+        },
+        {
+          "hz": 500,
+          "value": 0.03,
+          "evidence": "Pyroomacoustics tabel, hard_surface"
+        },
+        {
+          "hz": 1000,
+          "value": 0.03,
+          "evidence": "Pyroomacoustics tabel, hard_surface"
+        },
+        {
+          "hz": 2000,
+          "value": 0.04,
+          "evidence": "Pyroomacoustics tabel, hard_surface"
+        },
+        {
+          "hz": 4000,
+          "value": 0.05,
+          "evidence": "Pyroomacoustics tabel, hard_surface"
+        },
+        {
+          "hz": 8000,
+          "value": 0.05,
+          "evidence": "Pyroomacoustics tabel, hard_surface"
+        }
+      ],
+      "provenance": {
+        "reference": "https://pyroomacoustics.readthedocs.io/en/pypi-release/pyroomacoustics.materials.database.html",
+        "locator": "0.10.0 documentatie · hard_surface",
+        "method": "Gepubliceerde referentiewaarden; oorspronkelijke meetopstelling/meetnorm niet onafhankelijk vastgesteld",
+        "license": "Project MIT; herkomst en hergebruik individuele brondata nog te toetsen",
+        "sha256": null
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "id": "pra-brickwork",
+      "name": "Afgewerkt metselwerk",
+      "configuration": "Afgewerkte bakstenen wand",
+      "quantity": "absorption-coefficient",
+      "bandType": "octave",
+      "basis": "simulation-reference",
+      "status": "published-reference",
+      "bands": [
+        {
+          "hz": 125,
+          "value": 0.01,
+          "evidence": "Pyroomacoustics tabel, brickwork"
+        },
+        {
+          "hz": 250,
+          "value": 0.02,
+          "evidence": "Pyroomacoustics tabel, brickwork"
+        },
+        {
+          "hz": 500,
+          "value": 0.02,
+          "evidence": "Pyroomacoustics tabel, brickwork"
+        },
+        {
+          "hz": 1000,
+          "value": 0.03,
+          "evidence": "Pyroomacoustics tabel, brickwork"
+        },
+        {
+          "hz": 2000,
+          "value": 0.03,
+          "evidence": "Pyroomacoustics tabel, brickwork"
+        },
+        {
+          "hz": 4000,
+          "value": 0.04,
+          "evidence": "Pyroomacoustics tabel, brickwork"
+        },
+        {
+          "hz": 8000,
+          "value": 0.04,
+          "evidence": "Pyroomacoustics tabel, brickwork"
+        }
+      ],
+      "provenance": {
+        "reference": "https://pyroomacoustics.readthedocs.io/en/pypi-release/pyroomacoustics.materials.database.html",
+        "locator": "0.10.0 documentatie · brickwork",
+        "method": "Gepubliceerde referentiewaarden; oorspronkelijke meetopstelling/meetnorm niet onafhankelijk vastgesteld",
+        "license": "Project MIT; herkomst en hergebruik individuele brondata nog te toetsen",
+        "sha256": null
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "id": "pra-rough_concrete",
+      "name": "Ruw beton",
+      "configuration": "Ruw betonnen oppervlak",
+      "quantity": "absorption-coefficient",
+      "bandType": "octave",
+      "basis": "simulation-reference",
+      "status": "published-reference",
+      "bands": [
+        {
+          "hz": 125,
+          "value": 0.02,
+          "evidence": "Pyroomacoustics tabel, rough_concrete"
+        },
+        {
+          "hz": 250,
+          "value": 0.03,
+          "evidence": "Pyroomacoustics tabel, rough_concrete"
+        },
+        {
+          "hz": 500,
+          "value": 0.03,
+          "evidence": "Pyroomacoustics tabel, rough_concrete"
+        },
+        {
+          "hz": 1000,
+          "value": 0.03,
+          "evidence": "Pyroomacoustics tabel, rough_concrete"
+        },
+        {
+          "hz": 2000,
+          "value": 0.04,
+          "evidence": "Pyroomacoustics tabel, rough_concrete"
+        },
+        {
+          "hz": 4000,
+          "value": 0.07,
+          "evidence": "Pyroomacoustics tabel, rough_concrete"
+        },
+        {
+          "hz": 8000,
+          "value": 0.07,
+          "evidence": "Pyroomacoustics tabel, rough_concrete"
+        }
+      ],
+      "provenance": {
+        "reference": "https://pyroomacoustics.readthedocs.io/en/pypi-release/pyroomacoustics.materials.database.html",
+        "locator": "0.10.0 documentatie · rough_concrete",
+        "method": "Gepubliceerde referentiewaarden; oorspronkelijke meetopstelling/meetnorm niet onafhankelijk vastgesteld",
+        "license": "Project MIT; herkomst en hergebruik individuele brondata nog te toetsen",
+        "sha256": null
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "id": "pra-carpet_thin",
+      "name": "Dun tapijt",
+      "configuration": "Dun tapijt op beton verlijmd",
+      "quantity": "absorption-coefficient",
+      "bandType": "octave",
+      "basis": "simulation-reference",
+      "status": "published-reference",
+      "bands": [
+        {
+          "hz": 125,
+          "value": 0.02,
+          "evidence": "Pyroomacoustics tabel, carpet_thin"
+        },
+        {
+          "hz": 250,
+          "value": 0.04,
+          "evidence": "Pyroomacoustics tabel, carpet_thin"
+        },
+        {
+          "hz": 500,
+          "value": 0.08,
+          "evidence": "Pyroomacoustics tabel, carpet_thin"
+        },
+        {
+          "hz": 1000,
+          "value": 0.2,
+          "evidence": "Pyroomacoustics tabel, carpet_thin"
+        },
+        {
+          "hz": 2000,
+          "value": 0.35,
+          "evidence": "Pyroomacoustics tabel, carpet_thin"
+        },
+        {
+          "hz": 4000,
+          "value": 0.4,
+          "evidence": "Pyroomacoustics tabel, carpet_thin"
+        }
+      ],
+      "provenance": {
+        "reference": "https://pyroomacoustics.readthedocs.io/en/pypi-release/pyroomacoustics.materials.database.html",
+        "locator": "0.10.0 documentatie · carpet_thin",
+        "method": "Gepubliceerde referentiewaarden; oorspronkelijke meetopstelling/meetnorm niet onafhankelijk vastgesteld",
+        "license": "Project MIT; herkomst en hergebruik individuele brondata nog te toetsen",
+        "sha256": null
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "id": "pra-curtains_0_2",
+      "name": "Gordijn 0,2 kg/m²",
+      "configuration": "Opgehangen op 90 mm van de wand",
+      "quantity": "absorption-coefficient",
+      "bandType": "octave",
+      "basis": "simulation-reference",
+      "status": "published-reference",
+      "bands": [
+        {
+          "hz": 125,
+          "value": 0.05,
+          "evidence": "Pyroomacoustics tabel, curtains_0.2"
+        },
+        {
+          "hz": 250,
+          "value": 0.06,
+          "evidence": "Pyroomacoustics tabel, curtains_0.2"
+        },
+        {
+          "hz": 500,
+          "value": 0.39,
+          "evidence": "Pyroomacoustics tabel, curtains_0.2"
+        },
+        {
+          "hz": 1000,
+          "value": 0.63,
+          "evidence": "Pyroomacoustics tabel, curtains_0.2"
+        },
+        {
+          "hz": 2000,
+          "value": 0.7,
+          "evidence": "Pyroomacoustics tabel, curtains_0.2"
+        },
+        {
+          "hz": 4000,
+          "value": 0.73,
+          "evidence": "Pyroomacoustics tabel, curtains_0.2"
+        },
+        {
+          "hz": 8000,
+          "value": 0.73,
+          "evidence": "Pyroomacoustics tabel, curtains_0.2"
+        }
+      ],
+      "provenance": {
+        "reference": "https://pyroomacoustics.readthedocs.io/en/pypi-release/pyroomacoustics.materials.database.html",
+        "locator": "0.10.0 documentatie · curtains_0.2",
+        "method": "Gepubliceerde referentiewaarden; oorspronkelijke meetopstelling/meetnorm niet onafhankelijk vastgesteld",
+        "license": "Project MIT; herkomst en hergebruik individuele brondata nog te toetsen",
+        "sha256": null
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "id": "pra-wooden_door",
+      "name": "Massieve houten deur",
+      "configuration": "Massieve houten deur; verdere opstelling niet gespecificeerd",
+      "quantity": "absorption-coefficient",
+      "bandType": "octave",
+      "basis": "simulation-reference",
+      "status": "published-reference",
+      "bands": [
+        {
+          "hz": 125,
+          "value": 0.14,
+          "evidence": "Pyroomacoustics tabel, wooden_door"
+        },
+        {
+          "hz": 250,
+          "value": 0.1,
+          "evidence": "Pyroomacoustics tabel, wooden_door"
+        },
+        {
+          "hz": 500,
+          "value": 0.06,
+          "evidence": "Pyroomacoustics tabel, wooden_door"
+        },
+        {
+          "hz": 1000,
+          "value": 0.08,
+          "evidence": "Pyroomacoustics tabel, wooden_door"
+        },
+        {
+          "hz": 2000,
+          "value": 0.1,
+          "evidence": "Pyroomacoustics tabel, wooden_door"
+        },
+        {
+          "hz": 4000,
+          "value": 0.1,
+          "evidence": "Pyroomacoustics tabel, wooden_door"
+        },
+        {
+          "hz": 8000,
+          "value": 0.1,
+          "evidence": "Pyroomacoustics tabel, wooden_door"
+        }
+      ],
+      "provenance": {
+        "reference": "https://pyroomacoustics.readthedocs.io/en/pypi-release/pyroomacoustics.materials.database.html",
+        "locator": "0.10.0 documentatie · wooden_door",
+        "method": "Gepubliceerde referentiewaarden; oorspronkelijke meetopstelling/meetnorm niet onafhankelijk vastgesteld",
+        "license": "Project MIT; herkomst en hergebruik individuele brondata nog te toetsen",
+        "sha256": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { distanceM, pointLevel, evaluateScene } from '../packages/core/physics.mjs';
+import { defaultProject, validateProject, parseProject, captureBaseline, compare } from '../packages/core/project.mjs';
+const close=(a,b,tol=1e-10)=>assert.ok(Math.abs(a-b)<tol,`${a} != ${b}`);
+test('reference and analytic 2, 4 and 10 m cases',()=>{close(pointLevel(90,1).levelDb,90);close(pointLevel(90,2).levelDb,83.97940008672037);close(pointLevel(90,4).levelDb,77.95880017344075);close(pointLevel(90,10).levelDb,70);});
+test('distance is euclidean; same radius gives same level',()=>{close(distanceM({x:0,y:0},{x:3,y:4}),5);close(distanceM({x:0,y:0},{x:4,y:3}),5);close(pointLevel(80,5).levelDb,66.02059991327963);});
+test('doubling gives 6.0206 dB decrease',()=>{for(const r of [1,1.5,2,4,5])close(pointLevel(100,2*r).levelDb-pointLevel(100,r).levelDb,-6.020599913279624);});
+test('invalid inputs never yield a number',()=>{for(const r of [0,-1,.999,NaN,Infinity,'2'])assert.equal(pointLevel(80,r),null);for(const n of [NaN,Infinity,'80',null])assert.equal(pointLevel(n,2),null);});
+test('reference snapshot is independent; comparison uses full precision',()=>{const p=captureBaseline(defaultProject());p.scene.receiver.x=10;assert.equal(p.baseline.receiver.x,6);close(compare(p).deltaDb,-6.020599913279624);});
+test('comparison invalid if points coincide',()=>{const p=captureBaseline(defaultProject());p.scene.receiver={...p.scene.source};assert.equal(evaluateScene(p.scene).result,null);assert.equal(compare(p).deltaDb,null);assert.throws(()=>captureBaseline(p));});
+test('project export/import roundtrip',()=>{const p=captureBaseline(defaultProject());assert.deepEqual(parseProject(JSON.stringify(p)),p);});
+test('invalid schema, bounds, strings and unexpected missing baseline rejected',()=>{for(const p of [{},{...defaultProject(),schemaVersion:2},{...defaultProject(),modelVersion:'2'},{...defaultProject(),scene:{...defaultProject().scene,referenceDb:'80'}},{...defaultProject(),scene:{...defaultProject().scene,source:{x:13,y:4}}},{...defaultProject(),baseline:undefined}])assert.throws(()=>validateProject(p));assert.throws(()=>parseProject('x'.repeat(100001)));});
+test('import drops irrelevant fields without applying them',()=>{const p=validateProject({...defaultProject(),secret:'not retained'});assert.equal(p.secret,undefined);});

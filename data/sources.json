@@ -1,0 +1,105 @@
+{
+  "schemaVersion": 1,
+  "sources": [
+    {
+      "id": "fhwa-free-field",
+      "url": "https://www.fhwa.dot.gov/ENVIRonment/noise/measurement/handbook.cfm",
+      "type": "model-reference",
+      "status": "referenced",
+      "scope": "Point-source spherical divergence in free field"
+    },
+    {
+      "id": "osha-noise",
+      "url": "https://www.osha.gov/otm/section-3-health-hazards/chapter-5",
+      "type": "model-reference",
+      "status": "referenced",
+      "scope": "Free field and near/far field"
+    },
+    {
+      "id": "bras",
+      "url": "https://depositonce.tu-berlin.de/items/38410727-febb-4769-8002-9c710ba393c4",
+      "type": "benchmark",
+      "status": "candidate",
+      "scope": "Measured absorption, diffraction and room scenes"
+    },
+    {
+      "id": "pdok-3d-geluid",
+      "url": "https://api.pdok.nl/kadaster/3d-geluid/ogc/v1",
+      "type": "geometry",
+      "status": "candidate",
+      "scope": "Dutch environmental geometry; availability/license not yet tested"
+    },
+    {
+      "id": "pyroomacoustics",
+      "url": "https://github.com/LCAV/pyroomacoustics",
+      "type": "solver",
+      "status": "candidate",
+      "version": "0.10.1"
+    },
+    {
+      "id": "algo-acoustics",
+      "url": "https://github.com/cwbudde/algo-acoustics",
+      "type": "solver",
+      "status": "candidate"
+    },
+    {
+      "id": "noise-modelling",
+      "url": "https://github.com/Universite-Gustave-Eiffel/NoiseModelling",
+      "type": "solver",
+      "status": "candidate"
+    },
+    {
+      "id": "maekawa-tatge",
+      "type": "model-reference",
+      "status": "referenced",
+      "url": "https://www.mdpi.com/2079-3197/9/12/129",
+      "scope": "Single-edge empirical approximation; source search excerpt verified, full article inaccessible"
+    },
+    {
+      "id": "fhwa-diffraction",
+      "type": "model-reference",
+      "status": "referenced",
+      "url": "https://www.fhwa.dot.gov/ENVIRonment/noise/noise_barriers/design_construction/design/design03.cfm"
+    },
+    {
+      "id": "tue-room-comparison",
+      "type": "benchmark",
+      "status": "candidate",
+      "url": "https://research.tue.nl/en/datasets/comparing-room-acoustics-simulation-tools-dataset-for-reproducing/"
+    },
+    {
+      "id": "acmap",
+      "type": "solver",
+      "status": "candidate",
+      "url": "https://www.stline.it/en/wiki/acmap/"
+    },
+    {
+      "id": "osha-energy-addition",
+      "url": "https://www.osha.gov/otm/section-3-health-hazards/chapter-5",
+      "type": "model-reference",
+      "status": "referenced",
+      "scope": "Appendix B.3 logarithmic summation of independent levels; F03"
+    },
+    {
+      "id": "beranek-2006-sabine-eyring",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/17004464/",
+      "type": "model-reference",
+      "status": "referenced",
+      "scope": "Different absorption bases and dependence on measurement context; abstract reviewed"
+    },
+    {
+      "id": "prawda-2022-calibrating-rt",
+      "url": "https://cris.fau.de/publications/313577653/",
+      "type": "model-reference",
+      "status": "referenced",
+      "scope": "Diffuse-field assumptions and air/absorption uncertainty; abstract reviewed"
+    },
+    {
+      "id": "comsol-room-rt",
+      "url": "https://doc.comsol.com/6.3/doc/com.comsol.help.models.aco.small_concert_hall/small_concert_hall.html",
+      "type": "model-reference",
+      "status": "referenced",
+      "scope": "Sabine and Eyring equations and room-model limitations"
+    }
+  ]
+}

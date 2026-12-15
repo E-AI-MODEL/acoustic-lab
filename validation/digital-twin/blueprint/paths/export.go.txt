@@ -1,0 +1,81 @@
+// Offline inspector for the pinned, instrumented solver. No new solver.
+package main
+
+import (
+ "crypto/sha256"
+ "encoding/json"
+ "fmt"
+ "math"
+ "os"
+ "path/filepath"
+
+ "github.com/cwbudde/algo-acoustics/geometry"
+ "github.com/cwbudde/algo-acoustics/ir"
+ "github.com/cwbudde/algo-acoustics/ism"
+ "github.com/cwbudde/algo-acoustics/scene"
+)
+
+type output struct {
+ Scenario string `json:"scenario"`
+ SolverSceneSHA string `json:"solverSceneSha256"`
+ SoundSpeed float64 `json:"soundSpeedMps"`
+ Events []ir.Event `json:"events"`
+ Obstruction *geometry.Vec3 `json:"obstruction"`
+}
+
+func inspect(dir, key string, wantDirect, wantReflection int) (output,error) {
+ const speed=343.
+ out:=output{Scenario:key,SoundSpeed:speed}
+ b,err:=os.ReadFile(filepath.Join(dir,key+".scene.json"));if err!=nil{return out,err}
+ out.SolverSceneSHA=fmt.Sprintf("%x",sha256.Sum256(b))
+ var sc scene.Scene
+ if err=json.Unmarshal(b,&sc);err!=nil{return out,err}
+ got,err:=(ism.ISMSolver{}).Solve(&sc,ism.ISMConfig{
+  MaxOrder:2, SpeedOfSound:speed, EnableDiffraction:true,MaxDiffractionOrder:1,
+ });if err!=nil{return out,err}
+ source,recv:=sc.Sources[0].Position,sc.Receivers[0].Position
+ ray:=geometry.NewRay(source,recv.Sub(source))
+ if d,_,ok:=geometry.BuildBVH(sc.Room.Mesh).Intersect(ray);ok&&d<source.Distance(recv)-1e-6 {
+  hit:=ray.At(d);out.Obstruction=&hit
+ }
+ direct,reflect:=0,0
+ for _,event:=range got {
+  switch event.Kind {
+  case ir.EventDirect:
+   direct++
+   if len(event.TracePath)!=2{return out,fmt.Errorf("%s: direct geometry not exported",key)}
+  case ir.EventSpecular:
+   reflect++
+   if len(event.TracePath)<3||len(event.TracePath)>4{return out,fmt.Errorf("%s: invalid reflection order",key)}
+  default:
+   continue // No geometries fabricated for diffuse or diffraction here.
+  }
+  path:=event.TracePath
+  if path[0].Distance(source)>1e-8||path[len(path)-1].Distance(recv)>1e-8 {
+   return out,fmt.Errorf("%s: wrong path endpoints",key)
+  }
+  dist:=0.
+  for i:=1;i<len(path);i++{dist+=path[i].Distance(path[i-1])}
+  if math.Abs(dist-event.DistanceMeters)>1e-6||math.Abs(dist/speed-event.TimeSeconds)>1e-8 {
+   return out,fmt.Errorf("%s: path length and solver arrival disagree",key)
+  }
+  out.Events=append(out.Events,event)
+ }
+ if direct!=wantDirect||reflect!=wantReflection||(out.Obstruction!=nil)!=(direct==0) {
+  return out,fmt.Errorf("%s: unexpected direct=%d specular=%d obstruction=%t",key,direct,reflect,out.Obstruction!=nil)
+ }
+ if key=="blocked"&&(math.Abs(out.Obstruction.X-3.90)>1e-8||math.Abs(out.Obstruction.Y-3)>1e-8) {
+  return out,fmt.Errorf("block does not coincide with the authored screen")
+ }
+ return out,nil
+}
+
+func main(){
+ if len(os.Args)!=2{panic("expected fixture directory")}
+ dir:=os.Args[1]
+ a,err:=inspect(dir,"blocked",0,11);if err!=nil{panic(err)}
+ b,err:=inspect(dir,"moved",1,18);if err!=nil{panic(err)}
+ bytes,err:=json.MarshalIndent([]output{a,b},"","  ");if err!=nil{panic(err)}
+ if err=os.WriteFile(filepath.Join(dir,"path-trace.json"),append(bytes,'\n'),0644);err!=nil{panic(err)}
+ fmt.Println("30 paths verified individually (coordinates, length and arrival time); two obstruction states verified.")
+}

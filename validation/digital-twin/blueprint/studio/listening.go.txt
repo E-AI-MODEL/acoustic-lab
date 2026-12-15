@@ -1,0 +1,65 @@
+// Adapter for the pinned algo-acoustics mesh solver; browser worker only.
+package main
+
+import (
+ "crypto/sha256"
+ "encoding/json"
+ "fmt"
+ "math"
+ "syscall/js"
+
+ "github.com/cwbudde/algo-acoustics/ir"
+ "github.com/cwbudde/algo-acoustics/ism"
+ "github.com/cwbudde/algo-acoustics/scene"
+)
+
+type result struct {
+ SHA string `json:"sha256"`
+ Rate int `json:"rate"`
+ Direct int `json:"direct"`
+ DirectMS *float64 `json:"directMs"`
+ Reflections int `json:"reflections"`
+ Diffractions int `json:"diffractions"`
+ Samples []float64 `json:"samples"`
+ Error string `json:"error,omitempty"`
+}
+
+func solve(raw string) (out result, err error) {
+ out.SHA=fmt.Sprintf("%x",sha256.Sum256([]byte(raw)))
+ var sc scene.Scene
+ if err=json.Unmarshal([]byte(raw),&sc);err!=nil{return}
+ if len(sc.Sources)!=1 || len(sc.Receivers)!=1 || sc.Room.Mesh==nil || len(sc.Room.Mesh.Triangles)!=326 || sc.SampleRate!=24000 {
+  return out,fmt.Errorf("scene valt buiten de luisterproef")
+ }
+ if err=scene.Validate(&sc);err!=nil{return}
+ es,e:=(ism.ISMSolver{}).Solve(&sc,ism.ISMConfig{MaxOrder:2,SpeedOfSound:343,EnableDiffraction:true,MaxDiffractionOrder:1})
+ if e!=nil{return out,e}
+ for _,event:=range es{
+  switch event.Kind{
+  case ir.EventDirect:
+   v:=event.TimeSeconds*1000;out.DirectMS=&v;out.Direct++
+  case ir.EventSpecular:out.Reflections++
+  case ir.EventDiffraction:out.Diffractions++
+  }
+ }
+ b,e:=ir.RenderMono(es,ir.RenderConfig{SampleRate:sc.SampleRate,DurationSeconds:.080,BandSpec:sc.BandSpec})
+ if e!=nil{return out,e}
+ out.Rate=sc.SampleRate;out.Samples=b.Samples
+ energy:=0.0
+ for _,v:=range b.Samples{energy+=v*v}
+ if len(out.Samples)!=1920||energy<=0||math.IsNaN(energy)||math.IsInf(energy,0){return out,fmt.Errorf("ongeldig luistersignaal")}
+ return out,nil
+}
+
+func bridge(_ js.Value, args []js.Value) any {
+ out,err:=solve(args[0].String())
+ if err!=nil {out.Error=err.Error()}
+ data,err:=json.Marshal(out)
+ if err!=nil{return `{"error":"Ongeldige solveruitvoer"}`}
+ return string(data)
+}
+
+func main(){
+ js.Global().Set("solveEarlyRoom",js.FuncOf(bridge))
+ select {}
+}

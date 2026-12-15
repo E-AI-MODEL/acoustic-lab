@@ -1,0 +1,29 @@
+import assert from 'node:assert/strict';
+import {chromium} from 'playwright';
+import {createServer} from 'node:http';
+import {readFile,mkdir} from 'node:fs/promises';
+import {resolve,extname,sep} from 'node:path';
+import {pane,settings,assertFrame} from './frame-helpers.mjs';
+const root=resolve('dist'),types={'.html':'text/html; charset=utf-8','.css':'text/css','.mjs':'text/javascript','.json':'application/json','.js':'text/javascript'};
+const server=createServer(async(req,res)=>{try{let path=resolve(root,'.'+new URL(req.url,'http://localhost').pathname);if(path===root)path=resolve(root,'index.html');if(!path.startsWith(root+sep))throw Error('invalid path');const data=await readFile(path);res.writeHead(200,{'Content-Type':types[extname(path)]||'application/octet-stream'});res.end(data);}catch{res.writeHead(404);res.end('Not found');}});
+await new Promise(r=>server.listen(0,'127.0.0.1',r));const base='http://127.0.0.1:'+server.address().port+'/';
+let browser;
+try{
+ browser=await chromium.launch();await mkdir('artifacts',{recursive:true});
+ for(const viewport of [{width:320,height:568},{width:844,height:390},{width:768,height:1024}]){
+  const ctx=await browser.newContext({viewport}),page=await ctx.newPage(),errors=[];page.on('pageerror',e=>errors.push(String(e)));
+  for(const name of ['index.html','barrier.html','spatial.html','room.html','data.html']){
+   await page.goto(base+name);if(name==='room.html')await page.locator('#work-area').waitFor();if(name==='data.html')await page.locator('#library-count').getByText(/6 van 6/).waitFor();
+   await assertFrame(page);assert.equal(await page.locator('.app-footer nav a').count(),4);assert.ok(await page.getByRole('button',{name:'Instellingen',exact:true}).isVisible());
+   for(const tab of await page.getByRole('tab').all()){
+    await tab.click();await assertFrame(page);
+    const buttons=await page.locator('[role=tabpanel]:visible .pane-nav button:visible').all();
+    for(const button of buttons){await button.click();await assertFrame(page);const active=page.locator('[role=tabpanel]:visible .app-pane[data-active=true]');assert.equal(await active.count(),1);assert.ok(await active.isVisible());}
+   }
+   await settings(page);await page.locator('#settings-dialog').getByRole('button',{name:'Sluit instellingen'}).click();await assertFrame(page);
+   if(name==='room.html'){await page.getByRole('tab',{name:'Opstelling'}).click();await page.locator('#layout-preset').selectOption('groups');await page.locator('#layout-preset-apply').click();await pane(page,'scene');await page.screenshot({path:'artifacts/fixed-room-'+viewport.width+'x'+viewport.height+'.png'});await assertFrame(page);}
+  }
+  await page.goto(base+'room.html');await page.getByRole('link',{name:'Camera en OCR'}).click();await page.waitForURL('**/data.html#camera');assert.equal(await page.locator('#tab-import').getAttribute('aria-selected'),'true');assert.ok(await page.getByRole('button',{name:'Maak foto'}).isVisible());assert.equal(await page.locator('#camera-file').getAttribute('capture'),'environment');await assertFrame(page);
+  assert.deepEqual(errors,[]);await ctx.close();console.log('Fixed viewport passed:',viewport.width,viewport.height);
+ }
+}finally{await browser?.close();await new Promise(r=>server.close(r));}

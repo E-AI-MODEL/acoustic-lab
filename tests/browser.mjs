@@ -1,0 +1,82 @@
+import {pane,settings,assertFrame} from './frame-helpers.mjs';
+import assert from 'node:assert/strict';
+import { chromium } from 'playwright';
+import { createServer } from 'node:http';
+import { readFile,mkdir } from 'node:fs/promises';
+import { resolve,extname,sep } from 'node:path';
+const root=resolve('dist');
+const types={'.html':'text/html; charset=utf-8','.css':'text/css','.mjs':'text/javascript','.json':'application/json'};
+const server=createServer(async(req,res)=>{try{let path=resolve(root,'.'+new URL(req.url,'http://localhost').pathname);if(path===root)path=resolve(root,'index.html');if(!path.startsWith(root+sep))throw Error('invalid path');const data=await readFile(path);res.writeHead(200,{'Content-Type':types[extname(path)]||'application/octet-stream'});res.end(data);}catch{res.writeHead(404);res.end('Not found');}});
+await new Promise(r=>server.listen(0,'127.0.0.1',r));
+let browser;
+try {
+  browser=await chromium.launch();
+  await mkdir('artifacts',{recursive:true});
+  for(const viewport of [{width:1440,height:1000},{width:390,height:844}]){
+    const context=await browser.newContext({viewport,acceptDownloads:true});
+    const page=await context.newPage();const errors=[];const outside=[];
+    page.on('pageerror',e=>errors.push(String(e)));
+    const url='http://127.0.0.1:'+server.address().port+'/';
+    page.on('request',r=>{if(!r.url().startsWith(url)&&!r.url().startsWith('blob:'))outside.push(r.url());});
+    await page.goto(url);await page.locator('#level').getByText('68,0 dB',{exact:true}).count();assert.equal(await page.locator('#level').textContent(),'68,0 dB');
+    await page.screenshot({path:'artifacts/lab-'+viewport.width+'.png',fullPage:true});
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'horizontal overflow');
+    await assertFrame(page);await pane(page,'edit');await page.getByRole('button',{name:'Leg vast als referentie'}).click();
+    await page.locator('#receiver-x').focus();await page.locator('#receiver-x').press('Home');for(let i=0;i<100;i++)await page.locator('#receiver-x').press('ArrowRight');
+    assert.equal(await page.locator('#distance').textContent(),'8,0 m');
+    await page.getByRole('button',{name:'Bekijk vergelijking'}).click();assert.equal(await page.locator('#delta').textContent(),'-6,0 dB');
+    await page.screenshot({path:'artifacts/compare-'+viewport.width+'.png',fullPage:true});
+    await page.reload();assert.equal(await page.locator('#distance').textContent(),'8,0 m');
+    await page.getByRole('tab',{name:'Vergelijken'}).click();assert.equal(await page.locator('#delta').textContent(),'-6,0 dB');
+    await settings(page);const download=page.waitForEvent('download');await page.getByRole('button',{name:'Exporteer project'}).click();const downloaded=await download;const exportPath=await downloaded.path();const saved=await readFile(exportPath,'utf8');assert.equal(JSON.parse(saved).scene.receiver.x,10);
+    await page.locator('#import-file').setInputFiles({name:'bad.json',mimeType:'application/json',buffer:Buffer.from('{}')});await page.getByRole('status').filter({hasText:'Import niet gelukt'}).waitFor();assert.equal(await page.locator('#delta').textContent(),'-6,0 dB');
+    await page.locator('#import-file').setInputFiles({name:'project.json',mimeType:'application/json',buffer:Buffer.from(saved)});await page.getByRole('status').filter({hasText:'Project geïmporteerd'}).waitFor();assert.equal(await page.locator('#distance').textContent(),'8,0 m');
+    await page.getByRole('tab',{name:'Model & bronnen'}).focus();await page.keyboard.press('ArrowRight');assert.equal(await page.getByRole('tab',{name:'Ontwikkelstatus'}).getAttribute('aria-selected'),'true');
+    await page.getByRole('tab',{name:'Onderzoeken'}).click();await pane(page,'edit');await page.locator('#receiver-x').focus();await page.locator('#receiver-x').press('Home');for(let i=0;i<20;i++)await page.locator('#receiver-x').press('ArrowRight');
+    assert.equal(await page.locator('#level').textContent(),'—');assert.ok(await page.locator('#baseline').isDisabled());
+    await page.getByRole('link',{name:'02 · Geluidsscherm'}).click();await page.waitForURL('**/barrier.html');
+    await assertFrame(page);await pane(page,'edit');await page.locator('#attenuation').waitFor();await page.locator('#frequency').selectOption('125');const low=await page.locator('#attenuation').textContent();
+    await page.locator('#frequency').selectOption('1000');const high=await page.locator('#attenuation').textContent();
+    assert.ok(parseFloat(high.replace(',','.'))>parseFloat(low.replace(',','.')));
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'barrier horizontal overflow');
+    await page.screenshot({path:'artifacts/barrier-'+viewport.width+'.png',fullPage:true});
+    await page.getByRole('tab',{name:'Model & bronnen'}).click();assert.ok((await page.locator('#derivation').textContent()).includes('Fresnelgetal'));
+    await page.getByRole('tab',{name:'Onderzoeken'}).click();await pane(page,'edit');await page.locator('#barrierHeightM').focus();await page.locator('#barrierHeightM').press('Home');assert.equal(await page.locator('#attenuation').textContent(),'—');assert.ok((await page.locator('#warning').textContent()).includes('zichtlijn'));
+    await page.reload();await pane(page,'edit');assert.equal(await page.locator('#attenuation').textContent(),'—');await page.getByRole('button',{name:'Voorbeeld herstellen'}).click();assert.notEqual(await page.locator('#attenuation').textContent(),'—');
+    await page.getByRole('link',{name:'03 · Spatial Lab'}).click();await page.waitForURL('**/spatial.html');
+    await assertFrame(page);await page.locator('#current-db').waitFor({state:'attached'});
+    const initial=await page.locator('#current-db').textContent();assert.notEqual(initial,'—');
+    if(viewport.width===1440){
+      const marker=page.locator('[data-point="S1"]');await marker.scrollIntoViewIfNeeded();
+      const bounds=await marker.boundingBox();const oldX=await page.locator('#x').inputValue();
+      await page.mouse.move(bounds.x+12,bounds.y+bounds.height/2);await page.mouse.down();await page.mouse.move(bounds.x+42,bounds.y+bounds.height/2,{steps:4});await page.mouse.up();
+      assert.notEqual(await page.locator('#x').inputValue(),oldX,'plan drag updates metric geometry');
+      await page.getByRole('button',{name:'Ongedaan maken'}).click();assert.equal(await page.locator('#x').inputValue(),oldX);
+    }
+    await pane(page,'edit');await page.getByRole('button',{name:'+ Bron',exact:true}).click();assert.equal(await page.getByRole('button',{name:'Bron S3',exact:true}).count(),1);
+    await page.getByRole('button',{name:'Verwijder',exact:true}).click();assert.equal(await page.getByRole('button',{name:'Bron S3',exact:true}).count(),0);
+    await page.getByRole('button',{name:'Leg vast als referentie'}).click();
+    await page.locator('#screen-enabled').check();const screened=await page.locator('#current-db').textContent();
+    assert.ok(parseFloat(screened.replace(',','.'))<parseFloat(initial.replace(',','.')));
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'spatial overflow');
+    await pane(page,'scene');await page.screenshot({path:'artifacts/spatial-plan-'+viewport.width+'.png',fullPage:true});
+    await page.getByRole('button',{name:'3D',exact:true}).click();assert.equal(await page.locator('#iso').getAttribute('aria-pressed'),'true');assert.ok(await page.locator('#yaw').isVisible());assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'3D overflow');if(viewport.width===390){await pane(page,'edit');assert.ok(await page.locator('#mobile-db').isVisible());assert.equal(await page.locator('#mobile-db').textContent(),screened);await pane(page,'scene');}
+    await page.locator('#yaw').focus();await page.locator('#yaw').press('ArrowRight');assert.equal(await page.locator('#current-db').textContent(),screened);
+    await page.screenshot({path:'artifacts/spatial-3d-'+viewport.width+'.png',fullPage:true});
+    await pane(page,'edit');await page.getByRole('button',{name:'+ Meetpunt',exact:true}).click();assert.equal(await page.locator('#results tr').count(),3);
+    await page.locator('#z').fill('2.5');await page.locator('#z').press('Tab');assert.equal(await page.locator('#z').inputValue(),'2.5');
+    await page.getByRole('button',{name:'Ongedaan maken'}).click();assert.equal(await page.locator('#z').inputValue(),'1.5');
+    await page.getByRole('button',{name:'Verwijder',exact:true}).click();assert.equal(await page.locator('#results tr').count(),2);
+    await pane(page,'results');await page.locator('#detail').selectOption('M1');
+    await page.getByRole('tab',{name:'Vergelijken'}).click();assert.ok((await page.locator('#baseline-results').textContent()).includes('Zelfde meetpunt'));
+    await page.getByRole('tab',{name:'Omgeving'}).click();await pane(page,'edit');await page.locator('#frequency').selectOption('1000');
+    await page.getByRole('tab',{name:'Vergelijken'}).click();assert.ok((await page.locator('#baseline-results').textContent()).includes('Frequentie verschilt'));
+    await page.reload();assert.equal(await page.locator('#frequency').inputValue(),'1000');
+    await settings(page);const dl=page.waitForEvent('download');await page.getByRole('button',{name:'Bewaar bestand'}).click();const savedSpatial=await readFile(await (await dl).path(),'utf8');assert.equal(JSON.parse(savedSpatial).scene.screen.materialId,'ideal-opaque-screen');
+    await page.locator('#file').setInputFiles({name:'invalid.json',mimeType:'application/json',buffer:Buffer.from('{}')});await page.getByRole('status').filter({hasText:'Import niet gelukt'}).waitFor();
+    await page.locator('#file').setInputFiles({name:'spatial.json',mimeType:'application/json',buffer:Buffer.from(savedSpatial)});await page.getByRole('status').filter({hasText:'Project geïmporteerd'}).waitFor();
+    await page.getByRole('tab',{name:'Model & bronnen'}).click();assert.ok((await page.locator('#panel-model').textContent()).includes('niet empirisch gevalideerd'));
+    assert.deepEqual(errors,[]);assert.deepEqual(outside,[]);await context.close();
+    console.log('Browser user route passed:',viewport.width);
+  }
+} finally {await browser?.close();await new Promise(r=>server.close(r));}
