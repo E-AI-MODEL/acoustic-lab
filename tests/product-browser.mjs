@@ -87,6 +87,13 @@ try{
   });
   await p.screenshot({path:'artifacts/atelier/product-eye-'+viewport.width+'.png'});
   assert.deepEqual({outside:controls.outside,overlap:controls.overlap},{outside:[],overlap:[]},JSON.stringify(controls));
+  const badgeOverlap=await p.evaluate(()=>{
+   const badge=document.getElementById('state'),clock=document.getElementById('wave-clock'),walk=[...document.querySelectorAll('#eye-walk button')];
+   const shown=e=>e.getClientRects().length&&getComputedStyle(e).clipPath==='none';
+   const crosses=(a,b)=>Math.min(a.right,b.right)-Math.max(a.left,b.left)>1&&Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>1;
+   return [badge,clock].filter(shown).flatMap(e=>walk.filter(b=>crosses(e.getBoundingClientRect(),b.getBoundingClientRect())).map(b=>e.id+':'+b.getAttribute('aria-label')));
+  });
+  assert.deepEqual(badgeOverlap,[],'Visible scene labels must not be covered by walk controls');
   if(viewport.width<=390){
    const session=await ctx.newCDPSession(p),r=await camera.boundingBox(),x=Math.round(r.x+r.width*.72),y=Math.round(r.y+r.height*.42),yaw=await camera.getAttribute('data-eye-yaw');
    await session.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});
