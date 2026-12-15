@@ -133,7 +133,7 @@ try{
       const view=document.querySelector("#stage").getBoundingClientRect();
       const bounds=["probe-toggle","toggle","angle","eye"].map(id=>document.getElementById(id).getBoundingClientRect());
       const nav=[...document.querySelectorAll("nav.modes button")];
-      return {within:bounds.every(b=>b.left>=view.left&&b.right<=view.right&&b.top>=view.top&&b.bottom<=view.bottom),
+      return {view:view.toJSON(),bounds:bounds.map(b=>b.toJSON()),viewport:[innerWidth,innerHeight],within:bounds.every(b=>b.left>=view.left&&b.right<=view.right&&b.top>=view.top&&b.bottom<=view.bottom),
         readable:nav.every(b=>b.scrollWidth<=b.clientWidth+1), icons:nav.every(b=>b.querySelector("svg")),
         selection:nav.filter(b=>b.getAttribute("aria-pressed")==="true").map(b=>b.id),clickable:bounds.every((b,i)=>!!document.elementFromPoint(b.x+b.width/2,b.y+b.height/2)?.closest("button"))};
     });

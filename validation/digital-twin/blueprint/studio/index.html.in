@@ -179,6 +179,15 @@ nav.modes button,nav.modes #sound:not(:disabled),.app[data-wave=yes] nav.modes #
 }
 @media(max-width:360px){footer nav.modes button,footer nav.modes #sound:not(:disabled),.app[data-wave=yes] footer nav.modes #sound{font-size:11px;gap:4px}footer nav.modes button:last-child,footer nav.modes #sound:not(:disabled),.app[data-wave=yes] footer nav.modes #sound{flex:1.26}}
 .atelier-identity,.atelier-actions{display:flex;align-items:center;gap:12px;min-width:0}.atelier-actions{justify-content:flex-end;flex-wrap:wrap}.atelier-back,.atelier-link{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:5px 9px;border:1px solid #bdb2a4;border-radius:4px;color:var(--ink);font-weight:650;font-size:12px;text-decoration:none;white-space:nowrap}.atelier-link{background:#26333a;color:#fff}.atelier-size{font-size:12px;color:var(--quiet)}.atelier-back:focus-visible,.atelier-link:focus-visible{outline:2px solid #884c36;outline-offset:2px}.atelier-identity h1{font-size:clamp(24px,3vw,40px)}@media(max-width:600px){.atelier-identity,.atelier-actions{gap:6px}.atelier-size{display:none}.atelier-identity .kicker{font-size:9px}.atelier-identity h1{font-size:22px}.atelier-back,.atelier-link{min-height:36px;font-size:11px;padding:3px 6px}}@media(max-height:500px){.atelier-size,.atelier-identity .kicker{display:none}.atelier-identity h1{font-size:20px}.atelier-back,.atelier-link{min-height:32px}.app>header{padding-bottom:3px}}
+/* Keep every scene control inside its viewport, including the receiver overlay. */
+#view-tools{flex-wrap:wrap;justify-content:flex-end}
+#view-tools .scale,#view-tools #probe-toggle{margin-right:auto;flex:0 0 auto}
+#view-tools .view-switch{min-width:0;max-width:100%;flex:0 1 auto}
+#view-tools #camera{min-width:0;flex:0 1 auto}
+#view-tools button{min-width:0;flex:0 1 auto}
+@media(max-width:760px){#view-tools{gap:4px}#view-tools button{font-size:11px;padding:3px 5px}#view-tools .view-switch{margin-left:auto}#view-tools .scale{max-width:45%;overflow-wrap:anywhere}}
+@media(max-width:360px){#view-tools button{font-size:10px;padding:3px 4px}#view-tools .view-switch{padding:1px}}
+@media(max-height:500px){#view-tools{bottom:4px;gap:3px}#view-tools button{min-height:28px;padding:2px 4px}}
 </style>
 <main class="app">
 <header><div class="atelier-identity"><a class="atelier-back" href="./home.html" aria-label="Terug naar Acoustic Lab">← Terug</a><div><div class="kicker">Acoustic Lab</div><h1>Lokaalatelier</h1></div></div><div class="atelier-actions"><span class="atelier-size">8 × 6 × 3 m · Proeflokaal</span><a class="atelier-link" href="./room.html">Eigen ruimte</a></div></header>
