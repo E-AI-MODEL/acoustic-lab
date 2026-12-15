@@ -45,6 +45,13 @@ jobs:
           node "$studio/test-listening.mjs" "artifacts/atelier-release/atelier.html" artifacts/atelier/listening.json
           cp /tmp/ac-studio/listening-*.png artifacts/atelier/
           (cd artifacts/atelier-release && sha256sum atelier.html > SHA256SUMS)
+      - name: Assemble and exercise unified Acoustic Lab product
+        run: |
+          npm run build
+          node scripts/build-product.mjs artifacts/atelier-release/atelier.html dist/product.html
+          node tests/product-browser.mjs
+          cp dist/product.html artifacts/atelier-release/product.html
+          (cd artifacts/atelier-release && sha256sum atelier.html product.html > SHA256SUMS)
       - uses: actions/upload-artifact@v4
         if: always()
         with:

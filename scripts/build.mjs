@@ -1,3 +1,4 @@
+import {buildComponents} from './build-components.mjs';
 import {generateRenderer} from './atelier-render-core.mjs';
 import {cp,mkdir,rm,writeFile,readdir,readFile,stat} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
@@ -6,6 +7,7 @@ await rm(dist,{recursive:true,force:true});await mkdir(dist,{recursive:true});
 await cp(new URL('apps/web/',root),dist,{recursive:true});await cp(new URL('packages/core/',root),new URL('lib/',dist),{recursive:true});await cp(new URL('data/',root),new URL('data/',dist),{recursive:true});
 const atelierSource=await readFile(new URL('validation/digital-twin/blueprint/studio/studio.js',root),'utf8');
 await writeFile(new URL('atelier-render-core.mjs',dist),generateRenderer(atelierSource));
+await buildComponents(root,dist);
 const vendor=new URL('vendor/',dist);await mkdir(vendor,{recursive:true});
 const manifest={schemaVersion:1,packages:[],files:[]};
 async function metadata(name){const p=new URL(name+'/',modules);const data=JSON.parse(await readFile(new URL('package.json',p),'utf8'));manifest.packages.push({name,version:data.version,license:data.license??'Unspecified'});const dir=new URL('notices/'+name.replaceAll('/','_').replace('@','')+'/',vendor);await mkdir(dir,{recursive:true});for(const f of await readdir(p)){if(/^(license|copying|notice|readme)(\.|$)/i.test(f)&&(await stat(new URL(f,p))).isFile())await cp(new URL(f,p),new URL(f,dir));}return p;}

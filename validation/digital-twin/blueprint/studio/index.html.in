@@ -188,6 +188,13 @@ nav.modes button,nav.modes #sound:not(:disabled),.app[data-wave=yes] nav.modes #
 @media(max-width:760px){#view-tools{gap:4px}#view-tools button{font-size:11px;padding:3px 5px}#view-tools .view-switch{margin-left:auto}#view-tools .scale{max-width:45%;overflow-wrap:anywhere}}
 @media(max-width:360px){#view-tools button{font-size:10px;padding:3px 4px}#view-tools .view-switch{padding:1px}}
 @media(max-height:500px){#view-tools{bottom:4px;gap:3px}#view-tools button{min-height:28px;padding:2px 4px}}
+/* First-person controls share the existing control overlay's flex flow.
+   Their own row cannot overlap the camera switch or receiver button. */
+#view-tools #eye-walk{display:flex;flex:0 0 100%;min-width:0;gap:3px;justify-content:flex-start;align-items:center;pointer-events:none;touch-action:none;user-select:none;-webkit-user-select:none}
+#view-tools #eye-walk button{display:flex;align-items:center;justify-content:center;flex:0 0 36px;width:36px;height:36px;min-width:0;min-height:0;padding:0;border:1px solid #bdb2a4;background:#fcfaf5e8;color:#20352d;font:700 19px/1 system-ui;border-radius:6px;touch-action:none;pointer-events:auto}
+#view-tools #eye-walk button:active{background:#dfece4}
+.walk-left{order:0}.walk-forward{order:1}.walk-back{order:2}.walk-right{order:3}
+@media(max-height:500px){#view-tools #eye-walk button{flex-basis:30px;width:30px;height:30px;font-size:16px}}
 </style>
 <main class="app">
 <header><div class="atelier-identity"><a class="atelier-back" href="./home.html" aria-label="Terug naar Acoustic Lab">← Terug</a><div><div class="kicker">Acoustic Lab</div><h1>Lokaalatelier</h1></div></div><div class="atelier-actions"><span class="atelier-size">8 × 6 × 3 m · Proeflokaal</span><a class="atelier-link" href="./room.html">Eigen ruimte</a></div></header>
@@ -201,6 +208,13 @@ nav.modes button,nav.modes #sound:not(:disabled),.app[data-wave=yes] nav.modes #
 <span class="plan-mark measure" id="mark-width"></span><span class="plan-mark measure" id="mark-depth"></span></div>
 <div id="compare-labels" aria-hidden="true" hidden><span class="tag" id="label-a">A · Midden</span><span class="tag" id="label-b">B · Opzij</span></div>
 <div id="view-tools">
+<div id="eye-walk" role="group" aria-label="Vrij bewegen op ooghoogte" hidden>
+<button type="button" class="walk-forward" data-walk="0,1" aria-label="Loop vooruit" title="Vooruit · W">↑</button>
+<button type="button" class="walk-left" data-walk="-1,0" aria-label="Loop links" title="Links · A">←</button>
+<button type="button" class="walk-back" data-walk="0,-1" aria-label="Loop achteruit" title="Achteruit · S">↓</button>
+<button type="button" class="walk-right" data-walk="1,0" aria-label="Loop rechts" title="Rechts · D">→</button>
+</div>
+
 <span class="scale" id="scale">8 × 6 m · bovenaanzicht</span>
 <button id="probe-toggle" aria-expanded="false" aria-controls="receiver-panel" hidden>Meetpunt</button>
 <div class="view-switch"><button class="primary" id="toggle">Bekijk in 3D</button>
