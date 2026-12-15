@@ -81,9 +81,12 @@ try{
    const stage=document.getElementById('stage').getBoundingClientRect();
    const elements=[...document.querySelectorAll('#eye-walk button,#view-tools button')].filter(e=>e.getClientRects().length);
    const bounds=elements.map(e=>({id:e.id||e.getAttribute('aria-label'),r:e.getBoundingClientRect()}));
-   return bounds.every(({r})=>r.left>=stage.left-1&&r.top>=stage.top-1&&r.right<=stage.right+1&&r.bottom<=stage.bottom+1)&&bounds.every(({r},i)=>bounds.slice(i+1).every(({r:b})=>Math.min(r.right,b.right)-Math.max(r.left,b.left)<=1||Math.min(r.bottom,b.bottom)-Math.max(r.top,b.top)<=1));
+   const outside=bounds.filter(({r})=>!(r.left>=stage.left-1&&r.top>=stage.top-1&&r.right<=stage.right+1&&r.bottom<=stage.bottom+1)).map(({id})=>id);
+   const overlap=bounds.flatMap(({id,r},i)=>bounds.slice(i+1).filter(({r:b})=>Math.min(r.right,b.right)-Math.max(r.left,b.left)>1&&Math.min(r.bottom,b.bottom)-Math.max(r.top,b.top)>1).map(b=>[id,b.id]));
+   return {outside,overlap,stage:stage.toJSON(),bounds:bounds.map(({id,r})=>({id,rect:r.toJSON()}))};
   });
-  assert.equal(controls,true,'Free-look controls must be visible and not overlap');
+  await p.screenshot({path:'artifacts/atelier/product-eye-'+viewport.width+'.png'});
+  assert.deepEqual({outside:controls.outside,overlap:controls.overlap},{outside:[],overlap:[]},JSON.stringify(controls));
   if(viewport.width<=390){
    const session=await ctx.newCDPSession(p),r=await camera.boundingBox(),x=Math.round(r.x+r.width*.72),y=Math.round(r.y+r.height*.42),yaw=await camera.getAttribute('data-eye-yaw');
    await session.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});
