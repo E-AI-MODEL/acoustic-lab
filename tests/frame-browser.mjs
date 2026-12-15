@@ -24,7 +24,7 @@ try{
    await settings(page);await page.locator('#settings-dialog').getByRole('button',{name:'Sluit instellingen'}).click();await assertFrame(page);
    if(name==='room.html'){await page.getByRole('tab',{name:'Opstelling'}).click();await page.locator('#layout-preset').selectOption('groups');await page.locator('#layout-preset-apply').click();await pane(page,'scene');await page.screenshot({path:'artifacts/fixed-room-'+viewport.width+'x'+viewport.height+'.png'});await assertFrame(page);
     const geometry=await page.evaluate(()=>[...document.querySelectorAll('.layout-viewport')].map(v=>{const box=v.getBoundingClientRect(),svg=v.querySelector('svg').getBoundingClientRect(),g=v.querySelector('g').getBoundingClientRect();return {width:svg.width,height:svg.height,boxBottom:box.bottom,svgBottom:svg.bottom,geometryTop:g.top,geometryBottom:g.bottom,svgTop:svg.top};}));
-    for(const view of geometry){assert.ok(view.height>=32&&view.width>=90&&view.svgBottom<=view.boxBottom+1&&view.geometryTop>=view.svgTop-1&&view.geometryBottom<=view.svgBottom+1,'unclipped geometry: '+JSON.stringify(view));}
+    for(const view of geometry){assert.ok(view.height>=(viewport.width===844?90:32)&&view.width>=90&&view.svgBottom<=view.boxBottom+1&&view.geometryTop>=view.svgTop-1&&view.geometryBottom<=view.svgBottom+1,'unclipped geometry: '+JSON.stringify(view));}
     await page.locator('#layout-3d').click();assert.ok(await page.locator('#layout-map').isVisible());await page.locator('#layout-both').click();}
   }
   await page.goto(base+'room.html');await page.getByRole('link',{name:'Terug naar Acoustic Lab'}).click();await page.waitForURL('**/home.html');
