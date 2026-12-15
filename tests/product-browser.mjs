@@ -12,7 +12,7 @@ try{
  await mkdir('artifacts/atelier',{recursive:true});
  for(const viewport of [{width:320,height:568},{width:390,height:844},{width:844,height:390},{width:1440,height:900}]){
   const ctx=await browser.newContext({viewport,reducedMotion:'reduce'}),p=await ctx.newPage(),errors=[],external=[];
-  p.on('pageerror',e=>errors.push(String(e)));p.on('request',r=>{if(/^https?:/.test(r.url())&&!r.url().startsWith(base))external.push(r.url());});
+  p.on('pageerror',e=>{errors.push(String(e));console.log('Page error:',String(e));});p.on('console',m=>{if(m.type()==='error')console.log('Browser console:',m.text());});p.on('request',r=>{if(/^https?:/.test(r.url())&&!r.url().startsWith(base))external.push(r.url());});
   p.on('dialog',d=>d.accept());
   await p.goto(base+'product.html');
   await p.waitForFunction(()=>document.getElementById('acoustic-product').dataset.ready==='true',null,{timeout:60000});
@@ -35,14 +35,22 @@ try{
   await p.locator('#product-materials').click();await p.locator('#integrated-material-dialog').waitFor({state:'visible'});assert.ok(await p.locator('#base-material').count());await p.locator('#integrated-material-dialog form button').click();
   const chooser=p.waitForEvent('filechooser');await p.locator('#product-ocr').click();const fc=await chooser;await fc.setFiles({name:'material.txt',mimeType:'text/plain',buffer:Buffer.from('125 Hz 0,25\n250 Hz 0,50')});
   await p.waitForFunction(()=>document.querySelector('[data-kind=data]').shadowRoot.getElementById('raw-text').value.includes('125 Hz'));
+  // A bare frequency/value pair has no established absorption context.
+  await p.waitForFunction(()=>document.querySelector('[data-kind=data]').shadowRoot.getElementById('scan-summary').textContent.includes('0 frequentieband(en)'));
+  assert.equal(await p.locator('#alpha-125').inputValue(),'');
+  await p.locator('#product-data-dialog>div form button').click();
+  const explicitChooser=p.waitForEvent('filechooser');await p.locator('#product-ocr').click();await (await explicitChooser).setFiles({name:'absorption.txt',mimeType:'text/plain',buffer:Buffer.from('Frequency (Hz) Absorption\n125 Hz 0,25\n250 Hz 0,50')});
   await p.waitForFunction(()=>document.querySelector('[data-kind=data]').shadowRoot.getElementById('alpha-125').value==='0,25');
+  assert.equal(await p.locator('#alpha-250').inputValue(),'0,5');
+  assert.equal(await p.locator('#check-125').isChecked(),false);
   if(viewport.width===1440){
-   const png=await p.evaluate(()=>{const c=document.createElement('canvas');c.width=1400;c.height=500;const g=c.getContext('2d');g.fillStyle='white';g.fillRect(0,0,c.width,c.height);g.fillStyle='black';g.font='72px Arial';g.fillText('125 Hz 0.25',90,150);g.fillText('250 Hz 0.50',90,275);return c.toDataURL('image/png').split(',')[1];});
+   const png=await p.evaluate(()=>{const c=document.createElement('canvas');c.width=1400;c.height=500;const g=c.getContext('2d');g.fillStyle='white';g.fillRect(0,0,c.width,c.height);g.fillStyle='black';g.font='72px Arial';g.fillText('Frequency (Hz) Absorption',60,90);g.fillText('125 Hz 0.25',90,220);g.fillText('250 Hz 0.50',90,350);return c.toDataURL('image/png').split(',')[1];});
    await p.evaluate(()=>document.querySelector('[data-kind=data]').shadowRoot.getElementById('ocr-language').value='eng');
    const imageChooser=p.waitForEvent('filechooser');await p.locator('#product-data-dialog>div form button').click();await p.locator('#product-ocr').click();await (await imageChooser).setFiles({name:'fixture.png',mimeType:'image/png',buffer:Buffer.from(png,'base64')});
-   await p.locator('#doc-status').getByText(/OCR voltooid/).waitFor({timeout:120000,state:'attached'});
+   await p.locator('#doc-status').getByText(/OCR voltooid|Niet gelukt:/).waitFor({timeout:120000,state:'attached'});assert.match(await p.locator('#doc-status').textContent(),/OCR voltooid/);
    assert.match(await p.locator('#raw-text').inputValue(),/125\s+Hz\s+0[.,]25/i);
    assert.equal(await p.locator('#alpha-125').inputValue(),'0,25');
+   assert.equal(await p.locator('#check-125').isChecked(),false);
    assert.match(await p.locator('#material-method').inputValue(),/OEM 0/);
   }
   await p.locator('#product-data-dialog>div form button').click();
