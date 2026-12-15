@@ -10,7 +10,7 @@ const server=createServer(async(req,res)=>{try{let path=resolve(root,'.'+new URL
 await new Promise(r=>server.listen(0,'127.0.0.1',r));const base='http://127.0.0.1:'+server.address().port+'/';
 let browser;
 try{
- browser=await chromium.launch();await mkdir('artifacts',{recursive:true});
+ browser=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});await mkdir('artifacts',{recursive:true});
  for(const viewport of [{width:1440,height:1000},{width:390,height:844}]){
   const ctx=await browser.newContext({viewport,acceptDownloads:true});const errors=[],outside=[];
   await ctx.route('**/*',r=>{const url=r.request().url();if(url.startsWith(base)||url.startsWith('blob:')||url.startsWith('data:'))return r.continue();outside.push(url);return r.abort();});
@@ -47,10 +47,10 @@ try{
    await page.locator('#file').setInputFiles({name:'invalid.json',mimeType:'application/json',buffer:Buffer.from('{}')});await page.locator('#feedback').getByText(/Import niet gelukt/).waitFor();assert.equal(await page.locator('#rt').textContent(),treated);
    await page.locator('#file').setInputFiles({name:'room.json',mimeType:'application/json',buffer:Buffer.from(data)});await page.locator('#feedback').getByText(/Project geïmporteerd/).waitFor();
    await page.getByRole('tab',{name:'Opstelling'}).click();await page.locator('#layout-preset').selectOption('rows');await page.locator('#layout-preset-apply').click();await pane(page,'scene');
-   assert.equal(await page.locator('[data-layout-object]').count(),14);assert.equal(await page.locator('[data-preview-object]').count(),14);assert.ok(await page.locator('#layout-preview-map').isVisible());assert.equal(await page.locator('#layout-both').getAttribute('aria-pressed'),'true');await assertFrame(page);
+   assert.equal(await page.locator('[data-layout-object]').count(),14);await page.waitForFunction(()=>document.getElementById('layout-render').dataset.renderer==='webgl2');assert.equal(await page.locator('#layout-render').getAttribute('data-objects'),'14');assert.equal(await page.locator('#layout-render').getAttribute('data-gl-error'),'0');assert.ok(await page.locator('#layout-render').isVisible());assert.equal(await page.locator('#layout-both').getAttribute('aria-pressed'),'true');await assertFrame(page);
    await page.screenshot({path:'artifacts/layout-plan-'+viewport.width+'.png',fullPage:true});
    await pane(page,'edit');await page.locator('#layout-selection').selectOption('O1');
-   const previewBefore=await page.locator('[data-preview-object="O1"]').innerHTML();await page.locator('#layout-x').fill('3');await page.locator('#layout-x').press('Tab');assert.equal(await page.locator('#layout-x').inputValue(),'3');assert.notEqual(await page.locator('[data-preview-object="O1"]').innerHTML(),previewBefore);
+   await pane(page,'scene');const previewBefore=await page.locator('#layout-render').evaluate(c=>c.toDataURL());await pane(page,'edit');await page.locator('#layout-x').fill('3');await page.locator('#layout-x').press('Tab');assert.equal(await page.locator('#layout-x').inputValue(),'3');await pane(page,'scene');await page.waitForFunction(before=>document.getElementById('layout-render').toDataURL()!==before,previewBefore);await pane(page,'edit');
    await page.locator('#layout-turn').click();assert.equal(await page.locator('#layout-rotation').inputValue(),'90');
    await page.locator('#layout-copy').click();assert.equal(await page.locator('#layout-count').textContent(),'15 objecten');
    await page.locator('#layout-remove').click();assert.equal(await page.locator('#layout-count').textContent(),'14 objecten');

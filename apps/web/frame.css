@@ -141,3 +141,8 @@ body.app-frame{height:100vh;height:100dvh;display:grid;grid-template-rows:auto m
  .app-frame #panel-layout .layout-views{padding:3px;gap:4px}
  .app-frame #panel-layout .layout-view-label{font-size:11px}
 }
+
+.app-frame .layout-stage .layout-viewport canvas#layout-render{display:block;width:100%;height:0;min-height:0;flex:1 1 0;background:#e6dfd1;touch-action:none;cursor:grab}
+.app-frame .layout-stage .layout-viewport canvas#layout-render:active{cursor:grabbing}
+.app-frame .layout-viewport:has(#layout-render:not([hidden])){background:#e6dfd1}.app-frame .layout-viewport:has(#layout-render:not([hidden])) .layout-view-label{color:#262d32;background:#f5f0e7}
+@media(max-width:560px){.atelier-jump{width:37px;min-height:37px;padding:6px}.atelier-jump svg{width:19px;height:19px}}

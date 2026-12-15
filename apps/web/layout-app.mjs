@@ -1,8 +1,13 @@
+import {mountRoomRenderer} from './room-renderer.mjs';
 import {readSettings} from './settings.mjs';
 import {TYPES,validateLayout,createObject,moveObject,duplicateObject,nextId,corners,preset} from './lib/layout.mjs';
 export function mountLayout({getProject,commit,undo,hasUndo,notify}){
  const $=id=>document.getElementById(id),root=$('layout-map'),drawing=$('layout-drawing'),ns='http://www.w3.org/2000/svg';
  let selected=null,view='both',drag=null,projection=null;
+ const renderCanvas=$('layout-render'),fallback=$('layout-preview-map');
+ let renderer=mountRoomRenderer(renderCanvas,{onRotate:angle=>{const a=((angle+180)%360+360)%360-180;$('layout-yaw').value=Math.round(a/5)*5;$('layout-yaw-value').textContent=$('layout-yaw').value+'°';draw();},onSelect:id=>choose(id)});
+ function showFallback(){renderer=null;renderCanvas.hidden=true;fallback.hidden=false;$('layout-render-label').textContent='3D · Schematisch (WebGL 2 niet beschikbaar)';}
+ if(!renderer)showFallback();renderCanvas.addEventListener('atelier:unavailable',()=>{showFallback();draw();});
  const fmt=n=>new Intl.NumberFormat('nl-NL',{maximumFractionDigits:2}).format(n);
  const el=(tag,attrs={},text=null)=>{const n=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v);if(text!==null)n.textContent=text;return n;};
  const scene=()=>getProject()?.scene,object=()=>scene()?.layout.find(o=>o.id===selected);
@@ -22,7 +27,7 @@ export function mountLayout({getProject,commit,undo,hasUndo,notify}){
  for(const k of ['x','y','z','w','d','h','rotation'])$('layout-'+k).onchange=e=>{const value=e.target.valueAsNumber;action(()=>patch({[k]:value}));render();};
  $('layout-turn').onclick=()=>action(()=>{const o=object();if(o&&!TYPES[o.type].point)patch({rotation:((o.rotation+90+180)%360)-180});});
  $('layout-both').onclick=()=>setView('both');$('layout-plan').onclick=()=>setView('plan');$('layout-3d').onclick=()=>setView('3d');$('layout-yaw').oninput=()=>{$('layout-yaw-value').textContent=$('layout-yaw').value+'°';draw();};
- function setView(v){view=v;$('layout-views').dataset.view=v;$('layout-both').setAttribute('aria-pressed',String(v==='both'));$('layout-plan').setAttribute('aria-pressed',String(v==='plan'));$('layout-3d').setAttribute('aria-pressed',String(v==='3d'));$('layout-preview').hidden=v!=='both';$('layout-primary-caption').textContent=v==='3d'?'3D · Opstelling':'2D · Plattegrond';$('layout-yaw-label').hidden=v==='plan';draw();}
+ function setView(v){view=v;$('layout-views').dataset.view=v;$('layout-both').setAttribute('aria-pressed',String(v==='both'));$('layout-plan').setAttribute('aria-pressed',String(v==='plan'));$('layout-3d').setAttribute('aria-pressed',String(v==='3d'));$('layout-preview').hidden=v==='plan';$('layout-map').parentElement.hidden=v==='3d';$('layout-primary-caption').textContent='2D · Plattegrond';$('layout-yaw-label').hidden=v==='plan';draw();}
  const colors={desk:'#4f8296',chair:'#6c8198',cabinet:'#978e70',partition:'#a3b2bb',panel:'#8e75a5',sofa:'#6b9b8c',source:'#f3b974',receiver:'#77dfe8'};
  function projectPlan(d){
   const k=Math.min(620/d.length,360/d.width),x0=360-d.length*k/2,y0=215-d.width*k/2;
@@ -35,8 +40,8 @@ export function mountLayout({getProject,commit,undo,hasUndo,notify}){
   return p=>{const [u,v]=raw(p);return [360+(u-(minX+maxX)/2)*k,215+(v-(minY+maxY)/2)*k];};
  }
  function draw(preview=null){
-  projection=null;drawView(drawing,view==='3d'?'3d':'plan',preview,true);
-  if(view==='both')drawView($('layout-preview-drawing'),'3d',preview,false);
+  projection=null;drawView(drawing,'plan',preview,true);
+  if(view!=='plan'){const s=scene();if(!s)return;if(renderer)renderer.render({...s,layout:s.layout.map(o=>preview?.id===o.id?preview:o)},selected,Number($('layout-yaw').value));else drawView($('layout-preview-drawing'),'3d',preview,false);}
  }
  function drawView(drawing,kind,preview,interactive){
   const s=scene();if(!s)return;const d=s.dimensions,p=kind==='plan'?projectPlan(d):project3d(d),q=(x,y,z=0)=>p({x,y,z});
