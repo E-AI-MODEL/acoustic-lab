@@ -11,7 +11,7 @@ try{
  browser=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
  await mkdir('artifacts/atelier',{recursive:true});
  for(const viewport of [{width:320,height:568},{width:390,height:844},{width:844,height:390},{width:1440,height:900}]){
-  const ctx=await browser.newContext({viewport,reducedMotion:'reduce'}),p=await ctx.newPage(),errors=[],external=[];
+  const ctx=await browser.newContext({viewport,reducedMotion:'reduce',hasTouch:viewport.width<=390}),p=await ctx.newPage(),errors=[],external=[];
   p.on('pageerror',e=>{errors.push(String(e));console.log('Page error:',String(e));});p.on('console',m=>{if(m.type()==='error')console.log('Browser console:',m.text());});p.on('request',r=>{if(/^https?:/.test(r.url())&&!r.url().startsWith(base))external.push(r.url());});
   p.on('dialog',d=>d.accept());
   await p.goto(base+'product.html');
@@ -70,6 +70,30 @@ try{
   await p.locator('#toggle').click();await p.waitForFunction(()=>document.getElementById('view').dataset.mode==='room');await check();
   await p.screenshot({path:'artifacts/atelier/product-reference-'+viewport.width+'.png'});
   await p.locator('#sound').click();await p.locator('#wavebar').waitFor({state:'visible'});await check();
+  // Real touch input on compact mobile viewports; pointer input on larger ones.
+  await p.locator('#eye').click();
+  const camera=p.locator('#view'),oldPos=await camera.getAttribute('data-eye-position'),oldFrame=await camera.getAttribute('data-wave-frame');
+  const move=p.getByRole('button',{name:'Loop vooruit',exact:true});
+  if(viewport.width<=390)await move.tap();else await move.click();
+  assert.notEqual(await camera.getAttribute('data-eye-position'),oldPos);
+  assert.equal(await camera.getAttribute('data-wave-frame'),oldFrame);
+  const controls=await p.evaluate(()=>{
+   const stage=document.getElementById('stage').getBoundingClientRect();
+   const elements=[...document.querySelectorAll('#eye-walk button,#view-tools button')].filter(e=>e.getClientRects().length);
+   const bounds=elements.map(e=>({id:e.id||e.getAttribute('aria-label'),r:e.getBoundingClientRect()}));
+   return bounds.every(({r})=>r.left>=stage.left-1&&r.top>=stage.top-1&&r.right<=stage.right+1&&r.bottom<=stage.bottom+1)&&bounds.every(({r},i)=>bounds.slice(i+1).every(({r:b})=>Math.min(r.right,b.right)-Math.max(r.left,b.left)<=1||Math.min(r.bottom,b.bottom)-Math.max(r.top,b.top)<=1));
+  });
+  assert.equal(controls,true,'Free-look controls must be visible and not overlap');
+  if(viewport.width<=390){
+   const session=await ctx.newCDPSession(p),r=await camera.boundingBox(),x=Math.round(r.x+r.width*.72),y=Math.round(r.y+r.height*.42),yaw=await camera.getAttribute('data-eye-yaw');
+   await session.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});
+   await session.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:x-28,y:y+8}]});
+   await session.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+   assert.notEqual(await camera.getAttribute('data-eye-yaw'),yaw);
+   await session.detach();
+  }
+  await p.screenshot({path:'artifacts/atelier/product-eye-'+viewport.width+'.png'});
+  await p.locator('#angle').click();assert.equal(await p.locator('#eye-walk').isVisible(),false);
   await p.locator('#product-photo').click();await p.locator('#photo-dialog').waitFor({state:'visible'});assert.equal(await p.locator('#acoustic-product').getAttribute('data-scene'),'project');
   await p.locator('#photo-close').click();await check();assert.ok(await p.locator('#sound').isDisabled());assert.ok(await p.locator('#listen-tab').isDisabled());
   await p.locator('#layout-render').waitFor({state:'visible'});await p.waitForFunction(()=>document.querySelector('[data-kind=room]').shadowRoot.getElementById('layout-render').dataset.renderer==='webgl2');

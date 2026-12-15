@@ -69,7 +69,7 @@ function ackState() {
   $("state").textContent=mode==="plan"?"Plattegrond":mode==="build"?"Opbouw vanuit het maatplan":wave?(orient==="front"?"3D-golffronten":orient==="horizontal"?"Horizontale snede":"Verticale snede"):eye?"Ooghoogte":"3D-lokaal";
   $("scale").textContent=mode==="plan"?"8 × 6 m · bovenaanzicht":wave?"Relatieve druk · berekend volume":eye?"Ooghoogte":"Sleep om te draaien";
   $("phase").textContent=mode==="plan"?"01 / Maatplan":mode==="build"?(growth<.35?"02 / Vloer":growth<.69?"02 / Wanden & kozijnen":"02 / Inrichting"):"03 / Lokaal";
-  canvas.setAttribute("aria-label",mode==="plan"?"Plattegrond van het lokaal, met bron links en meetpunt rechts":"Draaibaar 3D-lokaal, gebruik de pijltjestoetsen");
+  canvas.setAttribute("aria-label",mode==="plan"?"Plattegrond van het lokaal, met bron links en meetpunt rechts":eye?"Vrij bewegen: sleep om rond te kijken, WASD om te lopen, pijltjes om te kijken":"Draaibaar 3D-lokaal, gebruik de pijltjestoetsen");
   $("a").setAttribute("aria-pressed",setup===0);$("b").setAttribute("aria-pressed",setup===1);
 }
 function showPanel(next){
